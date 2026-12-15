@@ -1,0 +1,20 @@
+# Glosarium id-en
+
+Padanan istilah untuk teks UI. Terjemahan en di `Ui/Resources/Strings.en.resx` mengikuti tabel ini. Bila istilah berubah, ubah tabel ini dulu.
+
+| Indonesia | English | Catatan |
+|---|---|---|
+| panel | panel | panel obrolan yang menempel di jendela AutoCAD/Civil 3D |
+| asisten | assistant | peran model di percakapan |
+| Anda | You | peran pengguna di percakapan |
+| model | model | model bahasa yang berjalan di Ollama |
+| alat | tool | fungsi yang dipilih model untuk dijalankan plugin |
+| dukungan alat | tool support | kemampuan `tools` pada model Ollama |
+| parameter | parameters | isian sebuah alat |
+| Ollama | Ollama | nama produk, tidak diterjemahkan |
+| Kirim | Send | tombol |
+| Hentikan | Stop | tombol; menghentikan proses yang sedang berjalan |
+| Segarkan | Refresh | tombol; membaca ulang daftar model |
+| Bahasa | Language | pilihan bahasa UI |
+| percakapan | conversation | daftar pesan |
+| dihentikan | stopped | status setelah pengguna menekan Hentikan |
