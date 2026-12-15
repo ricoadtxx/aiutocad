@@ -170,6 +170,7 @@ public class ToolContractTests
     [InlineData("1abc")]
     [InlineData("has-dash")]
     [InlineData("has space")]
+    [InlineData("trailing_newline\n")]
     public void Invalid_name_throws(string name) => Assert.Throws<ArgumentException>(() => Def(name));
 
     [Fact]
@@ -215,20 +216,6 @@ public class ToolContractTests
     private static void AssertExactlyOne(ParseResult r) =>
         Assert.True((r.Parameters is not null) ^ (r.Errors.Count > 0));
 
-    [Property]
-    public void Parse_never_throws_on_arbitrary_text(string? text)
-    {
-        JsonElement el;
-        try
-        {
-            el = JsonDocument.Parse(text ?? "").RootElement.Clone();
-        }
-        catch (JsonException)
-        {
-            return;
-        }
-        AssertExactlyOne(ToolCall.Parse(Def(), el));
-    }
 
     private static Gen<JsonNode?> Value(int depth)
     {
@@ -243,7 +230,7 @@ public class ToolContractTests
         {
             return leaf;
         }
-        return Gen.OneOf(leaf, leaf, Obj(depth - 1));
+        return Gen.OneOf(leaf, leaf, Obj(depth - 1), Arr(depth - 1));
     }
 
     private static Gen<JsonNode?> Obj(int depth)
@@ -263,6 +250,20 @@ public class ToolContractTests
         });
     }
 
+    private static Gen<JsonNode?> Arr(int depth) =>
+        Gen.ListOf(Value(depth)).Select(vs => (JsonNode?)new JsonArray([.. vs]));
+
+    [Fact]
+    public void Parse_never_throws_on_generated_values_of_any_kind()
+    {
+        var prop = Prop.ForAll(Arb.From(Value(2)), node =>
+        {
+            var el = JsonDocument.Parse(node?.ToJsonString() ?? "null").RootElement;
+            AssertExactlyOne(ToolCall.Parse(Def(), el));
+            return true;
+        });
+        Check.One(Config.Default.WithMaxTest(500).WithQuietOnSuccess(true), prop);
+    }
     [Fact]
     public void Parse_never_throws_on_generated_objects()
     {
