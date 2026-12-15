@@ -18,3 +18,11 @@ Padanan istilah untuk teks UI. Terjemahan en di `Ui/Resources/Strings.en.resx` m
 | Bahasa | Language | pilihan bahasa UI |
 | percakapan | conversation | daftar pesan |
 | dihentikan | stopped | status setelah pengguna menekan Hentikan |
+| kartu pertanyaan | question card | kartu `ask_user` di percakapan |
+| jawaban | answer | isian pengguna pada kartu |
+| Kirim jawaban | Send answer | tombol kartu |
+| Batal | Cancel | tombol kartu; membatalkan pertanyaan |
+| Lainnya | Other | isian ketik sendiri pada pilihan |
+| Ya / Tidak | Yes / No | pertanyaan konfirmasi |
+| satuan | unit | satuan ukur angka (m, ha, deg, ...) |
+| bilangan bulat | whole number | angka tanpa pecahan |

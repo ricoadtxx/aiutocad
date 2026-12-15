@@ -9,15 +9,19 @@ public enum MessageKind
     Assistant,
     Error,
     Info,
+    Ask,
 }
 
-public sealed class ChatItem(MessageKind kind, string text) : INotifyPropertyChanged
+/// <summary>A chat line. Kind Ask carries an ask_user <see cref="Card"/> (shown by a DataTemplate) instead of text.</summary>
+public sealed class ChatItem(MessageKind kind, string text, AskUserCardViewModel? card = null) : INotifyPropertyChanged
 {
     private string _text = text;
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
     public MessageKind Kind { get; } = kind;
+
+    public AskUserCardViewModel? Card { get; } = card;
 
     public string Text
     {
