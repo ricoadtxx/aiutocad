@@ -9,7 +9,7 @@ Bagian bertanda `TODO` diisi setelah riset (Tahap 0) dan ADR selesai. Jangan men
 - Platform: Windows saja (AutoCAD/Civil 3D hanya Windows). Versi target: **AutoCAD / Civil 3D 2025 dan 2026** (R25.0–R25.1, dengan update .NET 10 dari Autodesk; keputusan pemilik, 2026-12-15). Versi 2024 ke bawah tidak didukung. Versi 2027 ke atas (R26.0, API tidak kompatibel biner dengan 2025/2026) belum didukung; dukungannya butuh build terpisah lewat ADR. Pengguna wajib memasang Ollama sendiri.
 - Pelaksana: 1 manusia (pemilik, pengambil keputusan) + agen AI. Penguji beta: seorang insinyur sipil, menguji plugin di Civil 3D dan memberi umpan balik langsung. Tidak ada budget uang.
 - Strategi: tool internal in-process dengan function calling (ADR-000, jalur A). Antarmuka tool dirancang agar bisa diekspos sebagai MCP kemudian (jalur B, opsional).
-- Status: Tahap 0 (riset dan ADR). Belum ada kode.
+- Status: Tahap 0 (riset dan ADR) selesai 2026-12-15. Berikutnya v0.1, dimulai dari kerangka solution. Belum ada kode produk.
 - Privasi: semua inferensi lokal. Tidak ada data drawing yang keluar dari komputer pengguna secara default.
 - Clean-room: pakai API resmi Autodesk lewat referensi assembly dari instalasi pengguna. JANGAN salin kode sampel, aset, ikon, atau merek Autodesk. DLL Autodesk tidak masuk repo.
 

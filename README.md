@@ -2,7 +2,7 @@
 
 A chat assistant inside AutoCAD and Civil 3D that runs on a local AI model. You describe what you want in plain language; the plugin picks a safe, predefined tool, asks you about anything unclear, shows a preview, and only then changes your drawing.
 
-> **Status: Stage 0 (research and decisions). There is no code and nothing to install yet.** See the [roadmap](ROADMAP.md).
+> **Status: Stage 0 (research and decisions) is done; v0.1 is starting. There is no product code and nothing to install yet.** See the [roadmap](ROADMAP.md).
 
 ## What it will do
 

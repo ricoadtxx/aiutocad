@@ -4,20 +4,20 @@ AIUTOCAD is built in milestones. A milestone is done when its exit criteria are 
 
 ## Where we are
 
-- **Stage 0 (research and ADRs): in progress.** No code yet. Decisions so far: AutoCAD / Civil 3D 2025 and 2026 with Autodesk's .NET 10 update (2027 has a new, incompatible API version and needs a separate build later), `net10.0` / `net10.0-windows`, WPF inside a `PaletteSet`, local LLM through Ollama (Qwen3 or newer, 14B or larger), tool calling instead of generated code, AGPL-3.0-or-later with a section 7 permission for the Autodesk API (ADR-005). Rules for agents: [AGENTS.md](AGENTS.md).
+- **Stage 0 (research and ADRs): done (2026-12-15).** All ADRs are accepted and a spike ran in Civil 3D 2025 (`docs/research/spike-paletteset-ollama.md`). Next: v0.1, starting with the solution scaffold. Decisions: AutoCAD / Civil 3D 2025 and 2026 with Autodesk's .NET 10 update (2027 has a new, incompatible API version and needs a separate build later), `net10.0` / `net10.0-windows`, WPF inside a `PaletteSet`, local LLM through Ollama (Qwen3 or newer, 14B or larger), tool calling instead of generated code, AGPL-3.0-or-later with a section 7 permission for the Autodesk API (ADR-005). Rules for agents: [AGENTS.md](AGENTS.md).
 - The LLM is a translator of intent, not a calculator. It picks a tool and fills its parameters. Our code validates, computes geometry, previews, and writes inside one undoable transaction.
 - Open before any public release: write the AGPL section 7 permission text and check the Civil 3D EULA (ADR-005).
 
 ## Milestones
 
-### Stage 0 — Research and ADRs
+### Stage 0 — Research and ADRs (done 2026-12-15)
 ADRs for the strategy (ADR-000), language and framework (ADR-001), UI (ADR-002), LLM provider abstraction (ADR-003), tool-calling instead of code execution (ADR-004), license (ADR-005), distribution as `.bundle` (ADR-006), MCP as an optional later step (ADR-007), the clarification dialog `ask_user` (ADR-008), how Autodesk assemblies are referenced in builds and CI (ADR-009), and UI languages (ADR-010).
 
 Exit criteria:
-- Each ADR above is accepted or explicitly deferred by the owner.
-- ADR-005 is resolved before the first public release.
-- A spike runs on Civil 3D 2025: a `PaletteSet` with a chat box that gets one streamed answer from a local Ollama model.
-- The location of the Civil 3D-specific assemblies is verified (currently an assumption in AGENTS.md).
+- [x] Each ADR above is accepted or explicitly deferred by the owner.
+- [x] A spike runs on Civil 3D 2025: a `PaletteSet` with a chat box that gets one streamed answer from a local Ollama model.
+- [x] The location of the Civil 3D-specific assemblies is verified (ADR-009).
+- [ ] Carried over, required before the first public release: the AGPL section 7 permission text and a check of the Civil 3D EULA (ADR-005).
 
 ### v0.1 — Chat and read-only tools (MVP)
 Chat panel, Ollama detection (`/api/tags`) with a model list and a setup hint when Ollama is missing, streaming answers, tool registry with typed parameters and validation, drawing context (units, CRS, layer names, selection summary), the `ask_user` dialog (choice, multi_choice, number, text, confirm), and 4–5 read-only tools such as `list_layers`, `get_selection_info`, `get_surface_stats` and `list_alignments`. UI in Indonesian and English. Packaged as a `.bundle` with `PackageContents.xml` for AutoCAD / Civil 3D 2025 and 2026 (`SeriesMin` R25.0, `SeriesMax` R25.1).
