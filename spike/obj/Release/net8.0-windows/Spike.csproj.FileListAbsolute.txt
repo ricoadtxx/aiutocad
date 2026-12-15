@@ -1,6 +1,0 @@
-F:\0000. REVERSE ENGINEERING\02. PLUGIN CIVIL3D\spike\obj\Release\net8.0-windows\Spike.csproj.AssemblyReference.cache
-F:\0000. REVERSE ENGINEERING\02. PLUGIN CIVIL3D\spike\obj\Release\net8.0-windows\Spike.GeneratedMSBuildEditorConfig.editorconfig
-F:\0000. REVERSE ENGINEERING\02. PLUGIN CIVIL3D\spike\obj\Release\net8.0-windows\Spike.AssemblyInfoInputs.cache
-F:\0000. REVERSE ENGINEERING\02. PLUGIN CIVIL3D\spike\obj\Release\net8.0-windows\Spike.AssemblyInfo.cs
-F:\0000. REVERSE ENGINEERING\02. PLUGIN CIVIL3D\spike\obj\Release\net8.0-windows\Spike.csproj.CoreCompileInputs.cache
-F:\0000. REVERSE ENGINEERING\02. PLUGIN CIVIL3D\spike\obj\Release\net8.0-windows\Spike.sourcelink.json
