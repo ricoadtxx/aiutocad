@@ -26,7 +26,7 @@ The model is a translator of intent, not a calculator. It never writes code that
 
 ## Requirements
 
-- Windows, with **AutoCAD or Civil 3D 2025 or newer** (older versions are not supported). Survey tools that need COGO points and TIN surfaces will require Civil 3D.
+- Windows, with **AutoCAD or Civil 3D 2025 or 2026** (older versions are not supported; 2027 and newer run on .NET 10 and need a separate build, planned for later). Survey tools that need COGO points and TIN surfaces will require Civil 3D.
 - [Ollama](https://ollama.com) installed on the same computer.
 - A local model: **Qwen3 or newer, 14B parameters or larger** (for example `ollama pull qwen3:14b`; exact model tags are confirmed by our benchmark).
 - Enough RAM or GPU memory for a 14B model next to Civil 3D. The minimum is not known yet and will be measured, then published in `docs/user/`.

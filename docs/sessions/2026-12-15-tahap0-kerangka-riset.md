@@ -5,9 +5,9 @@
 - Selesai: perbaikan .md (sisa proyek lain di CLAUDE/GEMINI, tautan ROADMAP, LICENSE, ejaan); git init, push ke `ricoadtxx/aiutocad` (privat); `docs/adr/` (TEMPLATE + indeks); 4 laporan di `docs/research/`.
 - Gagal: branch protection `main` ditolak GitHub (repo privat, paket gratis). Pemilik atur sendiri.
 - Mesin: Civil 3D 2025 terpasang (`AutoCAD 2025\C3D\`), `AecBaseMgd` di `ACA\` + Object Enabler. .NET SDK 11 saja. Ollama 0.40.21 + qwen3:30b. Tak ada tokei, pwsh, ObjectARX SDK.
-- Temuan kunci: AutoCAD 2027 = R26.0, .NET 10, tidak kompatibel biner dgn 2025/2026. SeriesMax kosong (keputusan pemilik tadi) -> 2027 coba muat DLL net8 -> kemungkinan gagal. Perlu keputusan ulang.
+- Temuan kunci: AutoCAD 2027 = R26.0, .NET 10, tidak kompatibel biner dgn 2025/2026. SeriesMax kosong (keputusan pemilik tadi) -> 2027 coba muat DLL net8 -> kemungkinan gagal. Diputuskan ulang (lihat bawah).
 - Temuan kunci: Autodesk terbitkan NuGet resmi `AutoCAD.NET` (lisensi ObjectARX, bukan OSS). Civil 3D tidak ada paket resmi.
 - Temuan kunci: qwen3:30b tool call streaming valid lokal (1 chunk utuh, 1,6 s hangat; muat dingin 227 s).
 - Risiko: nama `AIUTOCAD` mungkin langgar pedoman merek Autodesk (sumber 403, asumsi). Lisensi SDK tak sebut OSS/CI.
-- Keputusan pemilik: SeriesMax terbuka (perlu ditinjau ulang), multi_choice masuk v0.1.
-- Lanjut: pemilik putuskan SeriesMax/2027, nama, NuGet resmi; lalu draf ADR-000..010; spike PaletteSet + Ollama.
+- Keputusan pemilik: multi_choice masuk v0.1. SeriesMax dikunci R25.1 (target 2025-2026; 2027 nanti lewat ADR). Nama AIUTOCAD tetap (risiko merek diterima). Referensi DLL dari folder instalasi, tanpa NuGet resmi.
+- Lanjut: draf ADR-000..010; spike PaletteSet + Ollama.
