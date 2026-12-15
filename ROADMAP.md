@@ -4,9 +4,9 @@ AIUTOCAD is built in milestones. A milestone is done when its exit criteria are 
 
 ## Where we are
 
-- **Stage 0 (research and ADRs): in progress.** No code yet. Decisions so far: AutoCAD / Civil 3D 2025 and 2026 only (2027 moves to .NET 10 and needs a separate build later), `net8.0-windows`, WPF inside a `PaletteSet`, local LLM through Ollama (Qwen3 or newer, 14B or larger), tool calling instead of generated code, AGPL-3.0 (see ADR-005 below). Rules for agents: [AGENTS.md](AGENTS.md).
+- **Stage 0 (research and ADRs): in progress.** No code yet. Decisions so far: AutoCAD / Civil 3D 2025 and 2026 only (2027 moves to .NET 10 and needs a separate build later), `net8.0` / `net8.0-windows`, WPF inside a `PaletteSet`, local LLM through Ollama (Qwen3 or newer, 14B or larger), tool calling instead of generated code, AGPL-3.0-or-later with a section 7 permission for the Autodesk API (ADR-005). Rules for agents: [AGENTS.md](AGENTS.md).
 - The LLM is a translator of intent, not a calculator. It picks a tool and fills its parameters. Our code validates, computes geometry, previews, and writes inside one undoable transaction.
-- Open before any public release: ADR-005 (license). Autodesk's ObjectARX SDK license does not address open source projects, so an AGPL plugin that depends on Autodesk assemblies must be checked first.
+- Open before any public release: write the AGPL section 7 permission text and check the Civil 3D EULA (ADR-005).
 
 ## Milestones
 

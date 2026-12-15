@@ -1,0 +1,52 @@
+# ADR-002: UI — WPF di dalam PaletteSet, dan aturan thread
+
+- Status: Diusulkan
+- Tanggal: 2026-12-15
+- Pemutus: pemilik proyek
+- Riset terkait: `docs/research/paletteset-wpf-threading.md`
+
+## Konteks
+Panel chat harus bisa di-dock, modeless (pengguna tetap bisa menggambar), dan tidak membekukan AutoCAD saat menunggu jawaban LLM yang bisa lama (muat model dingin diamati 227 detik). Tool yang menulis ke drawing wajib jalan di main thread dengan `DocumentLock`, satu transaksi, preview, dan konfirmasi (AGENTS.md §6).
+
+Fakta dari riset (sebagian besar bersumber forum dan blog Autodesk, belum diuji di 2025):
+- `PaletteSet.AddVisual` bisa menampung `UserControl` WPF langsung; `ElementHost` adalah cara lama.
+- `PaletteSet` dengan GUID tetap membuat AutoCAD menyimpan status dock (forum).
+- Panduan resmi: dari UI modeless, dokumen wajib dikunci sebelum diubah.
+- API .NET AutoCAD tidak thread-safe; I/O jaringan dikerjakan async lalu hasilnya kembali ke main thread (blog Autodesk).
+- `ExecuteInCommandContextAsync` dilaporkan bisa membuat AutoCAD crash bila exception tidak ditangkap (forum).
+- Satu transaksi di bawah satu lock dilaporkan menghasilkan satu langkah undo (forum, belum resmi).
+
+## Pilihan
+UI:
+1. **`PaletteSet` + `AddVisual(UserControl WPF)`**: paling sederhana.
+2. **`PaletteSet` + `ElementHost` + `Add`**: lapisan tambahan, cadangan bila pilihan 1 bermasalah dengan input teks atau IME.
+3. **Jendela WPF terpisah**: tidak bisa di-dock seperti palette bawaan.
+
+Eksekusi tool penulis dari palette:
+- a. Command terdaftar yang dipanggil dari palette (`SendStringToExecute`); lock implisit, tetapi hasil tidak langsung kembali ke loop agen.
+- b. `ExecuteInCommandContextAsync` + `LockDocument` + satu `Transaction`; hasil bisa di-await, wajib `try/catch` di semua jalur.
+- c. `SynchronizationContext.Post` ke konteks AutoCAD lalu `LockDocument` + transaksi (pola blog Autodesk).
+
+## Keputusan
+Usulan UI: **pilihan 1**, dengan GUID tetap. Tema: baca `COLORTHEME` saat palette dibuka, sediakan dua `ResourceDictionary` (gelap/terang).
+
+Usulan eksekusi: **satu "write executor" serial** di `Host`, dengan satu antrean sehingga tidak ada dua penulisan bersamaan. Semua panggilan API AutoCAD lainnya juga berjalan di main thread: tool read-only (membaca layer, objek, satuan) dan operasi preview `TransientManager` (tambah, hapus, `Dispose`). Hanya HTTP ke Ollama dan logika `Core`/`Llm` yang boleh berjalan di luar main thread. Mekanismenya (a, b, atau c) dipilih setelah spike Tahap 0 menjawab hal-hal ini lewat test `RequiresAutoCAD`:
+- thread setelah `await` di handler palette;
+- `eLockViolation` bila menulis tanpa lock;
+- satu `U` mengembalikan seluruh hasil satu tool;
+- perilaku saat dokumen aktif berganti atau command lain sedang berjalan;
+- transient graphics bersih setelah batal.
+
+Aturan yang berlaku apa pun mekanismenya:
+- Streaming LLM berjalan async tanpa `.Result`/`.Wait()`; lock tidak dipegang saat menunggu LLM atau `ask_user`.
+- Satu `CancellationTokenSource` per giliran agen, dipicu tombol Stop, penutupan palette, atau pergantian dokumen.
+- Dokumen sasaran dicatat di awal tugas dan diperiksa masih aktif sebelum menulis.
+- Karena lock dilepas selama menunggu `ask_user` dan konfirmasi, pengguna bisa mengubah drawing di sela-selanya. Setelah konfirmasi, di dalam transaksi tulis, semua prasyarat divalidasi ulang (objek belum dihapus, layer masih ada, satuan tidak berubah). Bila ada yang berubah, transaksi dibatalkan bersih dan pengguna diberi tahu; preview dibuat ulang bila perlu.
+- Semua exception di jalur penulisan ditangkap dan dilaporkan sebagai hasil tool yang gagal.
+
+Pertanyaan terbuka: mekanisme a/b/c (menunggu spike). Pemilik menyetujui arah usulan (2026-12-15); status tetap Diusulkan sampai spike lulus.
+
+## Konsekuensi
+- Spike Tahap 0 wajib mencakup test di atas, bukan hanya "chat muncul".
+- Preview memakai `TransientManager`; objek preview dibersihkan di satu tempat (`Dispose`).
+- Status ADR ini bisa naik ke Diterima hanya setelah spike lulus.

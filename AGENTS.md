@@ -4,7 +4,7 @@ Sumber kebenaran tunggal. CLAUDE.md dan GEMINI.md hanya mengimpor file ini.
 Bagian bertanda `TODO` diisi setelah riset (Tahap 0) dan ADR selesai. Jangan menebak nilainya.
 
 ## 1. Proyek
-- Nama: **AIUTOCAD** (identifier: `aiutocad`). Open source, lisensi: **AGPL-3.0** (ADR-005; varian only/or-later dan risiko menautkan API Autodesk, lihat §5).
+- Nama: **AIUTOCAD** (identifier: `aiutocad`). Open source, lisensi: **AGPL-3.0-or-later dengan izin tambahan §7 untuk API Autodesk** (ADR-005; risiko menautkan API Autodesk, lihat §5).
 - Tujuan: plugin AutoCAD / Civil 3D dengan panel chat AI. Pengguna memberi perintah bahasa natural, model LLM lokal (Ollama) memilih tool dan mengisi parameter, kode kita yang mengeksekusi. Lingkup: menggambar 2D dan 3D, serta tool survei dan sipil (titik, surface, kontur, alignment, luas/volume, laporan). Untuk perintah ambigu (mis. "gambarkan 3D dari siteplan ini"), LLM bertanya balik dan memberi saran lewat dialog klarifikasi di chat, bukan menebak (ADR-008).
 - Platform: Windows saja (AutoCAD/Civil 3D hanya Windows). Versi target: **AutoCAD / Civil 3D 2025 dan 2026** (R25.0–R25.1, .NET 8; keputusan pemilik, 2026-12-15). Versi 2024 ke bawah tidak didukung. Versi 2027 ke atas (R26.0, .NET 10, tidak kompatibel biner dengan 2025/2026) belum didukung; dukungannya butuh build terpisah lewat ADR. Pengguna wajib memasang Ollama sendiri.
 - Pelaksana: 1 manusia (pemilik, pengambil keputusan) + agen AI. Penguji beta: seorang insinyur sipil, menguji plugin di Civil 3D dan memberi umpan balik langsung. Tidak ada budget uang.
@@ -21,8 +21,8 @@ Bagian bertanda `TODO` diisi setelah riset (Tahap 0) dan ADR selesai. Jangan men
 5. Jangan mengarang. Jika tidak tahu (termasuk detail API Civil 3D), baca dokumen, cari sumber, atau tanya manusia.
 
 ## 3. Stack
-- Bahasa: C# (ADR-001). Target framework: **net8.0-windows** saja (AutoCAD/Civil 3D 2025+ berjalan di .NET 8). Tidak ada multi-target ke .NET Framework 4.8.
-- Referensi assembly Autodesk (ADR-009): `Tools` dan `Host` merujuk `AcCoreMgd`, `AcDbMgd`, `AcMgd` dari folder `inc` ObjectARX SDK atau folder instalasi AutoCAD/Civil 3D, lewat satu properti `AutodeskRefDir` di `Directory.Build.props` (nilai per mesin, bukan di repo). Copy Local = No. Assembly khusus Civil 3D dirujuk dari folder instalasi (di mesin pemilik: `AutoCAD 2025\C3D\`; lokasi `AecBaseMgd` yang dimuat masih diverifikasi, lihat `docs/research/autodesk-assemblies-dan-lisensi-sdk.md`). Paket NuGet tidak dipakai, termasuk paket resmi `AutoCAD.NET`, karena Civil 3D tidak punya paket resmi dan satu sumber referensi lebih sederhana (keputusan pemilik, 2026-12-15). DLL tidak masuk repo.
+- Bahasa: C# (ADR-001). Target framework (ADR-001): `Core` dan `Llm` **net8.0**, `Tools` dan `Host` **net8.0-windows** (AutoCAD/Civil 3D 2025–2026 berjalan di .NET 8). Tidak ada multi-target ke .NET Framework 4.8.
+- Referensi assembly Autodesk (ADR-009): `Tools` dan `Host` merujuk `AcCoreMgd`, `AcDbMgd`, `AcMgd` hanya dari folder instalasi AutoCAD/Civil 3D, lewat satu properti `AutodeskRefDir` di `Directory.Build.props` (nilai per mesin, bukan di repo). Copy Local = No. Assembly khusus Civil 3D dirujuk dari folder instalasi (di mesin pemilik: `AutoCAD 2025\C3D\`; lokasi `AecBaseMgd` yang dimuat masih diverifikasi, lihat `docs/research/autodesk-assemblies-dan-lisensi-sdk.md`). Paket NuGet tidak dipakai, termasuk paket resmi `AutoCAD.NET`, karena Civil 3D tidak punya paket resmi dan satu sumber referensi lebih sederhana (keputusan pemilik, 2026-12-15). DLL tidak masuk repo.
 - CI: `Core`, `Llm`, dan test-nya dibangun di runner GitHub biasa. `Tools` dan `Host` hanya dibangun di mesin yang punya SDK/instalasi (lokal atau runner self-hosted). Status lisensi SDK untuk CI belum dijelaskan Autodesk (asumsi, periksa di ADR-009).
 - UI: WPF di dalam `PaletteSet` (panel dockable, modeless) (ADR-002).
 - LLM: Ollama via `HttpClient` ke `localhost:11434` (`/api/chat` streaming, `/api/tags` untuk deteksi model). Provider dibungkus satu antarmuka agar bisa diganti (ADR-003).
@@ -70,7 +70,7 @@ Memang harus ditulis sendiri (inti diferensiasi):
 - Tool parametrik (saluran, culvert, patok, dst.) dan benchmark model.
 
 Menambah dependensi baru: tulis ADR singkat (lisensi kompatibel, ukuran, aktivitas proyek, alternatif). Dependensi proprietary/berbayar dilarang (API Autodesk dikecualikan karena syarat platform, tidak didistribusikan ulang).
-Risiko lisensi (bahas di ADR-005, bukan nasihat hukum): lisensi ObjectARX SDK tidak membahas proyek open source, dan melarang menyalin SDK tanpa menyertakan perjanjiannya. Rilis AGPL yang bergantung pada DLL Autodesk perlu dicek, mis. dengan izin tambahan (AGPL §7) bagi API Autodesk. Jangan merilis publik sebelum ADR-005 selesai.
+Risiko lisensi (bahas di ADR-005, bukan nasihat hukum): lisensi ObjectARX SDK tidak membahas proyek open source, dan melarang menyalin SDK tanpa menyertakan perjanjiannya. Proyek memakai izin tambahan AGPL §7 bagi API Autodesk (ADR-005). Jangan merilis publik sebelum teks izin §7 ditulis dan EULA Civil 3D diperiksa (ADR-005).
 
 ## 6. Aturan geometri
 - LLM adalah penerjemah niat, bukan penghitung. Semua perhitungan koordinat, transformasi, dan pembuatan entity dilakukan kode, bukan model.
