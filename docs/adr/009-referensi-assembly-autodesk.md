@@ -9,7 +9,7 @@
 `Tools` dan `Host` butuh assembly Autodesk. DLL itu tidak boleh masuk repo (AGENTS.md §1, §15). Fakta dari riset:
 - Panduan developer Civil 3D 2025 menyuruh merujuk `AcDbMgd`, `AcMgd`, `AcCoreMgd`, `AecBaseMgd`, `AeccDbMgd` dari folder instalasi Civil 3D, dengan Copy Local = False.
 - Autodesk menerbitkan paket NuGet resmi `AutoCAD.NET` (lisensi ObjectARX), tetapi tidak ada paket resmi untuk Civil 3D.
-- Di mesin pemilik: `AcCoreMgd`, `AcDbMgd`, `AcMgd` ada di `C:\Program Files\Autodesk\AutoCAD 2025\`; `AeccDbMgd` di subfolder `C3D\`; `AecBaseMgd` di subfolder `ACA\` (8.7.86.0) dan di folder Civil 3D Object Enabler (8.7.49.0). Salinan mana yang dimuat Civil 3D belum diketahui.
+- Di mesin pemilik: `AcCoreMgd`, `AcDbMgd`, `AcMgd` ada di `C:\Program Files\Autodesk\AutoCAD 2025\`; `AeccDbMgd` di subfolder `C3D\`; `AecBaseMgd` di subfolder `ACA\` (8.7.86.0) dan di folder Civil 3D Object Enabler (8.7.49.0). Spike membuktikan Civil 3D memuat `AecBaseMgd` dari `ACA\` (8.7.86.0).
 - ObjectARX SDK tidak terpasang di mesin pemilik.
 - Menurut tabel Autodesk, AutoCAD 2026 menerima plugin yang dibangun dengan SDK 2025.
 
@@ -23,7 +23,7 @@ Keputusan pemilik yang sudah ada (2026-12-15): **pilihan 1**, tanpa NuGet, karen
 
 Rincian (diterima pemilik, 2026-12-15):
 - `Directory.Build.props` di repo mendefinisikan `AutodeskRefDir` kosong secara default dan mengimpor berkas lokal opsional `Directory.Build.local.props` (masuk `.gitignore`) yang berisi path mesin. Nilai dari variabel lingkungan `AUTODESK_REF_DIR` juga diterima.
-- Folder yang dipakai: `$(AutodeskRefDir)` untuk `AcCoreMgd`, `AcDbMgd`, `AcMgd`; `$(AutodeskRefDir)\C3D` untuk `AeccDbMgd`; folder `AecBaseMgd` ditetapkan setelah spike mencetak `Assembly.Location` di Civil 3D.
+- Folder yang dipakai: `$(AutodeskRefDir)` untuk `AcCoreMgd`, `AcDbMgd`, `AcMgd`; `$(AutodeskRefDir)\C3D` untuk `AeccDbMgd`; `$(AutodeskRefDir)\ACA` untuk `AecBaseMgd` (terbukti di spike).
 - Semua referensi Autodesk memakai `<Private>false</Private>`, sehingga DLL tidak tersalin ke output maupun bundle. Test build memeriksa bahwa folder output tidak berisi DLL Autodesk.
 - Bila `AutodeskRefDir` kosong, `Tools` dan `Host` tidak dibangun (dikecualikan dari solution build). `Core`, `Llm`, dan test-nya tetap jalan di runner GitHub biasa.
 - Build dilakukan terhadap instalasi 2025 yang sudah memasang update .NET 10 (DLL di folder instalasi dibangun untuk .NET 10, lihat ADR-001); hasilnya diuji juga di 2026.

@@ -32,7 +32,7 @@ Diisi setelah uji.
 | # | Hasil | Catatan |
 |---|---|---|
 | 1 | Lulus | Setelah `await Task.Delay` dan `await Task.Run`, kode kembali ke main thread (T2, `main=True`). Konteks: `DispatcherSynchronizationContext`. `AecBaseMgd` dimuat dari `AutoCAD 2025\ACA\` (8.7.86.0), `AeccDbMgd` dari `AutoCAD 2025\C3D\` (13.7.0.1542). Plugin `net10.0-windows` termuat normal. |
-| 2 | Sebagian | Streaming jalan: jawaban 1 = 163 chunk, 17,3 dtk (16,3 dtk menunggu HTTP 200, kemungkinan model dimuat); jawaban 2 = 3923 chunk, 50,6 dtk. Pemilik: Civil 3D "membeku sebentar, setelah itu aman". Kapan persisnya belum jelas. Dugaan (asumsi): setiap chunk menambah teks ke `TextBox` di main thread (3923 kali + `ScrollToEnd`), sehingga UI tersendat pada jawaban panjang. |
+| 2 | Sebagian | Streaming jalan: jawaban 1 = 163 chunk, 17,3 dtk (16,3 dtk menunggu HTTP 200, kemungkinan model dimuat); jawaban 2 = 3923 chunk, 50,6 dtk. Pemilik: Civil 3D "membeku sebentar, setelah itu aman" pada uji pertama; pada uji ulang "sudah tidak membeku". Dugaan (asumsi): setiap chunk menambah teks ke `TextBox` di main thread (3923 kali + `ScrollToEnd`), sehingga UI tersendat pada jawaban panjang. |
 | 3 | Belum terbukti | Uji kedua: "Stop ditekan" tercatat (18:20:13), tetapi tidak ada `POST /api/chat` sebelumnya di log yang sama, jadi Stop ditekan saat tidak ada jawaban berjalan. Pembatalan di tengah streaming belum teruji. |
 | 4 | Lulus | 3 lingkaran ditulis lewat `ExecuteInCommandContextAsync` + lock + satu transaksi; callback berjalan di main thread ~35 ms setelah diminta. Pemilik: undo aman. |
 | 5 | Lulus | 3 lingkaran ditulis langsung dari handler tombol dengan `LockDocument` + satu transaksi. Pemilik: undo aman. |
@@ -45,4 +45,4 @@ Diisi setelah uji.
 ## Kesimpulan untuk ADR
 - ADR-009: `AecBaseMgd` dirujuk dari `$(AutodeskRefDir)\ACA`, `AeccDbMgd` dari `$(AutodeskRefDir)\C3D`.
 - ADR-002: `await` di handler palette kembali ke main thread, jadi tidak perlu `SynchronizationContext.Post` manual. Lock wajib (`eLockViolation` tanpa lock). Mekanisme b (`ExecuteInCommandContextAsync` + lock) dan c (lock langsung dari handler) sama-sama berhasil dan undo aman menurut pemilik. Usulan: c sebagai mekanisme utama karena paling sederhana; b dipakai bila kelak butuh `Editor.CommandAsync`.
-- Masih perlu bukti sebelum ADR-002 Diterima: uji 3 (Stop di tengah streaming), 8 (drawing kedua), 9 (preview), dan sumber "membeku sebentar" pada uji 2.
+- Pemilik menerima ADR-002 setelah spike (2026-12-15). Uji 3 (Stop di tengah streaming), 8 (drawing kedua), dan 9 (preview) belum terbukti di log dan dipindahkan ke test `RequiresAutoCAD` saat `Host` dibuat.
