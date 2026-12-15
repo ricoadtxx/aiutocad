@@ -26,7 +26,7 @@ Rincian (diterima pemilik, 2026-12-15):
 - Folder yang dipakai: `$(AutodeskRefDir)` untuk `AcCoreMgd`, `AcDbMgd`, `AcMgd`; `$(AutodeskRefDir)\C3D` untuk `AeccDbMgd`; folder `AecBaseMgd` ditetapkan setelah spike mencetak `Assembly.Location` di Civil 3D.
 - Semua referensi Autodesk memakai `<Private>false</Private>`, sehingga DLL tidak tersalin ke output maupun bundle. Test build memeriksa bahwa folder output tidak berisi DLL Autodesk.
 - Bila `AutodeskRefDir` kosong, `Tools` dan `Host` tidak dibangun (dikecualikan dari solution build). `Core`, `Llm`, dan test-nya tetap jalan di runner GitHub biasa.
-- Build dilakukan terhadap instalasi 2025; hasilnya diuji juga di 2026.
+- Build dilakukan terhadap instalasi 2025 yang sudah memasang update .NET 10 (DLL di folder instalasi dibangun untuk .NET 10, lihat ADR-001); hasilnya diuji juga di 2026.
 - Folder `inc` ObjectARX SDK tidak dipakai: isinya belum diperiksa (asumsi) dan tetap tidak memuat DLL Civil 3D. Opsi itu sudah dihapus dari AGENTS.md §3 supaya hanya ada satu sumber.
 
 Pertanyaan terbuka: tidak ada.

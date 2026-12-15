@@ -26,7 +26,7 @@ The model is a translator of intent, not a calculator. It never writes code that
 
 ## Requirements
 
-- Windows, with **AutoCAD or Civil 3D 2025 or 2026** (older versions are not supported; 2027 and newer run on .NET 10 and need a separate build, planned for later). Survey tools that need COGO points and TIN surfaces will require Civil 3D.
+- Windows, with **AutoCAD or Civil 3D 2025 or 2026 with Autodesk's .NET 10 update installed** (older versions are not supported; 2027 and newer need a separate build, planned for later). Survey tools that need COGO points and TIN surfaces will require Civil 3D.
 - [Ollama](https://ollama.com) installed on the same computer.
 - A local model: **Qwen3 or newer, 14B parameters or larger** (for example `ollama pull qwen3:14b`; exact model tags are confirmed by our benchmark).
 - Enough RAM or GPU memory for a 14B model next to Civil 3D. The minimum is not known yet and will be measured, then published in `docs/user/`.
@@ -56,7 +56,7 @@ Inference runs on your computer. Drawing data and conversations do not leave it 
 
 ## Building (planned)
 
-- Targets: `net8.0` for `Core` and `Llm`, `net8.0-windows` for `Tools` and `Host`.
+- Targets: `net10.0` for `Core` and `Llm`, `net10.0-windows` for `Tools` and `Host`.
 - `Core` and `Llm` build and test without AutoCAD: `dotnet test --filter "Category!=RequiresAutoCAD"`.
 - `Tools` and `Host` need the Autodesk assemblies (`AcCoreMgd`, `AcDbMgd`, `AcMgd`, plus Civil 3D ones). Point the `AutodeskRefDir` property at your AutoCAD / Civil 3D install folder. Autodesk DLLs are never committed to this repository.
 
