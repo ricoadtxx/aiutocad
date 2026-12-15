@@ -7,8 +7,8 @@ Thanks for helping with AIUTOCAD. The full project rules are in [AGENTS.md](AGEN
 ## Getting started
 
 You need:
-- Windows with **AutoCAD or Civil 3D 2025 or 2026** (needed for the `Tools` and `Host` projects and for integration tests; `Core` and `Llm` do not need it).
-- The .NET 8 SDK or newer (`Core` and `Llm` target `net8.0`, `Tools` and `Host` target `net8.0-windows`).
+- Windows with **AutoCAD or Civil 3D 2025 or 2026, with Autodesk's .NET 10 update installed** (needed for the `Tools` and `Host` projects and for integration tests; `Core` and `Llm` do not need it).
+- The .NET 10 SDK or newer (`Core` and `Llm` target `net10.0`, `Tools` and `Host` target `net10.0-windows`).
 - [Ollama](https://ollama.com) with a local model (Qwen3 or newer, 14B or larger) if you work on the chat flow.
 
 ```bash

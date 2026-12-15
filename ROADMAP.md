@@ -4,7 +4,7 @@ AIUTOCAD is built in milestones. A milestone is done when its exit criteria are 
 
 ## Where we are
 
-- **Stage 0 (research and ADRs): in progress.** No code yet. Decisions so far: AutoCAD / Civil 3D 2025 and 2026 only (2027 moves to .NET 10 and needs a separate build later), `net8.0` / `net8.0-windows`, WPF inside a `PaletteSet`, local LLM through Ollama (Qwen3 or newer, 14B or larger), tool calling instead of generated code, AGPL-3.0-or-later with a section 7 permission for the Autodesk API (ADR-005). Rules for agents: [AGENTS.md](AGENTS.md).
+- **Stage 0 (research and ADRs): in progress.** No code yet. Decisions so far: AutoCAD / Civil 3D 2025 and 2026 with Autodesk's .NET 10 update (2027 has a new, incompatible API version and needs a separate build later), `net10.0` / `net10.0-windows`, WPF inside a `PaletteSet`, local LLM through Ollama (Qwen3 or newer, 14B or larger), tool calling instead of generated code, AGPL-3.0-or-later with a section 7 permission for the Autodesk API (ADR-005). Rules for agents: [AGENTS.md](AGENTS.md).
 - The LLM is a translator of intent, not a calculator. It picks a tool and fills its parameters. Our code validates, computes geometry, previews, and writes inside one undoable transaction.
 - Open before any public release: write the AGPL section 7 permission text and check the Civil 3D EULA (ADR-005).
 
@@ -52,7 +52,7 @@ Exit criteria:
 - Templates produce valid, correctly oriented solids on the reference parameter set.
 
 ### v0.5+ — Wider coverage and optional integrations
-A `net10.0-windows` build for AutoCAD / Civil 3D 2027 and newer (needs an ADR and owner approval), multi-step workflows, quantity and report export, Excel export (each library through an ADR), RAG over our own documentation, benchmark across more Ollama models with a recommended list, and an MCP adapter so the same tools can serve other MCP clients (optional, ADR-007). Other LLM providers stay off by default and need the owner's approval, because privacy ("nothing leaves the computer") is part of the product.
+A separate build for AutoCAD / Civil 3D 2027 and newer (needs an ADR and owner approval), multi-step workflows, quantity and report export, Excel export (each library through an ADR), RAG over our own documentation, benchmark across more Ollama models with a recommended list, and an MCP adapter so the same tools can serve other MCP clients (optional, ADR-007). Other LLM providers stay off by default and need the owner's approval, because privacy ("nothing leaves the computer") is part of the product.
 
 ## Not planned
 - AutoCAD / Civil 3D 2024 and older, other operating systems.

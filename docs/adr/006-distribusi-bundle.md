@@ -8,7 +8,7 @@
 ## Konteks
 Plugin harus dimuat otomatis tanpa `NETLOAD` manual. Autodesk mendukung folder `.bundle` dengan `PackageContents.xml` di folder `ApplicationPlugins`. Fakta dari dokumen resmi (URL di riset):
 - `RuntimeRequirements` punya `SeriesMin`/`SeriesMax`; bila `SeriesMax` dihilangkan, semua versi setelah `SeriesMin` diizinkan.
-- AutoCAD 2025 = R25.0 (.NET 8), 2026 = R25.1 (.NET 8), 2027 = R26.0 (.NET 10, tidak kompatibel biner).
+- AutoCAD 2025 = R25.0, 2026 = R25.1, 2027 = R26.0 (API tidak kompatibel biner dengan 2025/2026). Lini 2025 dan 2026 pindah dari .NET 8 ke .NET 10 lewat update Autodesk (ADR-001).
 - `Platform` bisa `Civil3D`, `AutoCAD*` (semua produk berbasis AutoCAD, termasuk Civil 3D), dll.
 - Plugin di `%PROGRAMFILES%\Autodesk\ApplicationPlugins` dipercaya tanpa pemeriksaan tanda tangan. Lokasi lain harus dipercaya lewat setelan, dan sebaiknya ditandatangani.
 - `SECURELOAD` (default 1) memperingatkan untuk lokasi yang tidak dipercaya; nilai 2 menolak.
@@ -31,7 +31,7 @@ Lokasi instal:
 Tanda tangan: tanpa tanda tangan; self-signed (hanya untuk penguji); atau layanan gratis untuk open source (belum diriset).
 
 ## Keputusan
-Keputusan pemilik yang sudah ada (2026-12-15): `SeriesMin="R25.0"`, `SeriesMax="R25.1"`, `OS="Win64"`. Dukungan 2027 lewat komponen `net10.0` terpisah di ADR baru.
+Keputusan pemilik yang sudah ada (2026-12-15): `SeriesMin="R25.0"`, `SeriesMax="R25.1"`, `OS="Win64"`. Dukungan 2027 lewat komponen terpisah yang dibangun terhadap API 2027, di ADR baru. `PackageContents.xml` tidak bisa memeriksa apakah update .NET 10 sudah terpasang (asumsi), jadi syarat itu dijelaskan di panduan instal.
 
 Diterima pemilik 2026-12-15: usulan di bawah menjadi keputusan.
 

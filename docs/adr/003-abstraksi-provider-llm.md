@@ -22,7 +22,7 @@ Provider satu-satunya untuk MVP adalah Ollama di `localhost:11434`. Provider non
 ## Keputusan
 Diterima pemilik 2026-12-15: usulan di bawah menjadi keputusan.
 
-**Pilihan 1**, memakai `HttpClient` dan `System.Text.Json` bawaan .NET 8 di proyek `Llm`.
+**Pilihan 1**, memakai `HttpClient` dan `System.Text.Json` bawaan .NET di proyek `Llm`.
 
 Aturan runtime:
 - Sebelum dipakai, model diperiksa: hanya model dengan `tools` di `capabilities` yang bisa dipilih; selain itu tampilkan peringatan. Ambil `capabilities` dari `/api/show` (yang terdokumentasi), `/api/tags` hanya untuk daftar.

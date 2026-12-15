@@ -2,6 +2,8 @@
 
 Tanggal: 2026-12-15. Tahap 0. Status: riset, bukan keputusan.
 
+> Catatan susulan (2026-12-15): tabel di butir 3 menunjukkan .NET bawaan saat rilis. Autodesk kemudian memindahkan lini 2025 dan 2026 ke .NET 10 lewat update (https://blog.autodesk.io/autodesk-desktop-products-2025-2026-net-10-updates/). Lihat ADR-001.
+
 ## Pertanyaan
 1. Struktur `PackageContents.xml` dan atribut mana yang wajib.
 2. Semantik SeriesMin/SeriesMax; apa arti SeriesMax dihilangkan.
