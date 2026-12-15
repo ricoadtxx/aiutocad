@@ -14,6 +14,12 @@ Namespace `Aiutocad.Llm`.
 - `ModelInfo(Name, Capabilities)`: `SupportsTools` benar bila `capabilities` memuat `tools`.
 - `ChatEvent` (tertutup): `ThinkingDelta`, `ContentDelta`, `ToolCallsReceived`, `ChatDone` (alasan selesai, jumlah token, durasi muat dan total).
 - `LlmException(Kind, Message)` dengan `LlmErrorKind`: `Unreachable`, `ModelNotFound`, `ServerError` (pesan Ollama dipertahankan), `BadResponse`, `Timeout`. `Host` memetakan `Kind` ke teks resource.
+- `AgentLoop(ILlmProvider, ToolRegistry, IToolExecutor, AgentOptions)`: satu giliran pengguna lewat `RunAsync(history, userText, ct)` yang mengalirkan `AgentEvent`. `history` diubah di tempat (pemanggil memegangnya antar giliran).
+- `IToolExecutor.ExecuteAsync(tool, parameters, ct)`: diimplementasi `Host`. Preview, konfirmasi, `DocumentLock`, dan main thread jadi tugas executor, bukan loop. `ask_user` kelak hanya tool yang executor-nya menunggu kartu UI.
+- `ToolOutcome` (tertutup): `Completed(ToolResult)` atau `UserCancelled` (pengguna menekan batal di dialog atau kartu konfirmasi).
+- `AgentOptions(Model, Think?, MaxInvalidRetries=2, MaxRounds=10)`: divalidasi (Model terisi, retry >= 0, rounds >= 1). Nilai `MaxRounds` masih tebakan, tinjau setelah benchmark.
+- `AgentEvent` (tertutup): `AgentThinking`, `AgentContent`, `ToolRejected(Name, Errors)`, `ToolStarted(Tool, Parameters)`, `ToolFinished(Tool, Result)`, `AgentFinished(AgentStopReason)`.
+- `AgentStopReason`: `Completed`, `UserCancelled`, `RetryLimitReached`, `RoundLimitReached`.
 
 ## Invariant
 - Tidak ada referensi ke assembly Autodesk (dijaga oleh architecture test). Hanya bergantung pada `Core`.
@@ -24,6 +30,11 @@ Namespace `Aiutocad.Llm`.
 - Pembatalan oleh pemanggil keluar sebagai `OperationCanceledException`, tidak dibungkus `LlmException`; respons ditutup.
 - Tidak ada teks UI di `Llm`: error hanya membawa `LlmErrorKind` dan detail mentah untuk log.
 - Loop agen tidak memegang `DocumentLock` dan tidak memblokir UI saat menunggu jawaban `ask_user`.
+- Riwayat selalu utuh setelah `RunAsync` berhenti (normal, batas, `LlmException`, exception executor, pembatalan): tiap tool call punya tepat satu pesan hasil. Bila terputus saat streaming, tidak ada pesan parsial selain pesan pengguna.
+- Batal oleh pengguna (`UserCancelled`) mencatat hasil `cancelled` dan tidak memicu giliran LLM baru.
+- Setelah satu call dalam respons ditolak, gagal, atau dibatalkan, sisa call respons itu dilewati (hasil `skipped`) karena bisa bergantung pada yang sebelumnya.
+- Batas retry: model boleh mengulang maksimal 2 kali setelah call ditolak (ronde beruntun yang memuat call ditolak); lebih dari itu `RetryLimitReached` tanpa ronde LLM lagi.
+- Loop tidak memakai `ConfigureAwait(false)` dan tidak memblokir, supaya executor jalan di thread pemanggil (main thread, ADR-002). `OperationCanceledException`, `LlmException`, dan exception executor keluar tanpa dibungkus.
 
 ## Non-goals
 - Provider LLM non-lokal.

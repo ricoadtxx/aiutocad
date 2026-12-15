@@ -1,0 +1,150 @@
+using System.Runtime.CompilerServices;
+using System.Text;
+using System.Text.Json.Nodes;
+using Aiutocad.Core.Tools;
+
+namespace Aiutocad.Llm;
+
+/// <summary>
+/// One user turn: LLM round-trips and sequential tool execution. Never uses ConfigureAwait(false):
+/// the executor must run on the caller's SynchronizationContext (ADR-002, AutoCAD calls need the main thread).
+/// </summary>
+public sealed class AgentLoop(ILlmProvider llm, ToolRegistry tools, IToolExecutor executor, AgentOptions options)
+{
+    private const string CancelledJson = """{"ok":false,"cancelled":true}""";
+    private const string InternalJson = """{"ok":false,"error":"internal"}""";
+
+    private static readonly string SkippedJson = new JsonObject
+    {
+        ["ok"] = false,
+        ["skipped"] = true,
+        ["reason"] = "an earlier tool call in this response did not succeed",
+    }.ToJsonString();
+
+    public async IAsyncEnumerable<AgentEvent> RunAsync(
+        List<ChatMessage> history, string userText, [EnumeratorCancellation] CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(history);
+        ArgumentNullException.ThrowIfNull(userText);
+        history.Add(new ChatMessage(ChatRole.User, userText));
+
+        var invalidRounds = 0;
+        for (var round = 1; ; round++)
+        {
+            var content = new StringBuilder();
+            var calls = new List<LlmToolCall>();
+            var request = new ChatRequest(options.Model, history, tools.All, options.Think);
+            await foreach (var ev in llm.ChatStreamAsync(request, ct))
+            {
+                switch (ev)
+                {
+                    case ThinkingDelta t:
+                        yield return new AgentThinking(t.Text);
+                        break;
+                    case ContentDelta c:
+                        content.Append(c.Text);
+                        yield return new AgentContent(c.Text);
+                        break;
+                    case ToolCallsReceived r:
+                        calls.AddRange(r.Calls);
+                        break;
+                }
+            }
+
+            history.Add(new ChatMessage(ChatRole.Assistant, content.ToString(), calls.Count > 0 ? calls : null));
+            if (calls.Count == 0)
+            {
+                yield return new AgentFinished(AgentStopReason.Completed);
+                yield break;
+            }
+
+            var answered = 0;
+            var failed = false;
+            var rejected = false;
+            var cancelled = false;
+            try
+            {
+                foreach (var call in calls)
+                {
+                    if (failed)
+                    {
+                        history.Add(new ChatMessage(ChatRole.Tool, SkippedJson, ToolName: call.Name));
+                        answered++;
+                        continue;
+                    }
+
+                    var parsed = tools.Parse(call.Name, call.Arguments);
+                    if (!parsed.Ok)
+                    {
+                        history.Add(new ChatMessage(ChatRole.Tool, ToolResult.Failure(parsed.Errors).ToJson(), ToolName: call.Name));
+                        answered++;
+                        failed = rejected = true;
+                        yield return new ToolRejected(call.Name, parsed.Errors);
+                        continue;
+                    }
+
+                    tools.TryGet(call.Name, out var def);
+                    yield return new ToolStarted(def!, parsed.Parameters!);
+
+                    ToolOutcome outcome;
+                    try
+                    {
+                        outcome = await executor.ExecuteAsync(def!, parsed.Parameters!, ct);
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        history.Add(new ChatMessage(ChatRole.Tool, CancelledJson, ToolName: call.Name));
+                        answered++;
+                        throw;
+                    }
+                    catch
+                    {
+                        history.Add(new ChatMessage(ChatRole.Tool, InternalJson, ToolName: call.Name));
+                        answered++;
+                        throw;
+                    }
+
+                    if (outcome is ToolOutcome.Completed done)
+                    {
+                        history.Add(new ChatMessage(ChatRole.Tool, done.Result.ToJson(), ToolName: call.Name));
+                        answered++;
+                        failed = !done.Result.Ok;
+                        yield return new ToolFinished(def!, done.Result);
+                    }
+                    else
+                    {
+                        history.Add(new ChatMessage(ChatRole.Tool, CancelledJson, ToolName: call.Name));
+                        answered++;
+                        failed = cancelled = true;
+                    }
+                }
+            }
+            finally
+            {
+                // Also covers exceptions and early disposal: keep one Tool message per call.
+                for (; answered < calls.Count; answered++)
+                {
+                    history.Add(new ChatMessage(ChatRole.Tool, SkippedJson, ToolName: calls[answered].Name));
+                }
+            }
+
+            if (cancelled)
+            {
+                yield return new AgentFinished(AgentStopReason.UserCancelled);
+                yield break;
+            }
+
+            invalidRounds = rejected ? invalidRounds + 1 : 0;
+            if (invalidRounds > options.MaxInvalidRetries)
+            {
+                yield return new AgentFinished(AgentStopReason.RetryLimitReached);
+                yield break;
+            }
+            if (round >= options.MaxRounds)
+            {
+                yield return new AgentFinished(AgentStopReason.RoundLimitReached);
+                yield break;
+            }
+        }
+    }
+}
