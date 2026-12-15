@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="PanelTitle" xml:space="preserve"><value>Asisten AIUTOCAD</value></data>
+  <data name="StatusChecking" xml:space="preserve"><value>Memeriksa Ollama...</value></data>
+  <data name="StatusUnreachable" xml:space="preserve"><value>Ollama tidak terjangkau. Pasang Ollama dari ollama.com dan jalankan, lalu unduh model dengan perintah: ollama pull qwen3:14b. Setelah itu tekan Segarkan.</value></data>
+  <data name="StatusNoToolModel" xml:space="preserve"><value>Belum ada model yang mendukung alat (tools). Unduh model dengan perintah: ollama pull qwen3:14b, lalu tekan Segarkan. Model tanpa dukungan alat tidak bisa dipakai.</value></data>
+  <data name="StatusBusy" xml:space="preserve"><value>Model sedang bekerja. Memuat model untuk pertama kali bisa memakan waktu beberapa menit.</value></data>
+  <data name="StatusReady" xml:space="preserve"><value>Siap.</value></data>
+  <data name="ButtonSend" xml:space="preserve"><value>Kirim</value></data>
+  <data name="ButtonStop" xml:space="preserve"><value>Hentikan</value></data>
+  <data name="ButtonRefresh" xml:space="preserve"><value>Segarkan</value></data>
+  <data name="LabelModel" xml:space="preserve"><value>Model</value></data>
+  <data name="LabelLanguage" xml:space="preserve"><value>Bahasa</value></data>
+  <data name="InputName" xml:space="preserve"><value>Pesan untuk asisten</value></data>
+  <data name="MessagesName" xml:space="preserve"><value>Daftar percakapan</value></data>
+  <data name="RoleUser" xml:space="preserve"><value>Anda</value></data>
+  <data name="RoleAssistant" xml:space="preserve"><value>Asisten</value></data>
+  <data name="ModelNoToolsWarning" xml:space="preserve"><value>(tanpa dukungan alat)</value></data>
+  <data name="InfoToolStarted" xml:space="preserve"><value>Menjalankan alat: {0}</value></data>
+  <data name="InfoToolFinished" xml:space="preserve"><value>Alat selesai: {0}</value></data>
+  <data name="InfoToolFailed" xml:space="preserve"><value>Alat gagal: {0}</value></data>
+  <data name="InfoToolRejected" xml:space="preserve"><value>Alat ditolak (parameter tidak valid): {0}</value></data>
+  <data name="ErrorUnreachable" xml:space="preserve"><value>Tidak bisa terhubung ke Ollama. Pastikan Ollama berjalan, lalu coba lagi.</value></data>
+  <data name="ErrorModelNotFound" xml:space="preserve"><value>Model tidak ditemukan di Ollama. Unduh dengan ollama pull atau pilih model lain.</value></data>
+  <data name="ErrorServer" xml:space="preserve"><value>Ollama mengembalikan kesalahan. Coba lagi; bila berulang, periksa log Ollama.</value></data>
+  <data name="ErrorBadResponse" xml:space="preserve"><value>Jawaban dari Ollama tidak bisa dipahami. Coba lagi atau pilih model lain.</value></data>
+  <data name="ErrorTimeout" xml:space="preserve"><value>Ollama terlalu lama menjawab. Coba lagi.</value></data>
+  <data name="StopRetryLimit" xml:space="preserve"><value>Dihentikan: model berulang kali memberi parameter alat yang tidak valid. Coba ulangi dengan perintah yang lebih jelas.</value></data>
+  <data name="StopRoundLimit" xml:space="preserve"><value>Dihentikan: batas langkah per perintah tercapai. Coba pecah perintah menjadi bagian yang lebih kecil.</value></data>
+  <data name="StopCancelled" xml:space="preserve"><value>Dihentikan.</value></data>
+  <data name="ErrorUnexpected" xml:space="preserve"><value>Terjadi kesalahan tak terduga. Coba lagi.</value></data>
+  <data name="LanguageId" xml:space="preserve"><value>Bahasa Indonesia</value></data>
+  <data name="LanguageEn" xml:space="preserve"><value>English</value></data>
+</root>

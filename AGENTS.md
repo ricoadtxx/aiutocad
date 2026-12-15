@@ -24,7 +24,7 @@ Bagian bertanda `TODO` diisi setelah riset (Tahap 0) dan ADR selesai. Jangan men
 - Bahasa: C# (ADR-001). Target framework (ADR-001): `Core` dan `Llm` **net10.0**, `Tools` dan `Host` **net10.0-windows** (AutoCAD/Civil 3D 2025–2026 berjalan di .NET 10 setelah update Autodesk; keputusan pemilik, 2026-12-15). Tidak ada multi-target ke .NET Framework 4.8.
 - Referensi assembly Autodesk (ADR-009): `Tools` dan `Host` merujuk `AcCoreMgd`, `AcDbMgd`, `AcMgd` hanya dari folder instalasi AutoCAD/Civil 3D, lewat satu properti `AutodeskRefDir` di `Directory.Build.props` (nilai per mesin, bukan di repo). Copy Local = No. Assembly khusus Civil 3D dirujuk dari folder instalasi (`AeccDbMgd` dari subfolder `C3D\`, `AecBaseMgd` dari subfolder `ACA\`; terbukti di spike, lihat ADR-009). Paket NuGet tidak dipakai, termasuk paket resmi `AutoCAD.NET`, karena Civil 3D tidak punya paket resmi dan satu sumber referensi lebih sederhana (keputusan pemilik, 2026-12-15). DLL tidak masuk repo.
 - CI: `Core`, `Llm`, dan test-nya dibangun di runner GitHub biasa. `Tools` dan `Host` hanya dibangun di mesin yang punya SDK/instalasi (lokal atau runner self-hosted). Status lisensi SDK untuk CI belum dijelaskan Autodesk (asumsi, periksa di ADR-009).
-- UI: WPF di dalam `PaletteSet` (panel dockable, modeless) (ADR-002).
+- UI: WPF di dalam `PaletteSet` (panel dockable, modeless) (ADR-002). View, view model, dan resource ada di proyek `Ui` (net10.0-windows, tanpa referensi Autodesk, diuji di CI); `Host` hanya lem AutoCAD (keputusan pemilik, 2026-12-15).
 - LLM: Ollama via `HttpClient` ke `localhost:11434` (`/api/chat` streaming, `/api/tags` untuk deteksi model). Provider dibungkus satu antarmuka agar bisa diganti (ADR-003).
 - Eksekusi: tool calling dengan JSON schema, dan structured output (`format`) bila model mendukung. LLM tidak pernah menghasilkan kode untuk dieksekusi (ADR-004).
 - Dialog klarifikasi: tool khusus `ask_user` (tipe `choice`, `multi_choice`, `number`, `text`, `confirm`, `pick_in_drawing`). LLM memanggilnya seperti tool biasa, UI merender pertanyaan, jawaban pengguna kembali ke LLM sebagai hasil tool (ADR-008).
@@ -40,15 +40,16 @@ Rencana awal (solution `.sln`, belum ada kode):
 ```
 Core/        logika murni TANPA referensi Autodesk: registry tool, schema, validasi parameter, satuan/CRS, toleransi, geometri
 Llm/         klien Ollama, loop agen (menunggu jawaban pengguna tanpa memblokir), router niat, prompt sistem, state percakapan dan rencana
-Tools/       implementasi tool yang memanggil API AutoCAD/Civil 3D: query/, draw2d/, draw3d/, survey/, util/ (termasuk `ask_user`)
-Host/        entry plugin, PaletteSet, WPF chat view, komponen dialog (tombol pilihan, input angka+satuan, kartu konfirmasi, "Pilih di drawing"), marshaling main thread, DocumentLock, transaksi, preview
+Tools/       implementasi tool yang memanggil API AutoCAD/Civil 3D: query/, draw2d/, draw3d/, survey/, util/ (bagian murni `ask_user` ada di Core)
+Ui/          WPF chat view dan view model, komponen dialog (tombol pilihan, input angka+satuan, kartu konfirmasi), resource id/en, pengaturan pengguna; TANPA referensi Autodesk
+Host/        entry plugin dan perintah, PaletteSet, executor tool (marshaling main thread, DocumentLock, transaksi, preview, "Pilih di drawing")
 Bench/       himpunan prompt uji + runner benchmark model
 docs/        adr/, plan/, research/, sessions/, user/
 bundle/      PackageContents.xml dan tata letak .bundle
 tests/       unit test Core/Llm, fixtures bersama, integration test (butuh AutoCAD)
 ```
 Modul rencana yang belum ada: semua di atas, plus adaptor MCP (`mcp/`, opsional) dan RAG dokumentasi (`rag/`, opsional).
-Pemisahan wajib: `Core` dan `Llm` tidak boleh mereferensi assembly Autodesk supaya bisa diuji di CI tanpa AutoCAD. Hanya `Tools` dan `Host` yang menyentuh API Autodesk.
+Pemisahan wajib: `Core`, `Llm`, dan `Ui` tidak boleh mereferensi assembly Autodesk supaya bisa diuji di CI tanpa AutoCAD. Hanya `Tools` dan `Host` yang menyentuh API Autodesk.
 
 Setiap modul punya `SPEC.md` (tujuan, API publik, invariant, non-goals). Ubah kode publik = ubah SPEC.md di PR yang sama.
 
