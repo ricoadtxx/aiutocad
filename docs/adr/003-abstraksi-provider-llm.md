@@ -1,6 +1,6 @@
 # ADR-003: Abstraksi provider LLM — antarmuka sendiri, implementasi Ollama native
 
-- Status: Diusulkan
+- Status: Diterima (pemilik, 2026-12-15)
 - Tanggal: 2026-12-15
 - Pemutus: pemilik proyek
 - Riset terkait: `docs/research/ollama-tool-calling.md`
@@ -20,9 +20,11 @@ Provider satu-satunya untuk MVP adalah Ollama di `localhost:11434`. Provider non
 3. **Library klien pihak ketiga** (mis. OllamaSharp, Microsoft.Extensions.AI). Mengurangi kode, tetapi menambah dependensi yang bisa bentrok dengan assembly yang dimuat AutoCAD (riset PaletteSet butir 6) dan butuh ADR dependensi.
 
 ## Keputusan
-Usulan: **pilihan 1**, memakai `HttpClient` dan `System.Text.Json` bawaan .NET 8 di proyek `Llm`.
+Diterima pemilik 2026-12-15: usulan di bawah menjadi keputusan.
 
-Aturan runtime yang diusulkan:
+**Pilihan 1**, memakai `HttpClient` dan `System.Text.Json` bawaan .NET 8 di proyek `Llm`.
+
+Aturan runtime:
 - Sebelum dipakai, model diperiksa: hanya model dengan `tools` di `capabilities` yang bisa dipilih; selain itu tampilkan peringatan. Ambil `capabilities` dari `/api/show` (yang terdokumentasi), `/api/tags` hanya untuk daftar.
 - Selalu kirim `num_ctx` eksplisit; jangan bergantung pada default.
 - Kirim `keep_alive` agar model tidak dibongkar di tengah sesi.

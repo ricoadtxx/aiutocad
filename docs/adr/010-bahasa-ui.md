@@ -1,6 +1,6 @@
 # ADR-010: Bahasa UI — Indonesia dan Inggris
 
-- Status: Diusulkan
+- Status: Diterima (pemilik, 2026-12-15)
 - Tanggal: 2026-12-15
 - Pemutus: pemilik proyek
 - Riset terkait: belum ada
@@ -23,7 +23,8 @@ Bahasa jawaban LLM:
 ## Keputusan
 Keputusan pemilik yang sudah ada: hanya id dan en; bahasa lain tidak didukung sampai ada keputusan baru (AGENTS.md §3).
 
-Usulan:
+Diterima pemilik 2026-12-15: usulan di bawah menjadi keputusan.
+
 - **Pilihan 3**: setelan bahasa di panel, nilai awal dari bahasa Windows. Banyak insinyur di Indonesia memakai Windows berbahasa Inggris tetapi lebih suka bahasa Indonesia.
 - **Jawaban LLM pilihan b**: mengikuti bahasa pesan pengguna, dengan bahasa UI sebagai cadangan bila tidak jelas. Ini diatur di prompt sistem dan diukur di benchmark.
 - Pesan error untuk pengguna selalu dari resource, bukan teks bebas dari LLM.
@@ -31,7 +32,7 @@ Usulan:
 - Test memastikan kedua berkas resource punya set kunci yang sama dan tidak ada kunci yang tidak terpakai.
 - `docs/user/GLOSSARY.md` dibuat bersama resource pertama.
 
-Pertanyaan terbuka: setuju dengan setelan di panel dan jawaban LLM yang mengikuti bahasa pesan pengguna?
+Pertanyaan terbuka: tidak ada.
 
 ## Konsekuensi
 - Setiap teks baru butuh dua terjemahan; review PR memeriksa glosarium.

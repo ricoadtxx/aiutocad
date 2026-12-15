@@ -1,6 +1,6 @@
 # ADR-005: Lisensi AGPL-3.0, API Autodesk, dan nama proyek
 
-- Status: Diusulkan
+- Status: Diterima (pemilik, 2026-12-15)
 - Tanggal: 2026-12-15
 - Pemutus: pemilik proyek
 - Riset terkait: `docs/research/autodesk-assemblies-dan-lisensi-sdk.md`
@@ -33,15 +33,15 @@ Nama:
 Keputusan pemilik yang sudah ada:
 - Nama `AIUTOCAD` dipertahankan; risiko merek diterima (2026-12-15). Mitigasi: README dan deskripsi bundle memuat pernyataan tidak berafiliasi dan memakai frasa "for AutoCAD / Civil 3D"; tidak memakai logo, ikon, atau "DWG" dalam nama.
 
-Usulan:
-- **Pilihan 2**, karena mempertahankan AGPL dan memberi izin eksplisit untuk satu-satunya jalur teknis yang mungkin (menautkan API Autodesk). Teks izin ditulis mengikuti aturan §7 (dicantumkan di berkas sumber atau dirujuk dari sana). Pola serupa umum dipakai proyek GPL lain sebagai "linking exception" (asumsi; contoh konkret dicari saat menulis teksnya).
+Keputusan pemilik (2026-12-15):
+- **AGPL-3.0-or-later + izin tambahan §7** (pilihan 2, varian "or later"), karena mempertahankan AGPL dan memberi izin eksplisit untuk satu-satunya jalur teknis yang mungkin (menautkan API Autodesk). Teks izin ditulis mengikuti aturan §7 (dicantumkan di berkas sumber atau dirujuk dari sana). Pola serupa umum dipakai proyek GPL lain sebagai "linking exception" (asumsi; contoh konkret dicari saat menulis teksnya).
 - Tidak ada DLL Autodesk, SDK, atau isi SDK di repo maupun di bundle (sudah menjadi aturan di AGENTS.md).
 - Repo tetap privat dan tidak ada rilis publik sampai ADR ini Diterima.
 
-Pertanyaan terbuka untuk pemilik:
-- Pilihan 1, 2, atau 3?
-- "only" atau "or later"? Dengan "or later", versi AGPL baru dari FSF otomatis berlaku; dengan "only", hanya pemegang hak cipta yang bisa memutuskan pindah versi.
-- Apakah Anda bersedia membaca EULA Civil 3D dan, bila perlu, bertanya ke Autodesk soal plugin open source?
+Pekerjaan yang wajib selesai sebelum rilis publik:
+- Tulis teks izin tambahan §7 dan pasang di `LICENSE` atau berkas terpisah yang dirujuk; tambahkan header SPDX `AGPL-3.0-or-later` beserta rujukan izinnya di berkas sumber.
+- Baca EULA Civil 3D soal plugin yang menautkan `AeccDbMgd`/`AecBaseMgd`; bila perlu, tanyakan ke Autodesk soal plugin open source.
+- Dengan "or later", pengguna boleh memakai versi AGPL baru dari FSF; ini diterima pemilik.
 
 ## Konsekuensi
 - Kontributor menyetujui lisensi yang dipilih (sudah disebut di CONTRIBUTING.md).

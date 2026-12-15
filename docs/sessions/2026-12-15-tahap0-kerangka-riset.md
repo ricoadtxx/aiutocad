@@ -11,4 +11,5 @@
 - Risiko: nama `AIUTOCAD` mungkin langgar pedoman merek Autodesk (sumber 403, asumsi). Lisensi SDK tak sebut OSS/CI.
 - Keputusan pemilik: multi_choice masuk v0.1. SeriesMax dikunci R25.1 (target 2025-2026; 2027 nanti lewat ADR). Nama AIUTOCAD tetap (risiko merek diterima). Referensi DLL dari folder instalasi, tanpa NuGet resmi.
 - Draf ADR-000..010 selesai (status Diusulkan). Review silang agy (Gemini 4 Hydrogen High, read-only): 8 temuan, semua valid, sudah diterapkan. `agy-delegate` tak terpasang dan model `Gemini 4 Neon` di CLAUDE.md tak dikenal; pakai `agy` + stream-json stdin.
-- Lanjut: pemilik jawab pertanyaan terbuka ADR 001/004/005/006/009/010; lalu spike PaletteSet + Ollama.
+- Pemilik terima semua saran: ADR 000/001/003-010 Diterima; 002 tunggu spike. Lisensi AGPL-3.0-or-later + izin §7. Core/Llm net8.0. AGENTS/README/CONTRIBUTING/ROADMAP disesuaikan.
+- Lanjut: spike PaletteSet + Ollama (branch spike/); sebelum rilis publik: teks izin §7 + cek EULA Civil 3D.

@@ -1,6 +1,6 @@
 # ADR-001: Bahasa dan framework — C# dan .NET 8
 
-- Status: Diusulkan
+- Status: Diterima (pemilik, 2026-12-15)
 - Tanggal: 2026-12-15
 - Pemutus: pemilik proyek
 - Riset terkait: `docs/research/bundle-packagecontents.md` (tabel rilis dan .NET), `docs/research/autodesk-assemblies-dan-lisensi-sdk.md`
@@ -20,14 +20,15 @@ Sub-pilihan target framework per proyek:
 - b. `Core` dan `Llm` memakai `net8.0` biasa, hanya `Tools` dan `Host` memakai `net8.0-windows`. Ini menegaskan bahwa `Core`/`Llm` tidak menyentuh API Windows maupun Autodesk.
 
 ## Keputusan
-Usulan: **C# dengan .NET 8**, satu target framework per proyek, tanpa multi-target ke .NET Framework 4.8 (keputusan pemilik di AGENTS.md §3).
+Diterima pemilik 2026-12-15: usulan di bawah menjadi keputusan.
 
-Usulan tambahan:
+**C# dengan .NET 8**, satu target framework per proyek, tanpa multi-target ke .NET Framework 4.8 (keputusan pemilik di AGENTS.md §3).
+
+Tambahan:
 - Kunci versi bahasa C# ke 12 (bawaan .NET 8) di `Directory.Build.props`, supaya SDK yang lebih baru (11 di mesin pemilik) tidak memakai fitur bahasa yang tidak sesuai dengan runtime .NET 8.
 - Tambahkan `global.json` yang mengizinkan SDK 8 ke atas (`rollForward: latestMajor`), sehingga mesin pemilik dan runner CI sama-sama bisa membangun.
 
-Pertanyaan terbuka untuk pemilik:
-- Sub-pilihan a atau b? Saran: **b**, karena `Core` dan `Llm` lalu bisa diuji di runner mana pun dan pemisahan dari Windows terlihat jelas. Ini mengubah target framework, jadi perlu persetujuan Anda (AGENTS.md §14).
+Target framework: **sub-pilihan b** (disetujui pemilik, 2026-12-15). `Core` dan `Llm` memakai `net8.0`, `Tools` dan `Host` memakai `net8.0-windows`. `Core` dan `Llm` jadi bisa diuji di runner mana pun, dan pemisahan dari Windows terlihat jelas.
 
 ## Konsekuensi
 - Build `net10.0-windows` untuk 2027 adalah pekerjaan terpisah lewat ADR baru (ROADMAP v0.5+).

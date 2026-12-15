@@ -1,6 +1,6 @@
 # ADR-000: Strategi — tool internal dengan function calling, MCP menyusul
 
-- Status: Diusulkan
+- Status: Diterima (pemilik, 2026-12-15)
 - Tanggal: 2026-12-15
 - Pemutus: pemilik proyek
 - Riset terkait: `docs/research/ollama-tool-calling.md`
@@ -19,7 +19,9 @@ Prinsip proyek: drawing pengguna tidak boleh rusak, hasil harus benar dan presis
 3. **LLM menghasilkan kode yang dieksekusi.** Fleksibel, tetapi tidak bisa divalidasi sebelum jalan dan berisiko merusak drawing. Dilarang oleh AGENTS.md §15 (lihat ADR-004).
 
 ## Keputusan
-Usulan: **pilihan 1 (jalur A)** untuk MVP. Antarmuka tool (nama, deskripsi, JSON schema parameter, hasil terstruktur) dirancang netral dari Ollama, supaya nanti bisa diekspos sebagai MCP tanpa menulis ulang tool (ADR-007).
+Diterima pemilik 2026-12-15: usulan di bawah menjadi keputusan.
+
+**Pilihan 1 (jalur A)** untuk MVP. Antarmuka tool (nama, deskripsi, JSON schema parameter, hasil terstruktur) dirancang netral dari Ollama, supaya nanti bisa diekspos sebagai MCP tanpa menulis ulang tool (ADR-007).
 
 Pertanyaan terbuka: tidak ada.
 

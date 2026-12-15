@@ -8,7 +8,7 @@ Thanks for helping with AIUTOCAD. The full project rules are in [AGENTS.md](AGEN
 
 You need:
 - Windows with **AutoCAD or Civil 3D 2025 or 2026** (needed for the `Tools` and `Host` projects and for integration tests; `Core` and `Llm` do not need it).
-- The .NET 8 SDK (the plugin targets `net8.0-windows`).
+- The .NET 8 SDK or newer (`Core` and `Llm` target `net8.0`, `Tools` and `Host` target `net8.0-windows`).
 - [Ollama](https://ollama.com) with a local model (Qwen3 or newer, 14B or larger) if you work on the chat flow.
 
 ```bash
@@ -18,7 +18,7 @@ dotnet build -c Release
 dotnet test --filter "Category!=RequiresAutoCAD"
 ```
 
-`Tools` and `Host` need the Autodesk assemblies (`AcCoreMgd`, `AcDbMgd`, `AcMgd`, plus Civil 3D ones). Set the `AutodeskRefDir` property to your ObjectARX SDK `inc` folder or your AutoCAD / Civil 3D install folder. Set Copy Local to No. Never commit Autodesk DLLs.
+`Tools` and `Host` need the Autodesk assemblies (`AcCoreMgd`, `AcDbMgd`, `AcMgd`, plus Civil 3D ones). Set the `AutodeskRefDir` property to your AutoCAD / Civil 3D install folder. Set Copy Local to No. Never commit Autodesk DLLs.
 
 Read the `SPEC.md` of the project you work in before changing it. Each one states the project's purpose, public API, invariants and non-goals.
 
@@ -46,7 +46,7 @@ Take an issue labelled `help wanted` or `good first issue`, and comment on it be
 5. **Ask the owner first** before you add a dependency (it needs a short ADR in `docs/adr/`: license, size, activity, alternatives), change the target framework or the minimum AutoCAD / Civil 3D version, add a tool that writes to the drawing, change a tool's name or schema, change a unit/CRS rule or a geometry tolerance, enable a non-local LLM provider, delete a test, change the license, create or push a release tag, or delete a branch. Nothing from the user's drawing or conversation may leave their computer by default.
 6. **UI text goes through resources.** Use `.resx` resources, never a string literal. Add a new key to both files (Indonesian and English). The Indonesian file defines the key set. English follows `docs/user/GLOSSARY.md`. Other languages are not supported.
 7. **Clean-room.** Use the official Autodesk API, never copy Autodesk sample code, assets, icons, names or trademarks, and never commit or redistribute Autodesk assemblies. No proprietary or paid dependencies (the Autodesk API is the one exception, because the platform requires it).
-8. **Licensing.** The project is AGPL-3.0 (see [LICENSE](LICENSE); whether it is "only" or "or later" is decided in ADR-005). By contributing you agree your contribution is licensed under it. Autodesk's SDK license does not address open source, so the project is not released publicly until ADR-005 is resolved.
+8. **Licensing.** The project is AGPL-3.0-or-later with an additional permission under section 7 for linking with the Autodesk API (see [LICENSE](LICENSE) and ADR-005). By contributing you agree your contribution is licensed under it, including that permission. The project is not released publicly until the permission text is written and the Civil 3D EULA is checked.
 
 ## Before you open a pull request
 

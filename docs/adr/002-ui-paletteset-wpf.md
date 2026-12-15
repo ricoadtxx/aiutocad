@@ -44,7 +44,7 @@ Aturan yang berlaku apa pun mekanismenya:
 - Karena lock dilepas selama menunggu `ask_user` dan konfirmasi, pengguna bisa mengubah drawing di sela-selanya. Setelah konfirmasi, di dalam transaksi tulis, semua prasyarat divalidasi ulang (objek belum dihapus, layer masih ada, satuan tidak berubah). Bila ada yang berubah, transaksi dibatalkan bersih dan pengguna diberi tahu; preview dibuat ulang bila perlu.
 - Semua exception di jalur penulisan ditangkap dan dilaporkan sebagai hasil tool yang gagal.
 
-Pertanyaan terbuka: mekanisme a/b/c (menunggu spike).
+Pertanyaan terbuka: mekanisme a/b/c (menunggu spike). Pemilik menyetujui arah usulan (2026-12-15); status tetap Diusulkan sampai spike lulus.
 
 ## Konsekuensi
 - Spike Tahap 0 wajib mencakup test di atas, bukan hanya "chat muncul".

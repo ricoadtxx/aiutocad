@@ -1,6 +1,6 @@
 # ADR-007: MCP sebagai langkah opsional setelah MVP
 
-- Status: Diusulkan
+- Status: Diterima (pemilik, 2026-12-15)
 - Tanggal: 2026-12-15
 - Pemutus: pemilik proyek
 - Riset terkait: belum ada (riset MCP dilakukan saat ADR ini dibuka ulang)
@@ -13,7 +13,9 @@ Model Context Protocol (MCP) memungkinkan klien LLM lain memanggil tool kita. AD
 2. **Bangun adaptor MCP sekarang.** Menambah dependensi, permukaan serangan (server lokal), dan pekerjaan sebelum nilai inti terbukti.
 
 ## Keputusan
-Usulan: **pilihan 1**. Yang dilakukan sekarang hanya batasan desain:
+Diterima pemilik 2026-12-15: usulan di bawah menjadi keputusan.
+
+**Pilihan 1**. Yang dilakukan sekarang hanya batasan desain:
 - Definisi tool (nama, deskripsi, JSON schema, hasil terstruktur) tidak bergantung pada tipe Ollama.
 - Validasi, preview, konfirmasi, dan transaksi ada di kode tool dan `Host`, bukan di loop agen. Dengan begitu klien MCP pun tidak bisa melewatinya.
 

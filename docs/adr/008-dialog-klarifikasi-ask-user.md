@@ -1,6 +1,6 @@
 # ADR-008: Dialog klarifikasi `ask_user`
 
-- Status: Diusulkan
+- Status: Diterima (pemilik, 2026-12-15)
 - Tanggal: 2026-12-15
 - Pemutus: pemilik proyek
 - Riset terkait: `docs/research/ollama-tool-calling.md`, `docs/research/paletteset-wpf-threading.md`
@@ -16,9 +16,11 @@ Fakta: Ollama menerima hasil tool dari klien lewat pesan `role: "tool"`, sehingg
 3. **Form tetap per tool** yang muncul bila parameter kurang. Tidak fleksibel untuk niat yang belum jelas tool-nya.
 
 ## Keputusan
-Usulan: **pilihan 1**.
+Diterima pemilik 2026-12-15: usulan di bawah menjadi keputusan.
 
-Rincian yang diusulkan:
+**Pilihan 1**.
+
+Rincian:
 - Tipe: `choice`, `multi_choice`, `number`, `text`, `confirm` (v0.1); `pick_in_drawing` (v0.3, butuh fokus ke jendela drawing dan uji pan/zoom).
 - Satu panggilan `ask_user` boleh berisi beberapa pertanyaan (satu kartu). Prompt sistem membatasi maks 3–4 pertanyaan per tugas.
 - Tipe `number` menyatakan apakah nilainya besaran fisik (panjang, luas, volume, sudut, elevasi) atau tanpa dimensi (jumlah, faktor skala, rasio, persen). Besaran fisik wajib bersatuan eksplisit; jawaban tanpa satuan ditolak, bukan ditebak. Angka tanpa dimensi diterima tanpa satuan.

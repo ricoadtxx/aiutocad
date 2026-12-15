@@ -56,9 +56,9 @@ Inference runs on your computer. Drawing data and conversations do not leave it 
 
 ## Building (planned)
 
-- Target: `net8.0-windows`.
+- Targets: `net8.0` for `Core` and `Llm`, `net8.0-windows` for `Tools` and `Host`.
 - `Core` and `Llm` build and test without AutoCAD: `dotnet test --filter "Category!=RequiresAutoCAD"`.
-- `Tools` and `Host` need the Autodesk assemblies (`AcCoreMgd`, `AcDbMgd`, `AcMgd`, plus Civil 3D ones). Point the `AutodeskRefDir` property at your ObjectARX SDK `inc` folder or your AutoCAD / Civil 3D install folder. Autodesk DLLs are never committed to this repository.
+- `Tools` and `Host` need the Autodesk assemblies (`AcCoreMgd`, `AcDbMgd`, `AcMgd`, plus Civil 3D ones). Point the `AutodeskRefDir` property at your AutoCAD / Civil 3D install folder. Autodesk DLLs are never committed to this repository.
 
 ## Contributing
 
@@ -66,7 +66,7 @@ Rules for people and AI agents are in [AGENTS.md](AGENTS.md): small tasks, tests
 
 ## License
 
-AGPL-3.0 (see [LICENSE](LICENSE)). Whether it is "only" or "or later" is decided in ADR-005. Autodesk's SDK license does not address open source projects, so this must be checked before any public release.
+AGPL-3.0-or-later (see [LICENSE](LICENSE)), with an additional permission under AGPL section 7 for linking with the Autodesk API (ADR-005). The text of that permission is still being written, and there is no public release until it is done.
 
 ## Trademarks and independence
 

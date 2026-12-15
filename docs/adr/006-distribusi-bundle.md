@@ -1,6 +1,6 @@
 # ADR-006: Distribusi sebagai `.bundle`
 
-- Status: Diusulkan
+- Status: Diterima (pemilik, 2026-12-15)
 - Tanggal: 2026-12-15
 - Pemutus: pemilik proyek
 - Riset terkait: `docs/research/bundle-packagecontents.md`
@@ -33,14 +33,15 @@ Tanda tangan: tanpa tanda tangan; self-signed (hanya untuk penguji); atau layana
 ## Keputusan
 Keputusan pemilik yang sudah ada (2026-12-15): `SeriesMin="R25.0"`, `SeriesMax="R25.1"`, `OS="Win64"`. Dukungan 2027 lewat komponen `net10.0` terpisah di ADR baru.
 
-Usulan:
+Diterima pemilik 2026-12-15: usulan di bawah menjadi keputusan.
+
 - **Platform pilihan 1 (`Civil3D`)** untuk v0.1–v0.2. Penguji beta memakai Civil 3D, dan `Tools` merujuk `AeccDbMgd` yang tidak ada di AutoCAD biasa. Dukungan AutoCAD biasa ditinjau ulang sebelum v0.3 (tool gambar 2D/3D).
 - **Lokasi a (Program Files)** sebagai cara instal utama, lewat skrip PowerShell yang menyalin folder bundle (butuh admin). Lokasi b didokumentasikan sebagai alternatif tanpa admin, setelah diuji.
 - **Tanpa tanda tangan** dulu, karena lokasi a tidak memeriksa tanda tangan. Riset penandatanganan gratis dilakukan sebelum rilis publik.
 - `ComponentEntry`: `AppType=".NET"`, muat saat startup. Nama atribut pemuatan diverifikasi ke halaman resmi Components sebelum XML final ditulis (riset baru melihatnya di bundle nyata).
 - Rilis: zip berisi folder `aiutocad.bundle` plus berkas `.sha256` (AGENTS.md §13).
 
-Pertanyaan terbuka: setuju Platform `Civil3D` dulu dan instal ke Program Files?
+Pertanyaan terbuka: tidak ada (Platform `Civil3D` dan instal ke Program Files disetujui pemilik, 2026-12-15).
 
 ## Konsekuensi
 - Pengguna AutoCAD biasa belum bisa memakai plugin sampai ada keputusan baru.

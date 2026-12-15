@@ -1,6 +1,6 @@
 # ADR-004: Tool calling, bukan eksekusi kode dari LLM
 
-- Status: Diusulkan
+- Status: Diterima (pemilik, 2026-12-15)
 - Tanggal: 2026-12-15
 - Pemutus: pemilik proyek
 - Riset terkait: `docs/research/ollama-tool-calling.md`
@@ -16,9 +16,11 @@ Fakta: Ollama mengembalikan argumen tool sebagai objek JSON terstruktur. Di uji 
 3. **Structured output (`format`) saja tanpa tools.** Mungkin, tetapi kombinasi `format` + `tools` belum terdokumentasi dan belum diuji; tools sudah membawa schema parameter.
 
 ## Keputusan
-Usulan: **pilihan 1**.
+Diterima pemilik 2026-12-15: usulan di bawah menjadi keputusan.
 
-Rincian yang diusulkan:
+**Pilihan 1**.
+
+Rincian:
 - Setiap tool punya nama stabil, deskripsi, JSON schema parameter, record C# bertipe, dan validator. Validator murni (tipe, rentang, satuan) ada di `Core`. Pemeriksaan terhadap isi drawing (layer, objek, satuan drawing) dilakukan di `Tools`, atau lewat antarmuka baca-drawing yang didefinisikan di `Core` dan diimplementasikan di `Tools`, sehingga tetap bisa diuji dengan data palsu.
 - Argumen yang tidak lolos validasi tidak dieksekusi. Model menerima hasil tool berupa error terstruktur (apa yang salah dan nilai yang diharapkan), lalu boleh mencoba lagi sampai batas tertentu; setelah itu loop berhenti dan pengguna diberi tahu.
 - Satu respons bisa berisi beberapa tool call; dieksekusi berurutan. Tool penulis tetap melewati preview dan konfirmasi satu per satu (AGENTS.md §6).
@@ -26,7 +28,7 @@ Rincian yang diusulkan:
 - `format` (structured output) tidak dipakai di jalur tool. Boleh dipertimbangkan untuk router niat setelah diuji.
 - Hasil tool dikirim balik sebagai pesan `role: "tool"` dengan `tool_name`.
 
-Pertanyaan terbuka: batas retry setelah argumen ditolak. Saran: 2 kali per tool call, lalu diukur di benchmark.
+Batas retry setelah argumen ditolak: 2 kali per tool call (pemilik, 2026-12-15); angka ini ditinjau ulang dari hasil benchmark.
 
 ## Konsekuensi
 - Kemampuan plugin terbatas pada tool yang sudah ditulis dan diuji; permintaan di luar itu dijawab dengan penjelasan, bukan improvisasi.
