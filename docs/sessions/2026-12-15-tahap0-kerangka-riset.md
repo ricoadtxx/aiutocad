@@ -10,4 +10,5 @@
 - Temuan kunci: qwen3:30b tool call streaming valid lokal (1 chunk utuh, 1,6 s hangat; muat dingin 227 s).
 - Risiko: nama `AIUTOCAD` mungkin langgar pedoman merek Autodesk (sumber 403, asumsi). Lisensi SDK tak sebut OSS/CI.
 - Keputusan pemilik: multi_choice masuk v0.1. SeriesMax dikunci R25.1 (target 2025-2026; 2027 nanti lewat ADR). Nama AIUTOCAD tetap (risiko merek diterima). Referensi DLL dari folder instalasi, tanpa NuGet resmi.
-- Lanjut: draf ADR-000..010; spike PaletteSet + Ollama.
+- Draf ADR-000..010 selesai (status Diusulkan). Review silang agy (Gemini 4 Hydrogen High, read-only): 8 temuan, semua valid, sudah diterapkan. `agy-delegate` tak terpasang dan model `Gemini 4 Neon` di CLAUDE.md tak dikenal; pakai `agy` + stream-json stdin.
+- Lanjut: pemilik jawab pertanyaan terbuka ADR 001/004/005/006/009/010; lalu spike PaletteSet + Ollama.
