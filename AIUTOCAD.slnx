@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/tests/">
+    <Project Path="tests/Core.Tests/Core.Tests.csproj" />
+    <Project Path="tests/Llm.Tests/Llm.Tests.csproj" />
+  </Folder>
+  <Project Path="Core/Core.csproj" />
+  <Project Path="Host/Host.csproj" />
+  <Project Path="Llm/Llm.csproj" />
+  <Project Path="Tools/Tools.csproj" />
+</Solution>

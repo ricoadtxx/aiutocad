@@ -1,0 +1,10 @@
+<Project>
+  <ItemGroup>
+    <Reference Include="accoremgd"><HintPath>$(AutodeskRefDir)\accoremgd.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="acdbmgd"><HintPath>$(AutodeskRefDir)\acdbmgd.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="acmgd"><HintPath>$(AutodeskRefDir)\acmgd.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+  <Target Name="CheckAutodeskRefDir" BeforeTargets="ResolveAssemblyReferences;ResolveReferences">
+    <Error Condition="'$(AutodeskRefDir)' == ''" Text="AutodeskRefDir belum diatur. Isi di Directory.Build.local.props (lihat ADR-009)." />
+  </Target>
+</Project>

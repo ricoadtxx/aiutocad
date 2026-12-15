@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>Aiutocad.Host</AssemblyName>
+    <RootNamespace>Aiutocad.Host</RootNamespace>
+  </PropertyGroup>
+  <Import Project="../build/Autodesk.targets" />
+  <ItemGroup>
+    <ProjectReference Include="../Core/Core.csproj" />
+    <ProjectReference Include="../Llm/Llm.csproj" />
+    <ProjectReference Include="../Tools/Tools.csproj" />
+  </ItemGroup>
+</Project>

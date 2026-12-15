@@ -1,0 +1,11 @@
+{
+  "solution": {
+    "path": "AIUTOCAD.slnx",
+    "projects": [
+      "Core\\Core.csproj",
+      "Llm\\Llm.csproj",
+      "tests\\Core.Tests\\Core.Tests.csproj",
+      "tests\\Llm.Tests\\Llm.Tests.csproj"
+    ]
+  }
+}

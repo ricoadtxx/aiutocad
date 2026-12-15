@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AssemblyName>Aiutocad.Tools</AssemblyName>
+    <RootNamespace>Aiutocad.Tools</RootNamespace>
+  </PropertyGroup>
+  <Import Project="../build/Autodesk.targets" />
+  <ItemGroup>
+    <Reference Include="AeccDbMgd"><HintPath>$(AutodeskRefDir)\C3D\AeccDbMgd.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="AecBaseMgd"><HintPath>$(AutodeskRefDir)\ACA\AecBaseMgd.dll</HintPath><Private>false</Private></Reference>
+    <ProjectReference Include="../Core/Core.csproj" />
+  </ItemGroup>
+</Project>

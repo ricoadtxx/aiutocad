@@ -1,0 +1,16 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  ci:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: dotnet format AIUTOCAD.ci.slnf --verify-no-changes
+      - run: dotnet build AIUTOCAD.ci.slnf -c Release
+      - run: dotnet test AIUTOCAD.ci.slnf -c Release --no-build
