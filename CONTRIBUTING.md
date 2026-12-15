@@ -2,7 +2,7 @@
 
 Thanks for helping with AIUTOCAD. The full project rules are in [AGENTS.md](AGENTS.md) (Indonesian). This page is the English summary for human contributors. Where the two disagree, AGENTS.md wins.
 
-> **Status: Stage 0 (research and ADRs).** There is no code yet, so the commands below describe the planned setup. See the [roadmap](ROADMAP.md).
+> **Status: Stage 0 (research and ADRs) is done; v0.1 is starting.** There is no product code yet, so the commands below describe the planned setup. See the [roadmap](ROADMAP.md).
 
 ## Getting started
 
