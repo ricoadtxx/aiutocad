@@ -6,7 +6,7 @@ Setiap keputusan arsitektur dicatat sebagai satu berkas `NNN-judul-singkat.md` m
 |---|---|---|
 | [000](000-strategi-tool-calling.md) | Strategi: tool internal dengan function calling (jalur A), MCP opsional (jalur B) | Diterima |
 | [001](001-bahasa-dan-framework.md) | Bahasa dan framework: C#, .NET 10 | Diterima |
-| [002](002-ui-paletteset-wpf.md) | UI: WPF di dalam `PaletteSet`, dan aturan thread | Diusulkan (menunggu spike) |
+| [002](002-ui-paletteset-wpf.md) | UI: WPF di dalam `PaletteSet`, dan aturan thread | Diterima |
 | [003](003-abstraksi-provider-llm.md) | Abstraksi provider LLM (Ollama) | Diterima |
 | [004](004-tool-calling-bukan-eksekusi-kode.md) | Tool calling, bukan eksekusi kode dari LLM | Diterima |
 | [005](005-lisensi.md) | Lisensi AGPL-3.0, API Autodesk, dan nama proyek | Diterima |

@@ -1,9 +1,9 @@
 # ADR-002: UI — WPF di dalam PaletteSet, dan aturan thread
 
-- Status: Diusulkan
+- Status: Diterima (pemilik, 2026-12-15, setelah spike)
 - Tanggal: 2026-12-15
 - Pemutus: pemilik proyek
-- Riset terkait: `docs/research/paletteset-wpf-threading.md`
+- Riset terkait: `docs/research/paletteset-wpf-threading.md`, `docs/research/spike-paletteset-ollama.md`
 
 ## Konteks
 Panel chat harus bisa di-dock, modeless (pengguna tetap bisa menggambar), dan tidak membekukan AutoCAD saat menunggu jawaban LLM yang bisa lama (muat model dingin diamati 227 detik). Tool yang menulis ke drawing wajib jalan di main thread dengan `DocumentLock`, satu transaksi, preview, dan konfirmasi (AGENTS.md §6).
@@ -28,14 +28,11 @@ Eksekusi tool penulis dari palette:
 - c. `SynchronizationContext.Post` ke konteks AutoCAD lalu `LockDocument` + transaksi (pola blog Autodesk).
 
 ## Keputusan
-Usulan UI: **pilihan 1**, dengan GUID tetap. Tema: baca `COLORTHEME` saat palette dibuka, sediakan dua `ResourceDictionary` (gelap/terang).
+Hasil spike di Civil 3D 2025 (lihat laporan spike): `await` di handler palette kembali ke main thread (`DispatcherSynchronizationContext`); menulis tanpa lock gagal dengan `eLockViolation`; mekanisme b dan c sama-sama berhasil menulis 3 objek dalam satu transaksi dan undo aman menurut pemilik; streaming Ollama berjalan tanpa membekukan Civil 3D pada uji ulang.
 
-Usulan eksekusi: **satu "write executor" serial** di `Host`, dengan satu antrean sehingga tidak ada dua penulisan bersamaan. Semua panggilan API AutoCAD lainnya juga berjalan di main thread: tool read-only (membaca layer, objek, satuan) dan operasi preview `TransientManager` (tambah, hapus, `Dispose`). Hanya HTTP ke Ollama dan logika `Core`/`Llm` yang boleh berjalan di luar main thread. Mekanismenya (a, b, atau c) dipilih setelah spike Tahap 0 menjawab hal-hal ini lewat test `RequiresAutoCAD`:
-- thread setelah `await` di handler palette;
-- `eLockViolation` bila menulis tanpa lock;
-- satu `U` mengembalikan seluruh hasil satu tool;
-- perilaku saat dokumen aktif berganti atau command lain sedang berjalan;
-- transient graphics bersih setelah batal.
+UI: **pilihan 1**, dengan GUID tetap. Tema: baca `COLORTHEME` saat palette dibuka, sediakan dua `ResourceDictionary` (gelap/terang).
+
+Eksekusi: **satu "write executor" serial** di `Host`, dengan satu antrean sehingga tidak ada dua penulisan bersamaan. Semua panggilan API AutoCAD lainnya juga berjalan di main thread: tool read-only (membaca layer, objek, satuan) dan operasi preview `TransientManager` (tambah, hapus, `Dispose`). Hanya HTTP ke Ollama dan logika `Core`/`Llm` yang boleh berjalan di luar main thread. Mekanisme: **c**, yaitu `LockDocument` + satu `Transaction` langsung dari handler di main thread, karena paling sederhana dan terbukti di spike. Mekanisme b (`ExecuteInCommandContextAsync`) dipakai hanya bila sebuah tool butuh `Editor.CommandAsync`.
 
 Aturan yang berlaku apa pun mekanismenya:
 - Streaming LLM berjalan async tanpa `.Result`/`.Wait()`; lock tidak dipegang saat menunggu LLM atau `ask_user`.
@@ -44,9 +41,9 @@ Aturan yang berlaku apa pun mekanismenya:
 - Karena lock dilepas selama menunggu `ask_user` dan konfirmasi, pengguna bisa mengubah drawing di sela-selanya. Setelah konfirmasi, di dalam transaksi tulis, semua prasyarat divalidasi ulang (objek belum dihapus, layer masih ada, satuan tidak berubah). Bila ada yang berubah, transaksi dibatalkan bersih dan pengguna diberi tahu; preview dibuat ulang bila perlu.
 - Semua exception di jalur penulisan ditangkap dan dilaporkan sebagai hasil tool yang gagal.
 
-Pertanyaan terbuka: mekanisme a/b/c (menunggu spike). Pemilik menyetujui arah usulan (2026-12-15); status tetap Diusulkan sampai spike lulus.
+Pertanyaan terbuka: tidak ada. Belum terbukti di spike dan wajib dicakup test `RequiresAutoCAD` saat `Host` dibuat: Stop di tengah streaming, penulisan setelah drawing aktif berganti, dan transient preview bersih setelah batal.
 
 ## Konsekuensi
-- Spike Tahap 0 wajib mencakup test di atas, bukan hanya "chat muncul".
+- Menampilkan teks streaming per potongan memicu ribuan pembaruan UI di main thread (3923 pada satu jawaban di spike). Panel chat sebaiknya menampilkan teks per kelompok (misalnya tiap 50–100 ms) bila tersendat.
 - Preview memakai `TransientManager`; objek preview dibersihkan di satu tempat (`Dispose`).
-- Status ADR ini bisa naik ke Diterima hanya setelah spike lulus.
+- Keputusan ini ditinjau ulang bila test `RequiresAutoCAD` di atas gagal.
