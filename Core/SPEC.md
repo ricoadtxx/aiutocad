@@ -13,6 +13,13 @@ Namespace `Aiutocad.Core.Tools` (kontrak tool; tidak mengeksekusi apa pun):
 - `ToolRegistry`: `Add`, `TryGet`, `All`, `InCategory`, `Parse(nama, argumen)`. Urutan = urutan penambahan. Dibangun sekali saat startup, tidak thread-safe.
 - `ToolCall.Parse(def, argumen)` mengembalikan `ParseResult`: `Parameters` (record bertipe) atau `Errors` (tidak kosong).
 - `ToolResult`: `Success`, `Failure`, `ToJson()` (isi pesan `role:"tool"` ke model).
+Namespace `Aiutocad.Core.AskUser` (tool `ask_user`, ADR-008; logika murni, tanpa UI):
+- `Quantity`: Length, Elevation, Area, Volume, Angle, Dimensionless.
+- `Units`: `TryParse`, `IsImperial`, `TryResolve`. Ejaan satuan metrik (mm, cm, m, km, m2, ha, km2, m3, l, deg, rad, grad) ke simbol kanonik; satuan imperial ditolak dengan pesan khusus. Belum ada faktor konversi.
+- `NumberText.TryParse`: angka ketikan; koma dan titik sama-sama desimal; ribuan, spasi, eksponen, NaN ditolak.
+- `QuantityText.TryParse`: memecah "2,5 m" jadi angka + satuan dan menerapkan aturan satuan per `Quantity` (dipakai kotak angka di Host).
+- `QuestionType`, `Question`, `AskUserParams` (`IToolParameters`, maks 4 pertanyaan), `AskUserTool.Definition` (kategori Util, `Writes` false).
+- `Answer` (`ChoiceAnswer`, `MultiChoiceAnswer`, `NumberAnswer`, `TextAnswer`, `ConfirmAnswer`) dan `AskUserAnswers.Validate` / `ToResult` (hasil tool untuk model). Batal ditangani loop agen (`ToolOutcome.UserCancelled`), bukan Core.
 
 ## Invariant
 - Tidak ada referensi ke assembly Autodesk (dijaga oleh architecture test).
@@ -20,6 +27,10 @@ Namespace `Aiutocad.Core.Tools` (kontrak tool; tidak mengeksekusi apa pun):
 - Toleransi numerik dipusatkan di satu tempat di modul ini dan didokumentasikan. Float tidak dibandingkan dengan `==` atau epsilon ad hoc.
 - Argumen dari model tidak pernah dieksekusi tanpa lolos parse + `Validate`.
 - `ToolCall.Parse` tidak pernah melempar exception untuk input model; hasilnya selalu `Parameters` atau `Errors`.
+- `ask_user`: besaran fisik wajib bersatuan eksplisit (tidak ditebak), tanpa dimensi tidak boleh bersatuan. Satuan metrik saja di v0.1; imperial lewat ADR nanti.
+- Angka ketikan: koma dan titik sama-sama pemisah desimal ("1,234" = 1.234); pemisah ribuan ditolak.
+- `ask_user` maksimal 4 pertanyaan per panggilan (schema dan validasi).
+- `Min`/`Max` pertanyaan angka hanya untuk angka tanpa dimensi sampai konversi satuan ada.
 - Logika geometri baru punya property-based test.
 
 ## Non-goals
