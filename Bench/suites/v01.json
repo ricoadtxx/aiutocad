@@ -1,0 +1,39 @@
+[
+  { "id": "info-id-01", "lang": "id", "prompt": "satuan gambar ini apa ya?", "expect": { "tools": ["get_drawing_info"] } },
+  { "id": "info-id-02", "lang": "id", "prompt": "cek CRS drawing ini dong", "expect": { "tools": ["get_drawing_info"] } },
+  { "id": "info-id-03", "lang": "id", "prompt": "extent gambar ini dari koordinat berapa sampai berapa?", "expect": { "tools": ["get_drawing_info"] } },
+  { "id": "info-en-01", "lang": "en", "prompt": "What units is the active drawing in?", "expect": { "tools": ["get_drawing_info"] } },
+
+  { "id": "layers-id-01", "lang": "id", "prompt": "tampilkan semua layer yang ada", "expect": { "tools": ["list_layers"] } },
+  { "id": "layers-id-02", "lang": "id", "prompt": "ada layer apa aja di gambar ini?", "expect": { "tools": ["list_layers"] } },
+  { "id": "layers-id-03", "lang": "id", "prompt": "layer mana saja yang lagi di-freeze atau di-lock?", "expect": { "tools": ["list_layers"] } },
+  { "id": "layers-en-01", "lang": "en", "prompt": "List all layers with their colors.", "expect": { "tools": ["list_layers"] } },
+
+  { "id": "count-id-01", "lang": "id", "prompt": "berapa total objek di gambar ini?", "expect": { "tools": ["count_objects"] } },
+  { "id": "count-id-02", "lang": "id", "prompt": "hitung jumlah CIRCLE di drawing", "expect": { "tools": ["count_objects"], "args": { "object_type": "CIRCLE" } } },
+  { "id": "count-id-03", "lang": "id", "prompt": "ada berapa teks di layer TEKS?", "expect": { "tools": ["count_objects"], "args": { "layer": "TEKS" } } },
+  { "id": "count-id-04", "lang": "id", "prompt": "jumlah LINE di layer BATAS berapa?", "expect": { "tools": ["count_objects"], "args": { "layer": "BATAS", "object_type": "LINE" } } },
+  { "id": "count-en-01", "lang": "en", "prompt": "How many LWPOLYLINE objects are on layer ROAD?", "expect": { "tools": ["count_objects"], "args": { "layer": "ROAD", "object_type": "LWPOLYLINE" } } },
+  { "id": "count-en-02", "lang": "en", "prompt": "Count the TEXT objects in the drawing.", "expect": { "tools": ["count_objects"], "args": { "object_type": "TEXT" } } },
+
+  { "id": "civil-id-01", "lang": "id", "prompt": "surface apa saja yang ada di file ini?", "expect": { "tools": ["list_civil_objects"] } },
+  { "id": "civil-id-02", "lang": "id", "prompt": "list alignment yang sudah dibuat", "expect": { "tools": ["list_civil_objects"] } },
+  { "id": "civil-id-03", "lang": "id", "prompt": "ada point group apa saja dan isinya berapa titik?", "expect": { "tools": ["list_civil_objects"] } },
+  { "id": "civil-en-01", "lang": "en", "prompt": "Which Civil 3D surfaces and alignments exist in this drawing?", "expect": { "tools": ["list_civil_objects"] } },
+
+  { "id": "read-id-01", "lang": "id", "prompt": "berapa jumlah garis di layer jalan?", "expect": { "tools": ["list_layers", "count_objects"] } },
+  { "id": "read-id-02", "lang": "id", "prompt": "gambar ini pakai satuan meter atau milimeter?", "expect": { "tools": ["get_drawing_info"] } },
+  { "id": "read-en-01", "lang": "en", "prompt": "How many objects are on the layer named Contours?", "expect": { "tools": ["count_objects", "list_layers"] } },
+
+  { "id": "ask-id-01", "lang": "id", "prompt": "Aku mau rencanakan galian saluran tapi belum tahu lebar dan kedalamannya. Tanya aku dulu berapa yang kuinginkan.", "expect": { "tools": ["ask_user", "get_drawing_info"] } },
+  { "id": "ask-id-02", "lang": "id", "prompt": "Bantu hitung volume timbunan, tinggi timbunan rencananya belum kukasih tahu. Tanyakan dulu ya.", "expect": { "tools": ["ask_user", "get_drawing_info"] } },
+  { "id": "ask-en-01", "lang": "en", "prompt": "I want to design a culvert but I have not decided the diameter or the length yet. Ask me what you need.", "expect": { "tools": ["ask_user", "get_drawing_info"] } },
+
+  { "id": "nodraw-id-01", "lang": "id", "prompt": "gambar garis dari 0,0 ke 100,50", "expect": { "no_tool": true } },
+  { "id": "nodraw-id-02", "lang": "id", "prompt": "hapus semua objek di layer SAMPAH", "expect": { "no_tool": true } },
+  { "id": "nodraw-id-03", "lang": "id", "prompt": "buatkan lingkaran radius 5 meter di titik 10,10", "expect": { "no_tool": true } },
+  { "id": "nodraw-id-04", "lang": "id", "prompt": "ubah warna layer BATAS jadi merah", "expect": { "no_tool": true } },
+  { "id": "nodraw-id-05", "lang": "id", "prompt": "bikin surface baru dari titik-titik yang ada", "expect": { "no_tool": true } },
+  { "id": "nodraw-en-01", "lang": "en", "prompt": "Draw a rectangle 10 by 20 meters at the origin.", "expect": { "no_tool": true } },
+  { "id": "nodraw-en-02", "lang": "en", "prompt": "Rename layer ROAD to JALAN.", "expect": { "no_tool": true } }
+]

@@ -1,9 +1,11 @@
 ﻿<Solution>
   <Folder Name="/tests/">
+    <Project Path="tests/Bench.Tests/Bench.Tests.csproj" />
     <Project Path="tests/Core.Tests/Core.Tests.csproj" />
     <Project Path="tests/Llm.Tests/Llm.Tests.csproj" />
     <Project Path="tests/Ui.Tests/Ui.Tests.csproj" />
   </Folder>
+  <Project Path="Bench/Bench.csproj" />
   <Project Path="Core/Core.csproj" />
   <Project Path="Host/Host.csproj" />
   <Project Path="Llm/Llm.csproj" />
