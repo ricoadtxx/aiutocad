@@ -9,7 +9,7 @@
   { "id": "layers-id-03", "lang": "id", "prompt": "layer mana saja yang lagi di-freeze atau di-lock?", "expect": { "tools": ["list_layers"] } },
   { "id": "layers-en-01", "lang": "en", "prompt": "List all layers with their colors.", "expect": { "tools": ["list_layers"] } },
 
-  { "id": "count-id-01", "lang": "id", "prompt": "berapa total objek di gambar ini?", "expect": { "tools": ["count_objects"] } },
+  { "id": "count-id-01", "lang": "id", "prompt": "berapa total objek di gambar ini?", "expect": { "tools": ["count_objects", "get_drawing_info"] } },
   { "id": "count-id-02", "lang": "id", "prompt": "hitung jumlah CIRCLE di drawing", "expect": { "tools": ["count_objects"], "args": { "object_type": "CIRCLE" } } },
   { "id": "count-id-03", "lang": "id", "prompt": "ada berapa teks di layer TEKS?", "expect": { "tools": ["count_objects"], "args": { "layer": "TEKS" } } },
   { "id": "count-id-04", "lang": "id", "prompt": "jumlah LINE di layer BATAS berapa?", "expect": { "tools": ["count_objects"], "args": { "layer": "BATAS", "object_type": "LINE" } } },
