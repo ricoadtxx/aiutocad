@@ -58,7 +58,8 @@ public sealed class Commands
         {
             MinimumSize = new System.Drawing.Size(300, 400),
         };
-        palette.AddVisual(vm.Texts["PanelTitle"], new ChatView { DataContext = vm });
+        var view = new ChatView { DataContext = vm, Theme = ReadTheme() };
+        palette.AddVisual(vm.Texts["PanelTitle"], view);
         palette.StateChanged += (_, e) =>
         {
             if (e.NewState == StateEventIndex.Hide)
@@ -76,9 +77,45 @@ public sealed class Commands
                 StopTurn();
             }
         };
+        // Subscribed last, so a failed Create() (retried on the next Open) never leaves a handler behind.
+        Application.SystemVariableChanged += (_, e) =>
+        {
+            if (string.Equals(e.Name, "COLORTHEME", StringComparison.OrdinalIgnoreCase))
+            {
+                // Dispatcher: the event thread is not documented; an exception must never reach AutoCAD.
+                view.Dispatcher.BeginInvoke(() =>
+                {
+                    try
+                    {
+                        view.Theme = ReadTheme();
+                    }
+                    catch (System.Exception)
+                    {
+                    }
+                });
+            }
+        };
         _vm = vm;
         _palette = palette;
         _ = vm.RefreshModelsAsync();
+    }
+
+    // COLORTHEME: 0 = dark, 1 = light. Anything else or a failed read falls back to light, silently.
+    private static UiTheme ReadTheme()
+    {
+        try
+        {
+            return Application.GetSystemVariable("COLORTHEME") switch
+            {
+                short s when s == 0 => UiTheme.Dark,
+                int i when i == 0 => UiTheme.Dark,
+                _ => UiTheme.Light,
+            };
+        }
+        catch (System.Exception)
+        {
+            return UiTheme.Light;
+        }
     }
 
     private static void StopTurn()
