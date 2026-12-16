@@ -107,6 +107,12 @@ public sealed class ChoiceFieldViewModel : AskFieldViewModel
             }
             _other = value ?? "";
             Raise(nameof(OtherText));
+            // Last input wins, so the screen always shows the answer that is sent.
+            if (_other.Trim().Length > 0 && _selected is not null)
+            {
+                _selected = null;
+                RefreshOptions();
+            }
             Changed();
         }
     }
@@ -119,11 +125,18 @@ public sealed class ChoiceFieldViewModel : AskFieldViewModel
             return;
         }
         _selected = option;
+        _other = "";
+        Raise(nameof(OtherText));
+        RefreshOptions();
+        Changed();
+    }
+
+    private void RefreshOptions()
+    {
         foreach (var o in Options)
         {
             o.Refresh();
         }
-        Changed();
     }
 
     private string? Value => _other.Trim().Length > 0 ? _other.Trim() : _selected?.Text;

@@ -1,6 +1,8 @@
 using System.Globalization;
 using System.Text.Json;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
 using Aiutocad.Core.AskUser;
 using Aiutocad.Core.Tools;
 using Aiutocad.Llm;
@@ -135,7 +137,7 @@ public class AskUserCardTests
     // --- Choice / MultiChoice / Text / Confirm ---
 
     [Fact]
-    public void Choice_wajib_dan_lainnya_menang_atas_pilihan()
+    public void Choice_wajib_dan_input_terakhir_menang_sesuai_tampilan()
     {
         var f = (ChoiceFieldViewModel)Card(new Question("c", "Pick?", QuestionType.Choice, ["a", "b"])).Questions[0];
         Assert.False(f.IsValid);
@@ -146,12 +148,24 @@ public class AskUserCardTests
         Assert.False(f.Options[0].IsSelected);
         Assert.True(f.TryGetAnswer(out a));
         Assert.Equal(new ChoiceAnswer("b"), a);
+
+        // Typing Other unchecks the radio.
         f.OtherText = "  custom ";
         Assert.True(f.TryGetAnswer(out a));
         Assert.Equal(new ChoiceAnswer("custom"), a);
-        f.OtherText = "";
+        Assert.All(f.Options, o => Assert.False(o.IsSelected));
+
+        // Picking an option afterwards clears Other: what is shown is what is sent.
+        f.Options[0].IsSelected = true;
+        Assert.Equal("", f.OtherText);
         Assert.True(f.TryGetAnswer(out a));
-        Assert.Equal(new ChoiceAnswer("b"), a);
+        Assert.Equal(new ChoiceAnswer("a"), a);
+
+        // Blank Other does not uncheck.
+        f.OtherText = "  ";
+        Assert.True(f.Options[0].IsSelected);
+        Assert.True(f.TryGetAnswer(out a));
+        Assert.Equal(new ChoiceAnswer("a"), a);
     }
 
     [Fact]
@@ -457,6 +471,19 @@ public class AskUserCardTests
                 view.Measure(new Size(400, 900));
                 view.Arrange(new Rect(0, 0, 400, 900));
                 view.UpdateLayout();
+
+                // Drive the real controls: proves each binding writes back to the view model.
+                Assert.False(card.SubmitCommand.CanExecute(null));
+                Find<RadioButton>(view).First(r => r.DataContext is AskOption).IsChecked = true;
+                Find<CheckBox>(view).First(c => c.DataContext is AskOption).IsChecked = true;
+                Find<TextBox>(view).Single(t => t.DataContext is NumberFieldViewModel).Text = "2,5";
+                Find<ComboBox>(view).Single(c => c.DataContext is NumberFieldViewModel).SelectedItem = "m";
+                Find<TextBox>(view).First(t => t.DataContext is TextFieldViewModel).Text = "abc";
+                Find<RadioButton>(view).First(r => r.DataContext is ConfirmFieldViewModel).IsChecked = true;
+                Assert.True(card.SubmitCommand.CanExecute(null));
+                Assert.Equal("m", ((NumberFieldViewModel)card.Questions[2]).SelectedUnit);
+                Assert.Equal(true, ((ConfirmFieldViewModel)card.Questions[4]).Value);
+
                 ((NumberFieldViewModel)card.Questions[2]).Text = "x";
                 card.Stop();
                 view.UpdateLayout();
@@ -470,5 +497,21 @@ public class AskUserCardTests
         thread.Start();
         Assert.True(thread.Join(TimeSpan.FromSeconds(30)));
         Assert.Null(error);
+    }
+
+    private static IEnumerable<T> Find<T>(DependencyObject root) where T : DependencyObject
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+        {
+            var child = VisualTreeHelper.GetChild(root, i);
+            if (child is T t)
+            {
+                yield return t;
+            }
+            foreach (var d in Find<T>(child))
+            {
+                yield return d;
+            }
+        }
     }
 }
