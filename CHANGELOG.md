@@ -4,6 +4,8 @@ Perubahan yang terlihat pengguna dicatat di sini.
 
 ## [Unreleased]
 - Panel obrolan kini mengikuti tema warna AutoCAD (gelap/terang) dan berganti otomatis saat tema AutoCAD diubah; mode kontras tinggi Windows memakai warna sistem.
+- Tampilan pesan diperbarui: jawaban berlabel **AIUTOCAD** (biru, tebal) dalam gelembung di kiri, pesan Anda di kanan, huruf pesan lebih besar, kotak input 3 sampai 10 baris, dan scrollbar mengikuti tema.
+- Panel lebih besar saat pertama dibuka (440 x 680 px, minimum 360 x 500 px) dan isinya menyesuaikan lebar panel tanpa terpotong.
 - Ditambahkan kerangka solution (Core, Llm, Tools, Host, dan test) tanpa fitur.
 - Ditambahkan perintah `AIUTOCAD` yang membuka panel obrolan AI (dockable) di AutoCAD/Civil 3D. Belum ada tool menggambar.
 - Asisten kini bisa membaca info drawing (satuan, extents, jumlah objek, kode CRS), daftar layer, jumlah objek per tipe/layer, dan objek Civil 3D (surface, alignment, point group). Semua hanya baca, tidak mengubah drawing.
