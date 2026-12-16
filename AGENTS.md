@@ -128,7 +128,8 @@ Ukur dampak, jangan percaya klaim: catat baris kode (`tokei`), jumlah dependensi
 - Test integrasi (butuh AutoCAD/Civil 3D terpasang, lokal saja): `dotnet test --filter "Category=RequiresAutoCAD"`
 - Lint/format: `dotnet format --verify-no-changes`
 - Gerbang lokal sebelum commit (sama dengan CI): format, build, lalu test tanpa AutoCAD.
-- Paket bundle (rencana, berlaku setelah `bundle/` ada): `pwsh scripts/pack-bundle.ps1` → `dist/aiutocad.bundle` + `.sha256`
+- Paket bundle: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/pack-bundle.ps1` → `dist/aiutocad.bundle`, `dist/aiutocad-<versi>.zip` + `.sha256`
+- Rilis (lokal, butuh persetujuan pemilik §14): `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/release.ps1 -Tag vX.Y.Z-rc.N`
 - Benchmark model (rencana, berlaku setelah `Bench` ada; akurasi pemilihan tool dan parameter per model Ollama): `dotnet run -c Release --project Bench -- --model <nama-model> --suite <nama-suite>`
 - Hardware minimum (RAM/VRAM untuk model 14B) dicatat di `docs/user/` dari hasil benchmark, bukan ditebak. **TODO** sampai benchmark pertama jalan.
 
@@ -162,7 +163,7 @@ Tulis di `docs/sessions/YYYY-MM-DD-<topik>.md` (gaya caveman, maks 15 baris): tu
 - Main selalu hijau. Tidak ada push langsung ke main.
 - PR: ringkasan 3–5 baris, risiko, test yang ditambah, hasil benchmark bila relevan.
 - Perubahan yang terlihat pengguna dicatat di `CHANGELOG.md` bagian versi berikut.
-- Rilis: versi di properti proyek (`Directory.Build.props`). Tag `vX.Y.Z-rc.N` lalu `vX.Y.Z` memicu workflow `release`, yang membuat DRAFT GitHub Release (rc = prerelease) berisi paket `.bundle` + `.sha256` dan catatan dari `CHANGELOG.md`. Pemilik yang mempublikasikan.
+- Rilis: versi di properti proyek (`Directory.Build.props`). Tag `vX.Y.Z-rc.N` (prerelease) lalu `vX.Y.Z` dibuat oleh `scripts/release.ps1` yang dijalankan lokal di mesin yang punya Civil 3D (runner GitHub tidak punya DLL Autodesk; keputusan pemilik 2026-12-16). Skrip membuat tag dan DRAFT GitHub Release berisi `.zip` (folder `.bundle`, skrip instal) + `.sha256` dan catatan dari `CHANGELOG.md`. Pemilik yang mempublikasikan. Tag non-rc ditolak tanpa `-AllowFinal` (ADR-005).
 
 ## 14. Checkpoint manusia
 Wajib persetujuan manusia sebelum: menambah dependensi, mengubah target framework atau versi AutoCAD/Civil 3D minimum (saat ini 2025), menambah tool yang menulis ke drawing, mengubah schema/nama tool publik, mengubah toleransi geometri atau aturan satuan/CRS, mengaktifkan provider LLM non-lokal, menghapus test, perubahan lisensi, membuat atau mendorong tag rilis, atau menghapus branch. Review manusia rutin: tiap akhir fase + tiap 2 minggu baca ulang SPEC.md modul inti.

@@ -47,3 +47,4 @@ Pertanyaan terbuka: tidak ada (Platform `Civil3D` dan instal ke Program Files di
 - Pengguna AutoCAD biasa belum bisa memakai plugin sampai ada keputusan baru.
 - Instalasi butuh hak admin; panduan instal di `docs/user/` harus menjelaskannya.
 - Uji beta wajib: Civil 3D 2025 dan 2026, `SECURELOAD` 1 dan 2, dan setiap lokasi instal yang didukung.
+- Rilis dibuat lokal oleh `scripts/release.ps1` (runner GitHub tidak punya DLL Autodesk), menghasilkan DRAFT GitHub Release; pemilik yang mempublikasikan (keputusan pemilik, 2026-12-16).

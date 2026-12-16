@@ -1,3 +1,4 @@
 bin/
 obj/
 Directory.Build.local.props
+dist/
