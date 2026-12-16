@@ -35,4 +35,22 @@
   <data name="ErrorUnexpected" xml:space="preserve"><value>Terjadi kesalahan tak terduga. Coba lagi.</value></data>
   <data name="LanguageId" xml:space="preserve"><value>Bahasa Indonesia</value></data>
   <data name="LanguageEn" xml:space="preserve"><value>English</value></data>
+  <data name="AskCardTitle" xml:space="preserve"><value>Asisten butuh jawaban Anda</value></data>
+  <data name="AskSubmit" xml:space="preserve"><value>Kirim jawaban</value></data>
+  <data name="AskCancel" xml:space="preserve"><value>Batal</value></data>
+  <data name="AskOther" xml:space="preserve"><value>Lainnya (ketik sendiri)</value></data>
+  <data name="AskYes" xml:space="preserve"><value>Ya</value></data>
+  <data name="AskNo" xml:space="preserve"><value>Tidak</value></data>
+  <data name="AskUnit" xml:space="preserve"><value>Satuan</value></data>
+  <data name="AskRequired" xml:space="preserve"><value>Wajib diisi.</value></data>
+  <data name="AskNumberInvalid" xml:space="preserve"><value>Bukan angka yang valid. Pakai koma atau titik desimal, tanpa pemisah ribuan.</value></data>
+  <data name="AskUnitRequired" xml:space="preserve"><value>Pilih satuan.</value></data>
+  <data name="AskIntegerRequired" xml:space="preserve"><value>Harus bilangan bulat.</value></data>
+  <data name="AskOutOfRange" xml:space="preserve"><value>Harus antara {0} dan {1}.</value></data>
+  <data name="AskOutOfRangeMin" xml:space="preserve"><value>Minimal {0}.</value></data>
+  <data name="AskOutOfRangeMax" xml:space="preserve"><value>Maksimal {0}.</value></data>
+  <data name="AskInvalid" xml:space="preserve"><value>Jawaban belum valid. Periksa isian, lalu coba lagi.</value></data>
+  <data name="AskStateAnswered" xml:space="preserve"><value>Sudah dijawab.</value></data>
+  <data name="AskStateCancelled" xml:space="preserve"><value>Dibatalkan.</value></data>
+  <data name="AskStateStopped" xml:space="preserve"><value>Dihentikan.</value></data>
 </root>

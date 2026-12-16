@@ -1,0 +1,112 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:chat="clr-namespace:Aiutocad.Ui.Chat">
+    <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
+
+    <Style x:Key="AskPrompt" TargetType="TextBlock">
+        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Margin" Value="0,0,0,2"/>
+    </Style>
+    <Style x:Key="AskError" TargetType="TextBlock">
+        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="Foreground" Value="Firebrick"/>
+    </Style>
+
+    <DataTemplate DataType="{x:Type chat:ChoiceFieldViewModel}">
+        <StackPanel Margin="0,4">
+            <TextBlock Style="{StaticResource AskPrompt}" Text="{Binding Prompt}"/>
+            <ItemsControl ItemsSource="{Binding Options}" IsEnabled="{Binding IsEditable}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <RadioButton Margin="0,1" Content="{Binding Text}" IsChecked="{Binding IsSelected}"
+                                     AutomationProperties.Name="{Binding Text}"/>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="{Binding Texts[AskOther]}"/>
+            <TextBox Text="{Binding OtherText, UpdateSourceTrigger=PropertyChanged}" IsReadOnly="{Binding IsReadOnly}"
+                     AutomationProperties.Name="{Binding Texts[AskOther]}"/>
+            <TextBlock Style="{StaticResource AskError}" Text="{Binding ErrorText}"/>
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type chat:MultiChoiceFieldViewModel}">
+        <StackPanel Margin="0,4">
+            <TextBlock Style="{StaticResource AskPrompt}" Text="{Binding Prompt}"/>
+            <ItemsControl ItemsSource="{Binding Options}" IsEnabled="{Binding IsEditable}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <CheckBox Margin="0,1" Content="{Binding Text}" IsChecked="{Binding IsSelected}"
+                                  AutomationProperties.Name="{Binding Text}"/>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="{Binding Texts[AskOther]}"/>
+            <TextBox Text="{Binding OtherText, UpdateSourceTrigger=PropertyChanged}" IsReadOnly="{Binding IsReadOnly}"
+                     AutomationProperties.Name="{Binding Texts[AskOther]}"/>
+            <TextBlock Style="{StaticResource AskError}" Text="{Binding ErrorText}"/>
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type chat:NumberFieldViewModel}">
+        <StackPanel Margin="0,4">
+            <TextBlock Style="{StaticResource AskPrompt}" Text="{Binding Prompt}"/>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBox Grid.Column="0" Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}"
+                         IsReadOnly="{Binding IsReadOnly}" AutomationProperties.Name="{Binding Prompt}"/>
+                <ComboBox Grid.Column="1" Margin="4,0,0,0" MinWidth="70"
+                          Visibility="{Binding HasUnits, Converter={StaticResource BoolToVisibility}}"
+                          ItemsSource="{Binding Units}" SelectedItem="{Binding SelectedUnit}"
+                          IsEnabled="{Binding IsEditable}" AutomationProperties.Name="{Binding Texts[AskUnit]}"/>
+            </Grid>
+            <TextBlock Style="{StaticResource AskError}" Text="{Binding ErrorText}"/>
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type chat:TextFieldViewModel}">
+        <StackPanel Margin="0,4">
+            <TextBlock Style="{StaticResource AskPrompt}" Text="{Binding Prompt}"/>
+            <TextBox Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" TextWrapping="Wrap"
+                     IsReadOnly="{Binding IsReadOnly}" AutomationProperties.Name="{Binding Prompt}"/>
+            <TextBlock Style="{StaticResource AskError}" Text="{Binding ErrorText}"/>
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type chat:ConfirmFieldViewModel}">
+        <StackPanel Margin="0,4">
+            <TextBlock Style="{StaticResource AskPrompt}" Text="{Binding Prompt}"/>
+            <StackPanel Orientation="Horizontal" IsEnabled="{Binding IsEditable}">
+                <RadioButton Margin="0,0,12,0" Content="{Binding Texts[AskYes]}" IsChecked="{Binding IsYes}"
+                             AutomationProperties.Name="{Binding Texts[AskYes]}"/>
+                <RadioButton Content="{Binding Texts[AskNo]}" IsChecked="{Binding IsNo}"
+                             AutomationProperties.Name="{Binding Texts[AskNo]}"/>
+            </StackPanel>
+            <TextBlock Style="{StaticResource AskError}" Text="{Binding ErrorText}"/>
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type chat:AskUserCardViewModel}">
+        <Border BorderBrush="Gray" BorderThickness="1" Padding="6" Margin="0,2"
+                AutomationProperties.Name="{Binding Texts[AskCardTitle]}">
+            <StackPanel>
+                <TextBlock FontWeight="Bold" Text="{Binding Texts[AskCardTitle]}"/>
+                <ItemsControl ItemsSource="{Binding Questions}" Focusable="False"/>
+                <TextBlock Style="{StaticResource AskError}" Text="{Binding ErrorText}"/>
+                <StackPanel Orientation="Horizontal" Margin="0,4,0,0"
+                            Visibility="{Binding IsOpen, Converter={StaticResource BoolToVisibility}}">
+                    <Button Padding="8,2" Command="{Binding SubmitCommand}" Content="{Binding Texts[AskSubmit]}"
+                            AutomationProperties.Name="{Binding Texts[AskSubmit]}"/>
+                    <Button Padding="8,2" Margin="6,0,0,0" Command="{Binding CancelCommand}" Content="{Binding Texts[AskCancel]}"
+                            AutomationProperties.Name="{Binding Texts[AskCancel]}"/>
+                </StackPanel>
+                <TextBlock FontStyle="Italic" Foreground="Gray" Text="{Binding StateText}"
+                           Visibility="{Binding IsClosed, Converter={StaticResource BoolToVisibility}}"/>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+</ResourceDictionary>

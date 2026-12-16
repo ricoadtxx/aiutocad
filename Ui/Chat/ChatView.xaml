@@ -4,6 +4,10 @@
              xmlns:chat="clr-namespace:Aiutocad.Ui.Chat"
              MinWidth="260" AutomationProperties.Name="{Binding Texts[PanelTitle]}">
     <UserControl.Resources>
+        <ResourceDictionary>
+        <ResourceDictionary.MergedDictionaries>
+            <ResourceDictionary Source="AskUserCard.xaml"/>
+        </ResourceDictionary.MergedDictionaries>
         <Style x:Key="RoleLabel" TargetType="TextBlock">
             <Setter Property="FontWeight" Value="Bold"/>
             <Setter Property="Visibility" Value="Collapsed"/>
@@ -24,6 +28,9 @@
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="TextWrapping" Value="Wrap"/>
             <Style.Triggers>
+                <DataTrigger Binding="{Binding Kind}" Value="Ask">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                </DataTrigger>
                 <DataTrigger Binding="{Binding Kind}" Value="Error">
                     <Setter Property="Foreground" Value="Firebrick"/>
                 </DataTrigger>
@@ -46,6 +53,7 @@
         <Style x:Key="ModelItem" TargetType="ComboBoxItem">
             <Setter Property="IsEnabled" Value="{Binding SupportsTools}"/>
         </Style>
+        </ResourceDictionary>
     </UserControl.Resources>
     <Grid Margin="6">
         <Grid.RowDefinitions>
@@ -102,6 +110,7 @@
                     <StackPanel>
                         <TextBlock Style="{StaticResource RoleLabel}"/>
                         <TextBox Style="{StaticResource MessageText}" Text="{Binding Text, Mode=OneWay}"/>
+                        <ContentControl Content="{Binding Card}" IsTabStop="False"/>
                     </StackPanel>
                 </DataTemplate>
             </ListBox.ItemTemplate>

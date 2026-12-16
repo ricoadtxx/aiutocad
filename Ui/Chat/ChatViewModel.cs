@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Globalization;
 using System.Text;
+using Aiutocad.Core.AskUser;
 using Aiutocad.Core.Tools;
 using Aiutocad.Llm;
 using Aiutocad.Ui.Resources;
@@ -39,7 +40,7 @@ public sealed class ChatViewModel : INotifyPropertyChanged
     {
         _llm = llm;
         _tools = tools;
-        _executor = executor;
+        _executor = new AskUserExecutor(this, executor);
         _store = store;
         _time = time;
         _settings = store.Load();
@@ -292,6 +293,32 @@ public sealed class ChatViewModel : INotifyPropertyChanged
         }
         _assistant.Text += _pending.ToString();
         _pending.Clear();
+    }
+
+    /// <summary>Shows the card and waits for it; no lock, no timeout (ADR-008). Stop closes the card and throws.</summary>
+    private async Task<ToolOutcome> AskAsync(AskUserParams parameters, CancellationToken ct)
+    {
+        var card = new AskUserCardViewModel(parameters, Texts);
+        Flush();
+        _assistant = null;
+        Messages.Add(new ChatItem(MessageKind.Ask, "", card));
+        try
+        {
+            return await card.Completion.WaitAsync(ct);
+        }
+        catch (OperationCanceledException)
+        {
+            card.Stop(); // closes the card (no-op if it was already answered)
+            throw;
+        }
+    }
+
+    private sealed class AskUserExecutor(ChatViewModel owner, IToolExecutor inner) : IToolExecutor
+    {
+        public Task<ToolOutcome> ExecuteAsync(ToolDefinition tool, object parameters, CancellationToken ct) =>
+            tool.Name == AskUserTool.Definition.Name && parameters is AskUserParams p
+                ? owner.AskAsync(p, ct)
+                : inner.ExecuteAsync(tool, parameters, ct);
     }
 
     private ChatItem AddItem(MessageKind kind, string text)
