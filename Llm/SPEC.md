@@ -31,7 +31,7 @@ Namespace `Aiutocad.Llm`.
 - Pembatalan oleh pemanggil keluar sebagai `OperationCanceledException`, tidak dibungkus `LlmException`; respons ditutup.
 - Tidak ada teks UI di `Llm`: error hanya membawa `LlmErrorKind` dan detail mentah untuk log.
 - Loop agen tidak memegang `DocumentLock` dan tidak memblokir UI saat menunggu jawaban `ask_user`.
-- Riwayat selalu utuh setelah `RunAsync` berhenti (normal, batas, `LlmException`, exception executor, pembatalan): tiap tool call punya tepat satu pesan hasil. Bila terputus saat streaming, tidak ada pesan parsial selain pesan pengguna.
+- Riwayat selalu utuh setelah `RunAsync` berhenti (normal, batas, `LlmException`, exception executor, pembatalan): tiap tool call punya tepat satu pesan hasil. Bila terputus saat streaming (Hentikan, error, atau dihentikan pemanggil), giliran ditutup dengan pesan asisten berisi teks parsial ditambah `AgentLoop.InterruptedNote`, tanpa tool call yang belum dijalankan, supaya pesan pengguna berikutnya tidak dijawab sebagai lanjutan.
 - Batal oleh pengguna (`UserCancelled`) mencatat hasil `cancelled` dan tidak memicu giliran LLM baru.
 - Setelah satu call dalam respons ditolak, gagal, atau dibatalkan, sisa call respons itu dilewati (hasil `skipped`) karena bisa bergantung pada yang sebelumnya.
 - Batas retry: model boleh mengulang maksimal 2 kali setelah call ditolak (ronde beruntun yang memuat call ditolak); lebih dari itu `RetryLimitReached` tanpa ronde LLM lagi.

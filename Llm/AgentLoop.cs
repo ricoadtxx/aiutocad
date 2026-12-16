@@ -13,6 +13,8 @@ public sealed class AgentLoop(ILlmProvider llm, ToolRegistry tools, IToolExecuto
 {
     private const string CancelledJson = """{"ok":false,"cancelled":true}""";
     private const string InternalJson = """{"ok":false,"error":"internal"}""";
+    /// <summary>Appended to a reply cut off by Stop or an error, so the model does not continue it.</summary>
+    public const string InterruptedNote = "\n[Reply interrupted. Do not continue it; answer the next user message.]";
 
     private static readonly string SkippedJson = new JsonObject
     {
@@ -34,20 +36,34 @@ public sealed class AgentLoop(ILlmProvider llm, ToolRegistry tools, IToolExecuto
             var content = new StringBuilder();
             var calls = new List<LlmToolCall>();
             var request = new ChatRequest(options.Model, history, tools.All, options.Think);
-            await foreach (var ev in llm.ChatStreamAsync(request, ct))
+            var streamed = false;
+            try
             {
-                switch (ev)
+                await foreach (var ev in llm.ChatStreamAsync(request, ct))
                 {
-                    case ThinkingDelta t:
-                        yield return new AgentThinking(t.Text);
-                        break;
-                    case ContentDelta c:
-                        content.Append(c.Text);
-                        yield return new AgentContent(c.Text);
-                        break;
-                    case ToolCallsReceived r:
-                        calls.AddRange(r.Calls);
-                        break;
+                    switch (ev)
+                    {
+                        case ThinkingDelta t:
+                            yield return new AgentThinking(t.Text);
+                            break;
+                        case ContentDelta c:
+                            content.Append(c.Text);
+                            yield return new AgentContent(c.Text);
+                            break;
+                        case ToolCallsReceived r:
+                            calls.AddRange(r.Calls);
+                            break;
+                    }
+                }
+                streamed = true;
+            }
+            finally
+            {
+                // Stop, error or early disposal mid-stream: close the turn so the next user message is not
+                // answered as a continuation of this one. Unexecuted tool calls are dropped.
+                if (!streamed)
+                {
+                    history.Add(new ChatMessage(ChatRole.Assistant, content + InterruptedNote));
                 }
             }
 
