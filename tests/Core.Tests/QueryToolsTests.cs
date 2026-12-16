@@ -166,18 +166,61 @@ public class QueryToolsTests
     [Fact]
     public void Drawing_info_json()
     {
-        var empty = QueryShaping.DrawingInfoResult(new DrawingInfo("a.dwg", 6, null, 0, null)).ToJson();
+        var empty = QueryShaping.DrawingInfoResult(new DrawingInfo("a.dwg", 6, null, 0, 0, CrsStatus.NotSet, null)).ToJson();
         var o = JsonNode.Parse(empty)!["data"]!;
         Assert.Equal("Meters", o["insertion_units"]!.GetValue<string>());
         Assert.Equal("m", o["insertion_units_symbol"]!.GetValue<string>());
         Assert.Null(o["extents"]);
         Assert.Contains("\"extents\":null", empty);
         Assert.Contains("\"coordinate_system_code\":null", empty);
+        Assert.Equal("not_set", o["coordinate_system_status"]!.GetValue<string>());
+        Assert.Equal(0, o["extents_skipped_objects"]!.GetValue<int>());
+        Assert.Equal("not_set", o["coordinate_system_status"]!.GetValue<string>());
+        Assert.Equal(0, o["extents_skipped_objects"]!.GetValue<int>());
 
-        var full = QueryShaping.DrawingInfoResult(new DrawingInfo("a.dwg", 4, ExtentsBox.TryCreate(0, 1, 2, 3, 4, 5), 7, "UTM84-48S"));
+        var full = QueryShaping.DrawingInfoResult(new DrawingInfo("a.dwg", 4, ExtentsBox.TryCreate(0, 1, 2, 3, 4, 5), 2, 7, CrsStatus.Set, "UTM84-48S"));
         Assert.Equal(3, full.Data!["extents"]!["max_x"]!.GetValue<double>());
         Assert.Equal("UTM84-48S", full.Data["coordinate_system_code"]!.GetValue<string>());
         Assert.Equal(7, full.Data["object_count"]!.GetValue<int>());
+        Assert.Equal(2, full.Data["extents_skipped_objects"]!.GetValue<int>());
+        Assert.Equal("set", full.Data["coordinate_system_status"]!.GetValue<string>());
+    }
+
+    [Theory]
+    [InlineData(CrsStatus.NotCivil3d, "not_civil3d")]
+    [InlineData(CrsStatus.Unreadable, "unreadable")]
+    public void Crs_code_only_when_set(CrsStatus status, string expected)
+    {
+        // A stray code must not reach the model when the status says it is not trustworthy.
+        var r = QueryShaping.DrawingInfoResult(new DrawingInfo("a.dwg", 6, null, 0, 0, status, "UTM84-48S"));
+        Assert.Equal(expected, r.Data!["coordinate_system_status"]!.GetValue<string>());
+        Assert.Null(r.Data["coordinate_system_code"]);
+    }
+
+    [Fact]
+    public void Count_by_layer_keeps_largest_and_flags_truncation()
+    {
+        var entries = Enumerable.Range(0, QueryShaping.MaxItems + 5)
+            .SelectMany(i => Enumerable.Repeat(new ObjectEntry("LINE", $"L{i:D4}"), i + 1)).ToList();
+        var c = QueryShaping.CountObjects(entries, null, null);
+        Assert.Equal(QueryShaping.MaxItems, c.ByLayer.Count);
+        Assert.Equal(QueryShaping.MaxItems + 5, c.LayerCount);
+        Assert.True(c.ByLayerTruncated);
+        Assert.False(c.ByLayer.ContainsKey("L0000")); // smallest dropped
+        Assert.Equal(QueryShaping.MaxItems + 5, c.ByLayer[$"L{QueryShaping.MaxItems + 4:D4}"]);
+        Assert.Equal(entries.Count, c.Total);
+        Assert.False(QueryShaping.CountObjects(Sample, null, null).ByLayerTruncated);
+    }
+
+    [Fact]
+    public void Civil_lists_capped_with_totals()
+    {
+        var many = Enumerable.Range(0, QueryShaping.MaxItems + 1).Select(i => $"A{i}").ToList();
+        var r = QueryShaping.CivilResult(new CivilObjects([], many, []));
+        Assert.Equal(QueryShaping.MaxItems, r.Data!["alignments"]!.AsArray().Count);
+        Assert.Equal(QueryShaping.MaxItems + 1, r.Data["alignments_total"]!.GetValue<int>());
+        Assert.True(r.Data["truncated"]!.GetValue<bool>());
+        Assert.False(QueryShaping.CivilResult(new CivilObjects([], ["A"], [])).Data!["truncated"]!.GetValue<bool>());
     }
 
     [Fact]

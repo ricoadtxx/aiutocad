@@ -16,15 +16,17 @@ public static class QueryRunner
     public static ToolResult GetDrawingInfo() => Run(doc =>
     {
         var db = doc.Database;
-        string? crs = ReadCrsCode();
+        var (crsStatus, crs) = ReadCrsCode();
         using var tr = db.TransactionManager.StartOpenCloseTransaction();
-        var (entries, min, max) = ReadModelSpace(db, tr, withExtents: true);
+        var (entries, min, max, skipped) = ReadModelSpace(db, tr, withExtents: true);
         var info = new DrawingInfo(
             Path.GetFileName(doc.Name), // db.Filename can be the template path for an unsaved drawing
             (int)db.Insunits,
             ExtentsBox.TryCreate(min.X, min.Y, min.Z, max.X, max.Y, max.Z),
+            skipped,
             entries.Count,
-            string.IsNullOrWhiteSpace(crs) ? null : crs);
+            crsStatus,
+            crs);
         return QueryShaping.DrawingInfoResult(info);
     });
 
@@ -32,7 +34,7 @@ public static class QueryRunner
     {
         var db = doc.Database;
         using var tr = db.TransactionManager.StartOpenCloseTransaction();
-        var (entries, _, _) = ReadModelSpace(db, tr, withExtents: false);
+        var (entries, _, _, _) = ReadModelSpace(db, tr, withExtents: false);
         var perLayer = entries.GroupBy(e => e.Layer, StringComparer.OrdinalIgnoreCase)
             .ToDictionary(g => g.Key, g => g.Count(), StringComparer.OrdinalIgnoreCase);
         var layers = new List<LayerInfo>();
@@ -56,7 +58,7 @@ public static class QueryRunner
     {
         var db = doc.Database;
         using var tr = db.TransactionManager.StartOpenCloseTransaction();
-        var (entries, _, _) = ReadModelSpace(db, tr, withExtents: false);
+        var (entries, _, _, _) = ReadModelSpace(db, tr, withExtents: false);
         return QueryShaping.CountsResult(QueryShaping.CountObjects(entries, p.Layer, p.ObjectType));
     });
 
@@ -88,9 +90,10 @@ public static class QueryRunner
     private static ToolResult Fail(string path, string message) => ToolResult.Failure([new ToolError(path, message)]);
 
     // GeometricExtents throws for some entities; those are skipped for extents but still counted.
-    private static (List<ObjectEntry> Entries, Point3d Min, Point3d Max) ReadModelSpace(Database db, Transaction tr, bool withExtents)
+    private static (List<ObjectEntry> Entries, Point3d Min, Point3d Max, int Skipped) ReadModelSpace(Database db, Transaction tr, bool withExtents)
     {
         var entries = new List<ObjectEntry>();
+        var skipped = 0;
         double minX = double.PositiveInfinity, minY = minX, minZ = minX, maxX = double.NegativeInfinity, maxY = maxX, maxZ = maxX;
         var ms = (BlockTableRecord)tr.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(db), OpenMode.ForRead);
         foreach (ObjectId id in ms)
@@ -116,21 +119,27 @@ public static class QueryRunner
             }
             catch (Autodesk.AutoCAD.Runtime.Exception)
             {
+                skipped++;
             }
         }
-        return (entries, new Point3d(minX, minY, minZ), new Point3d(maxX, maxY, maxZ));
+        return (entries, new Point3d(minX, minY, minZ), new Point3d(maxX, maxY, maxZ), skipped);
     }
 
-    // Null when not Civil 3D or not set.
-    private static string? ReadCrsCode()
+    // Status tells the model why a code is missing; never guess a CRS from "unknown".
+    private static (CrsStatus Status, string? Code) ReadCrsCode()
     {
         try
         {
-            return ReadCrsCodeCivil();
+            var code = ReadCrsCodeCivil();
+            return string.IsNullOrWhiteSpace(code) ? (CrsStatus.NotSet, null) : (CrsStatus.Set, code);
+        }
+        catch (Exception ex) when (ex is FileNotFoundException or FileLoadException or TypeLoadException)
+        {
+            return (CrsStatus.NotCivil3d, null);
         }
         catch (Exception)
         {
-            return null;
+            return (CrsStatus.Unreadable, null);
         }
     }
 

@@ -10,7 +10,8 @@ public sealed record LayerList(IReadOnlyList<LayerInfo> Layers, int Total, bool 
 /// <summary>One model-space entity: DXF type name and layer name.</summary>
 public sealed record ObjectEntry(string Type, string Layer);
 
-public sealed record ObjectCounts(int Total, IReadOnlyDictionary<string, int> ByType, IReadOnlyDictionary<string, int> ByLayer);
+/// <summary>ByLayer keeps the <see cref="QueryShaping.MaxItems"/> layers with most objects; LayerCount is the full number.</summary>
+public sealed record ObjectCounts(int Total, IReadOnlyDictionary<string, int> ByType, IReadOnlyDictionary<string, int> ByLayer, int LayerCount, bool ByLayerTruncated);
 
 public sealed record ExtentsBox(double MinX, double MinY, double MinZ, double MaxX, double MaxY, double MaxZ)
 {
@@ -28,8 +29,19 @@ public sealed record DrawingInfo(
     string FileName,
     int InsunitsCode,
     ExtentsBox? Extents,
+    int ExtentsSkippedObjects,
     int ObjectCount,
+    CrsStatus CrsStatus,
     string? CoordinateSystemCode);
+
+/// <summary>Why a CRS code is or is not present, so the model never treats "unknown" as "none".</summary>
+public enum CrsStatus
+{
+    Set,
+    NotSet,
+    NotCivil3d,
+    Unreadable,
+}
 
 public sealed record CivilSurface(string Name, string Type);
 
@@ -44,6 +56,9 @@ public sealed record CivilObjects(
 public static class QueryShaping
 {
     public const int MaxLayers = 200;
+
+    /// <summary>Cap for every other list in a tool result, so one answer cannot fill the model context.</summary>
+    public const int MaxItems = 200;
 
     /// <summary>AutoCAD INSUNITS code to name and symbol. Code 0 = unitless; unknown codes are reported, not guessed.</summary>
     public static (string Name, string Symbol) DescribeInsunits(int code) => code switch
@@ -99,14 +114,25 @@ public static class QueryShaping
             byType[e.Type] = byType.GetValueOrDefault(e.Type) + 1;
             byLayer[e.Layer] = byLayer.GetValueOrDefault(e.Layer) + 1;
         }
-        return new ObjectCounts(total, byType, byLayer);
+        var top = byLayer.OrderByDescending(kv => kv.Value).ThenBy(kv => kv.Key, StringComparer.OrdinalIgnoreCase).Take(MaxItems)
+            .ToDictionary(kv => kv.Key, kv => kv.Value, StringComparer.OrdinalIgnoreCase);
+        return new ObjectCounts(total, byType, top, byLayer.Count, byLayer.Count > MaxItems);
     }
 
     public static ToolResult LayersResult(LayerList list) => Ok(list);
 
     public static ToolResult CountsResult(ObjectCounts counts) => Ok(counts);
 
-    public static ToolResult CivilResult(CivilObjects civil) => Ok(civil);
+    public static ToolResult CivilResult(CivilObjects civil) => ToolResult.Success(new JsonObject
+    {
+        ["surfaces"] = JsonSerializer.SerializeToNode(civil.Surfaces.Take(MaxItems), ToolJson.Options),
+        ["surfaces_total"] = civil.Surfaces.Count,
+        ["alignments"] = JsonSerializer.SerializeToNode(civil.Alignments.Take(MaxItems), ToolJson.Options),
+        ["alignments_total"] = civil.Alignments.Count,
+        ["point_groups"] = JsonSerializer.SerializeToNode(civil.PointGroups.Take(MaxItems), ToolJson.Options),
+        ["point_groups_total"] = civil.PointGroups.Count,
+        ["truncated"] = civil.Surfaces.Count > MaxItems || civil.Alignments.Count > MaxItems || civil.PointGroups.Count > MaxItems,
+    });
 
     public static ToolResult DrawingInfoResult(DrawingInfo info)
     {
@@ -117,8 +143,17 @@ public static class QueryShaping
             ["insertion_units"] = name,
             ["insertion_units_symbol"] = symbol,
             ["extents"] = info.Extents is null ? null : JsonSerializer.SerializeToNode(info.Extents, ToolJson.Options),
+            // Objects whose bounding box could not be read are not inside "extents".
+            ["extents_skipped_objects"] = info.ExtentsSkippedObjects,
             ["object_count"] = info.ObjectCount,
-            ["coordinate_system_code"] = info.CoordinateSystemCode,
+            ["coordinate_system_status"] = info.CrsStatus switch
+            {
+                CrsStatus.Set => "set",
+                CrsStatus.NotSet => "not_set",
+                CrsStatus.NotCivil3d => "not_civil3d",
+                _ => "unreadable",
+            },
+            ["coordinate_system_code"] = info.CrsStatus == CrsStatus.Set ? info.CoordinateSystemCode : null,
         };
         return ToolResult.Success(o);
     }

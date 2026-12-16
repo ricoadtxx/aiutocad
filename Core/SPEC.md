@@ -35,7 +35,8 @@ Namespace `Aiutocad.Core.Tools.Query` (tool query read-only, ADR-004; logika mur
 - Angka ketikan: koma dan titik sama-sama pemisah desimal ("1,234" = 1.234); pemisah ribuan ditolak.
 - `ask_user` maksimal 4 pertanyaan per panggilan (schema dan validasi).
 - `Min`/`Max` pertanyaan angka hanya untuk angka tanpa dimensi sampai konversi satuan ada.
-- Hasil tool query: kunci snake_case; extents dan kode CRS bernilai `null` (bukan 0 atau string kosong) bila tidak tersedia.
+- Hasil tool query: kunci snake_case; extents dan kode CRS bernilai `null` (bukan 0 atau string kosong) bila tidak tersedia. `coordinate_system_status` (`set`, `not_set`, `not_civil3d`, `unreadable`) menjelaskan alasannya, dan kode CRS hanya dikirim bila statusnya `set`. `extents_skipped_objects` menghitung objek yang kotak batasnya tidak terbaca (tidak termasuk extents).
+- Setiap daftar dalam hasil tool query dibatasi 200 item (`MaxLayers`, `MaxItems`) dengan jumlah total dan penanda `truncated`, supaya satu jawaban tidak memenuhi konteks model. `count_objects` menyimpan 200 layer dengan objek terbanyak.
 - Logika geometri baru punya property-based test.
 
 ## Non-goals

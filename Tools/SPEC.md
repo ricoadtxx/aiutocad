@@ -5,10 +5,10 @@ Implementasi tool yang memanggil API AutoCAD dan Civil 3D (query, gambar 2D/3D, 
 
 ## API publik
 Namespace `Aiutocad.Tools.Query`: `QueryRunner` (static) membaca drawing aktif untuk empat tool query dan mengembalikan `ToolResult`:
-- `GetDrawingInfo()`: nama file, `Insunits`, extents model space (gabungan `GeometricExtents` entity, null bila kosong), jumlah objek, kode CRS Civil 3D (null bila bukan Civil 3D/belum diatur).
+- `GetDrawingInfo()`: nama file, `Insunits`, extents model space (gabungan `GeometricExtents` entity, null bila kosong; objek yang kotak batasnya gagal dibaca dihitung terpisah), jumlah objek, status dan kode CRS Civil 3D (status `not_civil3d`, `not_set`, `unreadable`, atau `set` beserta kodenya).
 - `ListLayers()`: nama, warna (indeks ACI atau "r,g,b"), on/frozen/locked, jumlah objek model space.
 - `CountObjects(CountObjectsParams)`: hitung model space per tipe DXF dan layer.
-- `ListCivilObjects()`: surface (nama, tipe), alignment, point group (nama, jumlah titik). Gagal dengan pesan jelas bila Civil 3D tidak ada.
+- `ListCivilObjects()`: surface (nama, tipe), alignment, point group (nama, jumlah titik); tiap daftar maks 200 dengan total. Gagal dengan pesan jelas bila Civil 3D tidak ada.
 Dipanggil dari main thread (oleh `HostToolExecutor`).
 
 ## Invariant

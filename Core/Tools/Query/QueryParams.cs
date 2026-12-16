@@ -10,8 +10,8 @@ public sealed record NoParams : IToolParameters
 
 [Description("Optional filters; both are case-insensitive exact matches. Omit both to count everything.")]
 public sealed record CountObjectsParams(
-    [property: Description("Layer name to count objects on (exact match, case-insensitive).")] string? Layer = null,
-    [property: Description("DXF object type name such as LINE, LWPOLYLINE, CIRCLE, TEXT (exact match, case-insensitive).")] string? ObjectType = null) : IToolParameters
+    [property: Description("Layer name to count objects on (exact match, case-insensitive, max 255 characters).")] string? Layer = null,
+    [property: Description("DXF object type name such as LINE, LWPOLYLINE, CIRCLE, TEXT (exact match, case-insensitive, max 255 characters).")] string? ObjectType = null) : IToolParameters
 {
     public const int MaxLength = 255;
 
