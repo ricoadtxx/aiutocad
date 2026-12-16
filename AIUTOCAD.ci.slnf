@@ -2,9 +2,11 @@
   "solution": {
     "path": "AIUTOCAD.slnx",
     "projects": [
+      "Bench\\Bench.csproj",
       "Core\\Core.csproj",
       "Llm\\Llm.csproj",
       "Ui\\Ui.csproj",
+      "tests\\Bench.Tests\\Bench.Tests.csproj",
       "tests\\Core.Tests\\Core.Tests.csproj",
       "tests\\Llm.Tests\\Llm.Tests.csproj",
       "tests\\Ui.Tests\\Ui.Tests.csproj"
