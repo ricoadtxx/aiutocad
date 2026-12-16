@@ -27,6 +27,10 @@ Host belum punya test otomatis di AutoCAD. Panel ini diuji lewat daftar langkah 
 | 14 | Hentikan Ollama, lalu tekan Segarkan. | Status menunjukkan Ollama tidak terjangkau; tidak ada crash. | Belum diuji |
 | 15 | Kirim pesan panjang, lalu pindah ke aplikasi Windows lain (Alt+Tab) dan kembali ke Civil 3D saat jawaban berjalan. | Jawaban tetap berjalan; giliran tidak berhenti karena drawing tidak berganti. | Lulus |
 | 16 | Aktifkan auto-hide pada panel, kirim pesan panjang, lalu biarkan panel tergulung (roll-up) saat jawaban berjalan. | Catat apakah giliran berhenti. Bila berhenti, laporkan: tergulung tidak sama dengan menutup panel. | Lulus |
+| 17 | Tanyakan "apa satuan drawing ini?". | Model memanggil `get_drawing_info` dan menjawab satuan yang sama dengan perintah `UNITS` (INSUNITS). | |
+| 18 | Minta "tampilkan daftar layer". | Model memanggil `list_layers`; nama layer, status nyala/beku/kunci, dan jumlah objek sesuai Layer Manager. | |
+| 19 | Tanyakan "ada berapa LINE di layer <nama layer>?". | Model memanggil `count_objects`; angka sama dengan hasil `QSELECT` atau `SELECTSIMILAR` pada layer itu di model space. | |
+| 20 | Di drawing Civil 3D yang punya surface dan alignment, tanyakan "surface dan alignment apa saja di drawing ini?". | Model memanggil `list_civil_objects`; nama surface, tipe, alignment, dan point group sesuai Prospector. | |
 
 ## Catatan
 Catat versi Civil 3D, model Ollama, dan tanggal uji di bagian bawah file ini atau di log sesi.

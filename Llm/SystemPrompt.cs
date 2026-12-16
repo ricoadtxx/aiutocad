@@ -10,6 +10,7 @@ public static class SystemPrompt
         Never guess units or the coordinate system (CRS).
         If a needed value cannot be read from the drawing with a read-only tool, ask the user with ask_user.
         Ask at most 4 questions per task, combined in one ask_user call when possible.
+        Call get_drawing_info first when units or the coordinate system matter.
         Do not ask for anything a tool can read from the drawing.
         Answer in the user's language, briefly.
         """;

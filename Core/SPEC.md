@@ -20,6 +20,10 @@ Namespace `Aiutocad.Core.AskUser` (tool `ask_user`, ADR-008; logika murni, tanpa
 - `QuantityText.TryParse`: memecah "2,5 m" jadi angka + satuan dan menerapkan aturan satuan per `Quantity` (dipakai kotak angka di Host).
 - `QuestionType`, `Question`, `AskUserParams` (`IToolParameters`, maks 4 pertanyaan), `AskUserTool.Definition` (kategori Util, `Writes` false).
 - `Answer` (`ChoiceAnswer`, `MultiChoiceAnswer`, `NumberAnswer`, `TextAnswer`, `ConfirmAnswer`) dan `AskUserAnswers.Validate` / `ToResult` (hasil tool untuk model). Batal ditangani loop agen (`ToolOutcome.UserCancelled`), bukan Core.
+Namespace `Aiutocad.Core.Tools.Query` (tool query read-only, ADR-004; logika murni tanpa Autodesk):
+- `QueryTools`: `GetDrawingInfo`, `ListLayers`, `CountObjects`, `ListCivilObjects`, dan `All` (kategori Query, `Writes` false). Nama tool adalah kontrak publik.
+- `NoParams` (tanpa parameter), `CountObjectsParams(Layer?, ObjectType?)`: filter cocok persis, tidak peka huruf besar/kecil; string kosong/spasi ditolak, maks 255 karakter.
+- `QueryShaping`: `DescribeInsunits(kode)` (kode INSUNITS ke nama + simbol; kode tak dikenal = "Unknown", tidak ditebak), `ShapeLayers` (urut nama ordinal-ignore-case, maks 200, `total` dan `truncated`), `CountObjects` (kelompok per tipe DXF dan per layer), serta `*Result` yang membentuk `ToolResult` snake_case. `ExtentsBox.TryCreate` mengembalikan null untuk extents kosong/tidak valid.
 
 ## Invariant
 - Tidak ada referensi ke assembly Autodesk (dijaga oleh architecture test).
@@ -31,6 +35,7 @@ Namespace `Aiutocad.Core.AskUser` (tool `ask_user`, ADR-008; logika murni, tanpa
 - Angka ketikan: koma dan titik sama-sama pemisah desimal ("1,234" = 1.234); pemisah ribuan ditolak.
 - `ask_user` maksimal 4 pertanyaan per panggilan (schema dan validasi).
 - `Min`/`Max` pertanyaan angka hanya untuk angka tanpa dimensi sampai konversi satuan ada.
+- Hasil tool query: kunci snake_case; extents dan kode CRS bernilai `null` (bukan 0 atau string kosong) bila tidak tersedia.
 - Logika geometri baru punya property-based test.
 
 ## Non-goals

@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Net.Http;
 using Aiutocad.Core.AskUser;
 using Aiutocad.Core.Tools;
+using Aiutocad.Core.Tools.Query;
 using Aiutocad.Host;
 using Aiutocad.Llm;
 using Aiutocad.Ui.Chat;
@@ -48,6 +49,10 @@ public sealed class Commands
         var llm = new OllamaProvider(http, new OllamaOptions(OllamaDefaults.NumCtx, OllamaDefaults.KeepAlive));
         var tools = new ToolRegistry();
         tools.Add(AskUserTool.Definition);
+        foreach (var t in QueryTools.All)
+        {
+            tools.Add(t);
+        }
         var vm = new ChatViewModel(llm, tools, new HostToolExecutor(), new SettingsStore(SettingsStore.DefaultPath), TimeProvider.System);
         var palette = new PaletteSet(vm.Texts["PanelTitle"], PaletteId)
         {
