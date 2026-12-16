@@ -2,7 +2,27 @@
 
 A chat assistant inside AutoCAD and Civil 3D that runs on a local AI model. You describe what you want in plain language; the plugin picks a safe, predefined tool, asks you about anything unclear, shows a preview, and only then changes your drawing.
 
-> **Status: Stage 0 (research and decisions) is done; v0.1 is starting. There is no product code and nothing to install yet.** See the [roadmap](ROADMAP.md).
+> **Status: v0.1.0 is in beta (release candidate `v0.1.0-rc.1`, private).** It reads your drawing and answers questions about it; it does not change the drawing yet. See the [roadmap](ROADMAP.md).
+
+## What v0.1.0 can do
+
+- **Chat panel.** Type `AIUTOCAD` in AutoCAD / Civil 3D to open a dockable chat panel. The interface is in Indonesian or English, and the assistant replies in the language of your last message. Answers stream in as they are written; **Stop** ends an answer at any time.
+- **Read your drawing (read-only).** The assistant can call four tools, none of which change the drawing:
+  - `get_drawing_info`: file name, drawing units, extents, total object count, and whether a Civil 3D coordinate system is set (with its code).
+  - `list_layers`: layers with color, on/off, frozen, locked, and object count.
+  - `count_objects`: object counts per type or per layer.
+  - `list_civil_objects`: Civil 3D surfaces, alignments and point groups.
+
+  Long lists are capped at 200 items; the assistant then says how many there are in total.
+- **Questions back to you.** When a request is unclear, the assistant shows a question card instead of guessing: single choice, multiple choice, a number (metric units, comma or dot as the decimal separator), free text, or yes/no. At most 4 questions per card. You can always type your own answer or cancel.
+- **Install as a bundle.** A zip with `install.ps1` / `uninstall.ps1` puts the plugin in the `ApplicationPlugins` folder so Civil 3D 2025 / 2026 loads it at startup. See [docs/user/INSTALL.md](docs/user/INSTALL.md).
+- **Beta kit.** [docs/user/BETA-TEST.md](docs/user/BETA-TEST.md) lists the test scenarios and a feedback template. `hw-report.ps1` measures your hardware and model speed locally, without reading any drawing.
+
+Example questions: "berapa jumlah objek per layer?", "what units does this drawing use?", "list the surfaces in this drawing".
+
+**Not in v0.1.0:** drawing or editing objects, importing survey points, surfaces, contours, area and volume calculation, and picking objects in the drawing from a question card. These come in later versions.
+
+**Model results** (31-case benchmark, first response only, 3 runs): `qwen3:30b` 100%, `qwen3:14b` 96.8%. Details in [docs/bench/README.md](docs/bench/README.md).
 
 ## What it will do
 
@@ -41,12 +61,13 @@ Inference runs on your computer. Drawing data and conversations do not leave it 
 - Siteplans that exist only as images or PDFs (trace them into the drawing first).
 - Running code written by the AI model.
 
-## Repository layout (planned)
+## Repository layout
 
 | Folder | Purpose |
 |---|---|
 | `Core/` | Pure logic with no Autodesk references: tool registry, validation, units and CRS, tolerances |
 | `Llm/` | Ollama client, agent loop, intent router |
+| `Ui/` | WPF chat panel, question cards, id/en resources (no Autodesk references) |
 | `Tools/` | Tools that call the AutoCAD / Civil 3D API |
 | `Host/` | Plugin entry point, chat panel, preview and confirmation UI |
 | `Bench/` | Prompt sets and a benchmark runner for local models |
@@ -54,9 +75,9 @@ Inference runs on your computer. Drawing data and conversations do not leave it 
 | `tests/` | Unit tests for `Core` and `Llm`, shared fixtures, integration tests that need AutoCAD |
 | `docs/` | ADRs, plans, research, user guide |
 
-## Building (planned)
+## Building
 
-- Targets: `net10.0` for `Core` and `Llm`, `net10.0-windows` for `Tools` and `Host`.
+- Targets: `net10.0` for `Core` and `Llm`, `net10.0-windows` for `Ui`, `Tools` and `Host`.
 - `Core` and `Llm` build and test without AutoCAD: `dotnet test --filter "Category!=RequiresAutoCAD"`.
 - `Tools` and `Host` need the Autodesk assemblies (`AcCoreMgd`, `AcDbMgd`, `AcMgd`, plus Civil 3D ones). Point the `AutodeskRefDir` property at your AutoCAD / Civil 3D install folder. Autodesk DLLs are never committed to this repository.
 
