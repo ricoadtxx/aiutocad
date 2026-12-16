@@ -112,3 +112,6 @@ Tabel kompatibilitas resmi (API version / .NET): https://help.autodesk.com/cloud
 - https://help.autodesk.com/cloudhelp/2026/ENU/MAXDEV-Developer/files/writing_plug-ins/plugin_package/packagexml_format.html (3ds Max, pembanding)
 - Forum (non-resmi): forums.autodesk.com thread 13423920, 13838737, 13607310 (403 saat dibuka), 5571517, 13992675
 - Inspeksi lokal: dua PackageContents.xml di mesin ini (hanya nilai atribut).
+
+## Catatan verifikasi atribut muat (2026-12-16)
+Halaman Components (GUID-3C25E517...) dibaca langsung. Halaman menyebut parameter `LoadOnCommandInvocation`, `LoadOnAutoCADStartup`, `LoadOnProxy`, `LoadOnAppearance` (di bawah `LoadReasons`), nilai `AppType` termasuk `.Net`, dan elemen `Commands` hanya wajib bila `LoadOnCommandInvocation` aktif. Halaman TIDAK menunjukkan sintaks XML atribut muat. Sumber sintaks yang dipakai di `bundle/PackageContents.xml`: bundle Autodesk nyata di mesin ini (`LoadOnAutoCADStartup="True"` langsung di `ComponentEntry`, `AppType=".NET"`, `ModuleName` relatif `./Contents/...`). Tanpa elemen `Commands`. Belum diuji muat di Civil 3D (asumsi sampai uji beta).

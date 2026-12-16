@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ApplicationPackage SchemaVersion="1.0"
+                    Name="AIUTOCAD"
+                    Description="Panel obrolan AI lokal (Ollama) untuk Civil 3D."
+                    AppVersion="{{VERSION}}"
+                    Author="AIUTOCAD contributors"
+                    ProductCode="{8199556A-8A78-4CF5-B24D-8B41433DDBC9}"
+                    UpgradeCode="{8CD6D493-4005-42FF-AE5C-E33C71EC3E46}">
+  <Components>
+    <RuntimeRequirements OS="Win64" Platform="Civil3D" SeriesMin="R25.0" SeriesMax="R25.1" />
+    <ComponentEntry AppName="AIUTOCAD"
+                    AppDescription="Panel obrolan AI lokal untuk Civil 3D"
+                    AppType=".NET"
+                    LoadOnAutoCADStartup="True"
+                    ModuleName="./Contents/Windows/Aiutocad.Host.dll" />
+  </Components>
+</ApplicationPackage>
