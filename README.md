@@ -2,11 +2,11 @@
 
 A chat assistant inside AutoCAD and Civil 3D that runs on a local AI model. You describe what you want in plain language; the plugin picks a safe, predefined tool, asks you about anything unclear, shows a preview, and only then changes your drawing.
 
-> **Status: v0.1.0 is in beta (release candidate `v0.1.0-rc.1`, private).** It reads your drawing and answers questions about it; it does not change the drawing yet. See the [roadmap](ROADMAP.md).
+> **Status: v0.1.1 is in beta (release candidate `v0.1.1-rc.1`, private).** It reads your drawing and answers questions about it; it does not change the drawing yet. See the [roadmap](ROADMAP.md).
 
-## What v0.1.0 can do
+## What v0.1 can do
 
-- **Chat panel.** Type `AIUTOCAD` in AutoCAD / Civil 3D to open a dockable chat panel. The interface is in Indonesian or English, and the assistant replies in the language of your last message. Answers stream in as they are written; **Stop** ends an answer at any time.
+- **Chat panel.** Type `AIUTOCAD` in AutoCAD / Civil 3D to open a dockable chat panel. The interface is in Indonesian or English, and the assistant replies in the language of your last message. Answers stream in as they are written; **Stop** ends an answer at any time. Since v0.1.1 the panel follows AutoCAD's dark or light color theme, and replies appear in bubbles labelled **AIUTOCAD**.
 - **Read your drawing (read-only).** The assistant can call four tools, none of which change the drawing:
   - `get_drawing_info`: file name, drawing units, extents, total object count, and whether a Civil 3D coordinate system is set (with its code).
   - `list_layers`: layers with color, on/off, frozen, locked, and object count.
@@ -20,7 +20,7 @@ A chat assistant inside AutoCAD and Civil 3D that runs on a local AI model. You 
 
 Example questions: "berapa jumlah objek per layer?", "what units does this drawing use?", "list the surfaces in this drawing".
 
-**Not in v0.1.0:** drawing or editing objects, importing survey points, surfaces, contours, area and volume calculation, and picking objects in the drawing from a question card. These come in later versions.
+**Not in v0.1:** drawing or editing objects, importing survey points, surfaces, contours, area and volume calculation, and picking objects in the drawing from a question card. These come in later versions.
 
 **Model results** (31-case benchmark, first response only, 3 runs): `qwen3:30b` 100%, `qwen3:14b` 96.8%. Details in [docs/bench/README.md](docs/bench/README.md).
 
