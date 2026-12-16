@@ -100,10 +100,17 @@ if (-not $gpuDone) {
   } catch { Add-Line "error: $($_.Exception.Message)" }
   try {
     $key = 'HKLM:\SYSTEM\ControlSet001\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}\0*'
+    $vramFound = $false
     foreach ($k in @(Get-ItemProperty -Path $key -ErrorAction SilentlyContinue)) {
       $mem = $k.'HardwareInformation.qwMemorySize'
-      if ($mem) { Add-Line ("VRAM (registry) {0}: {1:N1} GB" -f $k.DriverDesc, ($mem / 1GB)) }
+      # Some drivers store the value as REG_BINARY (byte[]).
+      if ($mem -is [byte[]] -and $mem.Length -ge 8) { $mem = [BitConverter]::ToUInt64($mem, 0) }
+      if ($mem) {
+        Add-Line ("VRAM (registry) {0}: {1:N1} GB" -f $k.DriverDesc, ([double]$mem / 1GB))
+        $vramFound = $true
+      }
     }
+    if (-not $vramFound) { Add-Line 'VRAM tidak terbaca. Tulis ukuran VRAM secara manual di umpan balik.' }
   } catch { Add-Line "VRAM registry error: $($_.Exception.Message)" }
 }
 
@@ -115,16 +122,20 @@ if (-not $ollama) {
 } else {
   Add-Line ("Version: " + (Get-NativeText $ollama.Source '--version' 30))
   $list = Get-NativeText $ollama.Source 'list' 30
-  Add-Line 'ollama list:'
-  foreach ($l in ($list -split "`r?`n")) { Add-Line $l }
   foreach ($l in @(($list -split "`r?`n") | Select-Object -Skip 1)) {
     $n = ($l.Trim() -split '\s+')[0]
     if ($n) { $modelList += $n }
   }
+  # Only qwen3 models are listed: names of the tester's other models could identify them.
+  Add-Line ("Model terpasang: " + $modelList.Count + " (qwen3 saja yang dicantumkan di bawah)")
+  foreach ($l in @(($list -split "`r?`n") | Select-Object -Skip 1)) {
+    if ($l.Trim() -like 'qwen3*') { Add-Line $l }
+  }
 }
 
 if (-not $Models -or $Models.Count -eq 0) {
-  $Models = @($modelList | Where-Object { $_ -like 'qwen3*' })
+  # Chat models only: embedding or vision variants cannot answer /api/generate in the same way.
+  $Models = @($modelList | Where-Object { $_ -like 'qwen3*' -and $_ -notmatch 'embed|vl|rerank' })
 }
 
 $prompt = 'Jelaskan dalam 3 kalimat apa itu garis kontur pada peta topografi.'
