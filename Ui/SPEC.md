@@ -31,5 +31,6 @@ Namespace `Aiutocad.Ui`.
 - Selalu kembali ke status non-sibuk setelah `SendAsync`, juga saat error atau Hentikan.
 
 ## Non-goals
+- Batas yang diketahui: scrollbar dan glyph RadioButton/CheckBox belum bertema (tetap terang di tema gelap); dibereskan di langkah tampilan berikutnya.
 - API AutoCAD/Civil 3D, PaletteSet, perintah, executor (Host, 5c).
 - Pencatatan log, tampilan thinking.

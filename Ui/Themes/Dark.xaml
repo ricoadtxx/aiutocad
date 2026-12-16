@@ -3,7 +3,7 @@
     <SolidColorBrush x:Key="Aiu.PanelBackground" Color="#2D3138"/>
     <SolidColorBrush x:Key="Aiu.Foreground" Color="#E6E6E6"/>
     <SolidColorBrush x:Key="Aiu.MutedForeground" Color="#B4BBC6"/>
-    <SolidColorBrush x:Key="Aiu.Border" Color="#6B7280"/>
+    <SolidColorBrush x:Key="Aiu.Border" Color="#7B8494"/>
     <SolidColorBrush x:Key="Aiu.InputBackground" Color="#23272D"/>
     <SolidColorBrush x:Key="Aiu.ControlBackground" Color="#3C424C"/>
     <SolidColorBrush x:Key="Aiu.ControlHoverBackground" Color="#4A515D"/>

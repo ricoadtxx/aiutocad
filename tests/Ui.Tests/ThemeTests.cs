@@ -119,28 +119,64 @@ public class ThemeTests
         }
     }
 
-    private static readonly string[] ColorProps = ["Foreground", "Background", "BorderBrush", "Fill", "Stroke", "Color"];
+    [Theory]
+    [InlineData("Light")]
+    [InlineData("Dark")]
+    public void Garis_dan_aksen_memenuhi_kontras_bukan_teks_3(string theme)
+    {
+        foreach (var fg in new[] { "Aiu.Border", "Aiu.Accent" })
+        {
+            foreach (var bg in new[] { "Aiu.PanelBackground", "Aiu.InputBackground" })
+            {
+                var ratio = Contrast(Hex(theme, fg), Hex(theme, bg));
+                Assert.True(ratio >= 3.0, $"{theme}: {fg} di atas {bg} = {ratio:F2}");
+            }
+        }
+    }
+
+    private static readonly string[] ColorProps = ["Foreground", "Background", "Fill", "Stroke", "Color", "OpacityMask"];
+    private static readonly Regex AllowedColor = new(@"^(\{DynamicResource Aiu\.[\w.]+\}|Transparent|\{TemplateBinding \w+\})$");
+
+    private static bool IsColorProp(string name)
+    {
+        var n = name[(name.LastIndexOf('.') + 1)..];
+        return ColorProps.Contains(n) || n.EndsWith("Brush", StringComparison.Ordinal);
+    }
+
+    private static IEnumerable<string> UiXaml(bool includeThemes) =>
+        Directory.EnumerateFiles(Path.Combine(Root, "Ui"), "*.xaml", SearchOption.AllDirectories)
+            .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
+                && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}")
+                && (includeThemes || !new[] { "Light.xaml", "Dark.xaml", "HighContrast.xaml" }.Contains(Path.GetFileName(f))));
 
     [Fact]
     public void Xaml_tidak_berisi_warna_tertulis_langsung()
     {
-        var themes = new[] { "Light.xaml", "Dark.xaml", "HighContrast.xaml" };
         var bad = new List<string>();
-        var files = Directory.EnumerateFiles(Path.Combine(Root, "Ui"), "*.xaml", SearchOption.AllDirectories)
-            .Where(f => !themes.Contains(Path.GetFileName(f)) && !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
-                && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"));
-        foreach (var file in files)
+        var known = Keys("Light").ToHashSet();
+        foreach (var file in UiXaml(false))
         {
+            var name = Path.GetFileName(file);
             foreach (var e in XDocument.Load(file).Descendants())
             {
-                foreach (var a in e.Attributes().Where(a => ColorProps.Contains(a.Name.LocalName)))
+                if (e.Name.LocalName.EndsWith("Brush", StringComparison.Ordinal) && !e.Name.LocalName.Contains('.'))
                 {
-                    Check(file, a.Name.LocalName, a.Value);
+                    bad.Add($"{name} elemen <{e.Name.LocalName}>");
                 }
-                if (e.Name.LocalName == "Setter" && ColorProps.Contains((string?)e.Attribute("Property") ?? "")
-                    && e.Attribute("Value") is { } v)
+                foreach (var a in e.Attributes().Where(a => IsColorProp(a.Name.LocalName)))
                 {
-                    Check(file, (string)e.Attribute("Property")!, v.Value);
+                    Check(name, a.Name.LocalName, a.Value);
+                }
+                if (e.Name.LocalName == "Setter" && e.Attribute("Property") is { } p && IsColorProp(p.Value) && e.Attribute("Value") is { } v)
+                {
+                    Check(name, p.Value, v.Value);
+                }
+            }
+            foreach (Match m in Regex.Matches(File.ReadAllText(file), @"\bAiu\.[\w.]+"))
+            {
+                if (!known.Contains(m.Value))
+                {
+                    bad.Add($"{name} kunci tidak ada: {m.Value}");
                 }
             }
         }
@@ -148,9 +184,9 @@ public class ThemeTests
 
         void Check(string file, string prop, string value)
         {
-            if (!value.StartsWith('{') && value != "Transparent")
+            if (!AllowedColor.IsMatch(value))
             {
-                bad.Add($"{Path.GetFileName(file)} {prop}={value}");
+                bad.Add($"{file} {prop}={value}");
             }
         }
     }
@@ -226,6 +262,57 @@ public class ThemeTests
             view.Theme = UiTheme.Dark;
             Assert.True(Application.Current is null || !Application.Current.Resources.Contains(typeof(Button)));
             Assert.IsType<Style>(view.FindResource(typeof(Button)));
+        });
+    }
+
+    private static IEnumerable<T> Visual<T>(DependencyObject root) where T : DependencyObject
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+        {
+            var child = VisualTreeHelper.GetChild(root, i);
+            if (child is T t)
+            {
+                yield return t;
+            }
+            foreach (var d in Visual<T>(child))
+            {
+                yield return d;
+            }
+        }
+    }
+
+    [Fact]
+    public void Kartu_ask_user_dan_pesan_mengikuti_tema_dan_fokus_terlihat()
+    {
+        Sta(() =>
+        {
+            var view = NewView();
+            var vm = (ChatViewModel)view.DataContext;
+            var card = new AskUserCardViewModel(
+                new Aiutocad.Core.AskUser.AskUserParams([new Aiutocad.Core.AskUser.Question("t", "Nama?", Aiutocad.Core.AskUser.QuestionType.Text)]),
+                new Aiutocad.Ui.Resources.Texts(CultureInfo.GetCultureInfo("en")));
+            vm.Messages.Add(new ChatItem(MessageKind.Info, "info", null));
+            vm.Messages.Add(new ChatItem(MessageKind.Ask, "", card));
+            view.Measure(new Size(400, 600));
+            view.Arrange(new Rect(0, 0, 400, 600));
+            view.UpdateLayout();
+
+            var button = Visual<Button>(view).First(b => b.Command == card.SubmitCommand);
+            var prompt = Visual<TextBlock>(view).First(t => t.Text == "Nama?");
+            var border = Visual<Border>(view).First(b => b.BorderThickness == new Thickness(1) && b.Padding == new Thickness(6));
+            Assert.Equal(Hex("Light", "Aiu.ControlBackground"), ((SolidColorBrush)button.Background).Color);
+            Assert.Equal(Hex("Light", "Aiu.Foreground"), ((SolidColorBrush)prompt.Foreground).Color);
+            Assert.Equal(Hex("Light", "Aiu.Border"), ((SolidColorBrush)border.BorderBrush).Color);
+
+            view.Theme = UiTheme.Dark;
+            view.UpdateLayout();
+            Assert.Equal(Hex("Dark", "Aiu.ControlBackground"), ((SolidColorBrush)button.Background).Color);
+            Assert.Equal(Hex("Dark", "Aiu.Foreground"), ((SolidColorBrush)prompt.Foreground).Color);
+            Assert.Equal(Hex("Dark", "Aiu.Border"), ((SolidColorBrush)border.BorderBrush).Color);
+
+            // Pesan: kotak teks read-only punya garis 1 px (transparan) supaya fokus keyboard (Accent) terlihat.
+            var message = Visual<TextBox>(view).First(t => t.Text == "info");
+            Assert.Equal(new Thickness(1), message.BorderThickness);
         });
     }
 }
