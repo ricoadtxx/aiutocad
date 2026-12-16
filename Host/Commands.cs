@@ -60,13 +60,6 @@ public sealed class Commands
         };
         var view = new ChatView { DataContext = vm, Theme = ReadTheme() };
         palette.AddVisual(vm.Texts["PanelTitle"], view);
-        Application.SystemVariableChanged += (_, e) =>
-        {
-            if (string.Equals(e.Name, "COLORTHEME", StringComparison.OrdinalIgnoreCase))
-            {
-                view.Theme = ReadTheme();
-            }
-        };
         palette.StateChanged += (_, e) =>
         {
             if (e.NewState == StateEventIndex.Hide)
@@ -82,6 +75,24 @@ public sealed class Commands
             {
                 _active = e.Document;
                 StopTurn();
+            }
+        };
+        // Subscribed last, so a failed Create() (retried on the next Open) never leaves a handler behind.
+        Application.SystemVariableChanged += (_, e) =>
+        {
+            if (string.Equals(e.Name, "COLORTHEME", StringComparison.OrdinalIgnoreCase))
+            {
+                // Dispatcher: the event thread is not documented; an exception must never reach AutoCAD.
+                view.Dispatcher.BeginInvoke(() =>
+                {
+                    try
+                    {
+                        view.Theme = ReadTheme();
+                    }
+                    catch (System.Exception)
+                    {
+                    }
+                });
             }
         };
         _vm = vm;
