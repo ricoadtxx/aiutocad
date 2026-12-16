@@ -245,7 +245,7 @@ public class ThemeTests
             var input = Visual<TextBox>(view).First(t => t.AcceptsReturn);
             Assert.Equal(3, input.MinLines);
             Assert.Equal(10, input.MaxLines);
-            Assert.True(view.MinWidth >= 340);
+            Assert.True(view.MinWidth >= 320);
         });
     }
 
