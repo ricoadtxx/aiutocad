@@ -22,8 +22,9 @@ Namespace `Aiutocad.Ui`.
 - Teks thinking model tidak ditampilkan di 5a.
 - Pengaturan (bahasa, model terakhir) di `%APPDATA%\aiutocad\settings.json`; berkas hilang atau rusak memberi nilai awal (bahasa dari bahasa Windows), `Save` atomik (berkas sementara lalu pindah) dan tidak melempar saat IO gagal.
 - Kartu `ask_user`: satuan tidak pernah dipilih atau ditebak otomatis (kotak satuan kosong; satuan kosong = error "pilih satuan"); daftar satuan per kuantitas hanya satuan metrik yang diterima `Core.Units` (pemilik aturan; test menjaga kesamaan). Jawaban bisa diubah sampai Kirim; sesudahnya kartu read-only. Batal = `UserCancelled`, tanpa giliran model berikutnya. Hentikan saat menunggu = kartu ditutup (`Stopped`) dan giliran dibatalkan. Teks error Core (Inggris, untuk model) tidak pernah ditampilkan; error field dari resource. Tidak ada batas waktu. Menunggu hanya `await` pada `Task`, tidak memblokir UI dan tidak memegang `DocumentLock`. Bila validasi akhir gagal tak terduga, kartu menampilkan error umum dan tetap terbuka (tidak melempar). Semua kontrol input punya `AutomationProperties.Name`; error tampil sebagai teks, bukan hanya warna.
+- Riwayat percakapan diawali tepat satu pesan `System` berisi `SystemPrompt.Text`, sehingga tiap request mengirimnya lebih dulu. Tidak ada reset riwayat.
 - Selalu kembali ke status non-sibuk setelah `SendAsync`, juga saat error atau Hentikan.
 
 ## Non-goals
 - API AutoCAD/Civil 3D, PaletteSet, perintah, executor (Host, 5c).
-- Prompt sistem, pencatatan log, tampilan thinking.
+- Pencatatan log, tampilan thinking.

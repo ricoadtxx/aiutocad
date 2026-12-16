@@ -18,6 +18,7 @@ Namespace `Aiutocad.Llm`.
 - `IToolExecutor.ExecuteAsync(tool, parameters, ct)`: diimplementasi `Host`. Preview, konfirmasi, `DocumentLock`, dan main thread jadi tugas executor, bukan loop. `ask_user` kelak hanya tool yang executor-nya menunggu kartu UI.
 - `ToolOutcome` (tertutup): `Completed(ToolResult)` atau `UserCancelled` (pengguna menekan batal di dialog atau kartu konfirmasi).
 - `AgentOptions(Model, Think?, MaxInvalidRetries=2, MaxRounds=10)`: divalidasi (Model terisi, retry >= 0, rounds >= 1). Nilai `MaxRounds` masih tebakan, tinjau setelah benchmark.
+- `SystemPrompt.Text`: prompt sistem (Inggris, untuk model); pemanggil menaruhnya sebagai pesan `System` pertama riwayat.
 - `AgentEvent` (tertutup): `AgentThinking`, `AgentContent`, `ToolRejected(Name, Errors)`, `ToolStarted(Tool, Parameters)`, `ToolFinished(Tool, Result)`, `AgentFinished(AgentStopReason)`.
 - `AgentStopReason`: `Completed`, `UserCancelled`, `RetryLimitReached`, `RoundLimitReached`.
 

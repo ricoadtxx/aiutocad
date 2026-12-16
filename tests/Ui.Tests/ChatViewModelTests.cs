@@ -107,6 +107,28 @@ public sealed class ChatViewModelTests : IDisposable
     private static async Task Within(Task t) => await t.WaitAsync(TimeSpan.FromSeconds(10));
 
     [Fact]
+    public async Task Pesan_sistem_selalu_pertama_dan_hanya_satu()
+    {
+        var seen = new List<List<ChatMessage>>();
+        _llm.Chat = (r, _) =>
+        {
+            seen.Add([.. r.Messages]);
+            return FakeLlm.Say("ok");
+        };
+        var vm = await Ready();
+        vm.Input = "a";
+        await Within(vm.SendAsync());
+        vm.Input = "b";
+        await Within(vm.SendAsync());
+        Assert.Equal(2, seen.Count);
+        Assert.All(seen, m =>
+        {
+            Assert.Equal(new ChatMessage(ChatRole.System, SystemPrompt.Text), m[0]);
+            Assert.Single(m, x => x.Role == ChatRole.System);
+        });
+    }
+
+    [Fact]
     public async Task Refresh_memilih_model_pertama_yang_mendukung_alat()
     {
         _llm.Models["plain"] = [];
