@@ -131,7 +131,7 @@ Ukur dampak, jangan percaya klaim: catat baris kode (`tokei`), jumlah dependensi
 - Paket bundle: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/pack-bundle.ps1` → `dist/aiutocad.bundle`, `dist/aiutocad-<versi>.zip` + `.sha256`
 - Rilis (lokal, butuh persetujuan pemilik §14): `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/release.ps1 -Tag vX.Y.Z-rc.N`
 - Benchmark model (rencana, berlaku setelah `Bench` ada; akurasi pemilihan tool dan parameter per model Ollama): `dotnet run -c Release --project Bench -- --model <nama-model> --suite <nama-suite>`
-- Hardware minimum (RAM/VRAM untuk model 14B) dicatat di `docs/user/` dari hasil benchmark, bukan ditebak. **TODO** sampai benchmark pertama jalan.
+- Hardware minimum (RAM/VRAM untuk model 14B) dicatat di `docs/user/HARDWARE.md` dari hasil benchmark dan uji beta (`bundle/hw-report.ps1`), bukan ditebak. **TODO** sampai ada data beta.
 
 ## 10. Definisi selesai (semua wajib)
 - [ ] Test unit + property-based untuk perilaku baru lulus
