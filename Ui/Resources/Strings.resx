@@ -18,7 +18,7 @@
   <data name="InputName" xml:space="preserve"><value>Pesan untuk asisten</value></data>
   <data name="MessagesName" xml:space="preserve"><value>Daftar percakapan</value></data>
   <data name="RoleUser" xml:space="preserve"><value>Anda</value></data>
-  <data name="RoleAssistant" xml:space="preserve"><value>Asisten</value></data>
+  <data name="RoleAssistant" xml:space="preserve"><value>AIUTOCAD</value></data>
   <data name="ModelNoToolsWarning" xml:space="preserve"><value>(tanpa dukungan alat)</value></data>
   <data name="InfoToolStarted" xml:space="preserve"><value>Menjalankan alat: {0}</value></data>
   <data name="InfoToolFinished" xml:space="preserve"><value>Alat selesai: {0}</value></data>

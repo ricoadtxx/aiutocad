@@ -5,7 +5,8 @@ Padanan istilah untuk teks UI. Terjemahan en di `Ui/Resources/Strings.en.resx` m
 | Indonesia | English | Catatan |
 |---|---|---|
 | panel | panel | panel obrolan yang menempel di jendela AutoCAD/Civil 3D |
-| asisten | assistant | peran model di percakapan |
+| asisten | assistant | sebutan umum model, mis. judul panel "Asisten AIUTOCAD" / "AIUTOCAD Assistant" |
+| AIUTOCAD | AIUTOCAD | label peran model di percakapan (nama produk, tidak diterjemahkan) |
 | Anda | You | peran pengguna di percakapan |
 | model | model | model bahasa yang berjalan di Ollama |
 | alat | tool | fungsi yang dipilih model untuk dijalankan plugin |

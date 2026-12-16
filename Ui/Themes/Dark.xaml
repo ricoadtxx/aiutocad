@@ -10,4 +10,7 @@
     <SolidColorBrush x:Key="Aiu.ErrorForeground" Color="#FF8A80"/>
     <SolidColorBrush x:Key="Aiu.Accent" Color="#4C9AFF"/>
     <SolidColorBrush x:Key="Aiu.AccentForeground" Color="#0B1B33"/>
+    <SolidColorBrush x:Key="Aiu.AssistantBubble" Color="#3A414B"/>
+    <SolidColorBrush x:Key="Aiu.UserBubble" Color="#1F4478"/>
+    <SolidColorBrush x:Key="Aiu.AssistantLabel" Color="#7DB4FF"/>
 </ResourceDictionary>

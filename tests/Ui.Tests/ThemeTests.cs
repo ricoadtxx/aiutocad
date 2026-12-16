@@ -111,6 +111,12 @@ public class ThemeTests
             ("Aiu.MutedForeground", "Aiu.ControlBackground"),
             ("Aiu.Foreground", "Aiu.ControlHoverBackground"),
             ("Aiu.AccentForeground", "Aiu.Accent"),
+            ("Aiu.Foreground", "Aiu.AssistantBubble"),
+            ("Aiu.MutedForeground", "Aiu.AssistantBubble"),
+            ("Aiu.AssistantLabel", "Aiu.AssistantBubble"),
+            ("Aiu.AssistantLabel", "Aiu.PanelBackground"),
+            ("Aiu.Foreground", "Aiu.UserBubble"),
+            ("Aiu.MutedForeground", "Aiu.UserBubble"),
         ];
         foreach (var (fg, bg) in pairs)
         {
@@ -132,6 +138,115 @@ public class ThemeTests
                 Assert.True(ratio >= 3.0, $"{theme}: {fg} di atas {bg} = {ratio:F2}");
             }
         }
+    }
+
+    [Theory]
+    [InlineData("Light")]
+    [InlineData("Dark")]
+    public void Garis_aksen_gelembung_dan_thumb_scrollbar_memenuhi_kontras_3(string theme)
+    {
+        (string Fg, string Bg)[] pairs =
+        [
+            ("Aiu.Accent", "Aiu.AssistantBubble"),
+            ("Aiu.Border", "Aiu.PanelBackground"), // thumb di atas jalur
+            ("Aiu.MutedForeground", "Aiu.PanelBackground"), // thumb saat hover
+        ];
+        foreach (var (fg, bg) in pairs)
+        {
+            var ratio = Contrast(Hex(theme, fg), Hex(theme, bg));
+            Assert.True(ratio >= 3.0, $"{theme}: {fg} di atas {bg} = {ratio:F2}");
+        }
+    }
+
+    [Fact]
+    public void Gelembung_pesan_rata_kiri_kanan_maks_90_persen_dan_label_AIUTOCAD()
+    {
+        Sta(() =>
+        {
+            var view = NewView();
+            var vm = (ChatViewModel)view.DataContext;
+            vm.Messages.Add(new ChatItem(MessageKind.User, "halo dari pengguna", null));
+            vm.Messages.Add(new ChatItem(MessageKind.Assistant, "jawaban " + new string('x', 400), null));
+            vm.Messages.Add(new ChatItem(MessageKind.Error, "pesan error", null));
+            vm.Messages.Add(new ChatItem(MessageKind.Info, "pesan info", null));
+            view.Measure(new Size(440, 680));
+            view.Arrange(new Rect(0, 0, 440, 680));
+            view.UpdateLayout();
+
+            var bubbles = Visual<Border>(view).Where(b => b.Child is StackPanel && b.DataContext is ChatItem).ToList();
+            Assert.Equal(4, bubbles.Count);
+            var (user, assistant, error, info) = (bubbles[0], bubbles[1], bubbles[2], bubbles[3]);
+
+            double ItemWidth(Border b) => ((Grid)b.Parent).ActualWidth;
+            foreach (var b in new[] { user, assistant })
+            {
+                Assert.True(b.ActualWidth <= (ItemWidth(b) * 0.91) + 0.5, $"{b.ActualWidth} > 91% dari {ItemWidth(b)}");
+            }
+            Assert.True(assistant.ActualWidth > ItemWidth(assistant) * 0.8, "teks panjang harus memenuhi ~90%");
+
+            var (ug, ag) = ((Grid)user.Parent, (Grid)assistant.Parent);
+            var uRight = user.TranslatePoint(new Point(user.ActualWidth, 0), ug).X;
+            var aLeft = assistant.TranslatePoint(new Point(0, 0), ag).X;
+            Assert.True(Math.Abs(uRight - ug.ActualWidth) < 1.0, $"pengguna harus rata kanan: {uRight} vs {ug.ActualWidth}");
+            Assert.True(Math.Abs(aLeft) < 1.0, $"asisten harus rata kiri: {aLeft}");
+            Assert.Equal(Hex("Light", "Aiu.UserBubble"), ((SolidColorBrush)user.Background).Color);
+            Assert.Equal(Hex("Light", "Aiu.AssistantBubble"), ((SolidColorBrush)assistant.Background).Color);
+            Assert.Equal(Hex("Light", "Aiu.Accent"), ((SolidColorBrush)assistant.BorderBrush).Color);
+            Assert.Equal(new Thickness(3, 0, 0, 0), assistant.BorderThickness);
+            Assert.Equal(new CornerRadius(6), assistant.CornerRadius);
+
+            var texts = Visual<TextBox>(view).Where(t => t.DataContext is ChatItem).ToList();
+            Assert.Equal(4, texts.Count);
+            Assert.All(texts, t =>
+            {
+                Assert.True(t.IsReadOnly);
+                Assert.Equal(14.0, t.FontSize);
+            });
+            Assert.Equal("pesan error", texts[2].Text);
+            Assert.Equal("pesan info", texts[3].Text);
+            Assert.True(error.ActualWidth > 0 && info.ActualWidth > 0);
+
+            var label = Visual<TextBlock>(assistant).First(t => t.Text == "AIUTOCAD");
+            Assert.Equal(FontWeights.Bold, label.FontWeight);
+            Assert.Equal(13.0, label.FontSize);
+            Assert.Equal(Hex("Light", "Aiu.AssistantLabel"), ((SolidColorBrush)label.Foreground).Color);
+            var userLabel = Visual<TextBlock>(user).First(t => t.Text == "Anda" || t.Text == "You");
+            Assert.Equal(Hex("Light", "Aiu.MutedForeground"), ((SolidColorBrush)userLabel.Foreground).Color);
+            Assert.Equal(13.0, userLabel.FontSize);
+            Assert.DoesNotContain(Visual<TextBlock>(error), t => t.Visibility == Visibility.Visible && t.Text.Length > 0 && t.Text is "AIUTOCAD" or "Anda" or "You");
+
+            view.Theme = UiTheme.Dark;
+            view.UpdateLayout();
+            Assert.Equal(Hex("Dark", "Aiu.AssistantLabel"), ((SolidColorBrush)label.Foreground).Color);
+            Assert.Equal(Hex("Dark", "Aiu.UserBubble"), ((SolidColorBrush)user.Background).Color);
+        });
+    }
+
+    [Fact]
+    public void Scrollbar_bertema_dan_kotak_input_3_sampai_10_baris()
+    {
+        Sta(() =>
+        {
+            var view = NewView();
+            var vm = (ChatViewModel)view.DataContext;
+            for (var i = 0; i < 40; i++)
+            {
+                vm.Messages.Add(new ChatItem(MessageKind.Info, "baris " + i, null));
+            }
+            view.Measure(new Size(440, 400));
+            view.Arrange(new Rect(0, 0, 440, 400));
+            view.UpdateLayout();
+
+            var bar = Visual<System.Windows.Controls.Primitives.ScrollBar>(view)
+                .First(s => s.Orientation == Orientation.Vertical && s.Visibility == Visibility.Visible);
+            Assert.Equal(12.0, bar.Width);
+            Assert.NotEmpty(Visual<System.Windows.Controls.Primitives.Thumb>(bar));
+
+            var input = Visual<TextBox>(view).First(t => t.AcceptsReturn);
+            Assert.Equal(3, input.MinLines);
+            Assert.Equal(10, input.MaxLines);
+            Assert.True(view.MinWidth >= 340);
+        });
     }
 
     private static readonly string[] ColorProps = ["Foreground", "Background", "Fill", "Stroke", "Color", "OpacityMask"];

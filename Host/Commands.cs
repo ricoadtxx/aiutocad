@@ -56,7 +56,9 @@ public sealed class Commands
         var vm = new ChatViewModel(llm, tools, new HostToolExecutor(), new SettingsStore(SettingsStore.DefaultPath), TimeProvider.System);
         var palette = new PaletteSet(vm.Texts["PanelTitle"], PaletteId)
         {
-            MinimumSize = new System.Drawing.Size(300, 400),
+            MinimumSize = new System.Drawing.Size(360, 500),
+            // Initial size before the first show; AutoCAD is expected to restore a saved size (checklist step 26).
+            Size = new System.Drawing.Size(440, 680),
         };
         var view = new ChatView { DataContext = vm, Theme = ReadTheme() };
         palette.AddVisual(vm.Texts["PanelTitle"], view);
