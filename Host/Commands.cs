@@ -1,0 +1,86 @@
+using System.Globalization;
+using System.Net.Http;
+using Aiutocad.Core.AskUser;
+using Aiutocad.Core.Tools;
+using Aiutocad.Host;
+using Aiutocad.Llm;
+using Aiutocad.Ui.Chat;
+using Aiutocad.Ui.Resources;
+using Aiutocad.Ui.Settings;
+using Autodesk.AutoCAD.ApplicationServices;
+using Autodesk.AutoCAD.Runtime;
+using Autodesk.AutoCAD.Windows;
+
+[assembly: CommandClass(typeof(Commands))]
+
+namespace Aiutocad.Host;
+
+public sealed class Commands
+{
+    // Fixed id so AutoCAD restores the dock position across sessions.
+    private static readonly Guid PaletteId = new("19467305-d893-42de-bae0-f10b49c393f6");
+    private static PaletteSet? _palette;
+    private static ChatViewModel? _vm;
+    private static Document? _active;
+
+    [CommandMethod("AIUTOCAD")]
+    public static void Open()
+    {
+        try
+        {
+            if (_palette is null)
+            {
+                Create();
+            }
+            _palette!.Visible = true;
+        }
+        catch (System.Exception)
+        {
+            var texts = _vm?.Texts ?? new Texts(CultureInfo.CurrentUICulture);
+            Application.DocumentManager.MdiActiveDocument?.Editor.WriteMessage("\n" + texts["ErrorUnexpected"] + "\n");
+        }
+    }
+
+    private static void Create()
+    {
+        // shortcut: 10 min covers a cold model load (227 s seen in spike); revisit after benchmark.
+        var http = new HttpClient { Timeout = TimeSpan.FromMinutes(10) };
+        var llm = new OllamaProvider(http, new OllamaOptions(OllamaDefaults.NumCtx, OllamaDefaults.KeepAlive));
+        var tools = new ToolRegistry();
+        tools.Add(AskUserTool.Definition);
+        var vm = new ChatViewModel(llm, tools, new HostToolExecutor(), new SettingsStore(SettingsStore.DefaultPath), TimeProvider.System);
+        var palette = new PaletteSet(vm.Texts["PanelTitle"], PaletteId)
+        {
+            MinimumSize = new System.Drawing.Size(300, 400),
+        };
+        palette.AddVisual(vm.Texts["PanelTitle"], new ChatView { DataContext = vm });
+        palette.StateChanged += (_, e) =>
+        {
+            if (e.NewState == StateEventIndex.Hide)
+            {
+                StopTurn();
+            }
+        };
+        // Stop only on a real switch: the event may also fire when AutoCAD regains focus (unverified).
+        _active = Application.DocumentManager.MdiActiveDocument;
+        Application.DocumentManager.DocumentActivated += (_, e) =>
+        {
+            if (e.Document != _active)
+            {
+                _active = e.Document;
+                StopTurn();
+            }
+        };
+        _vm = vm;
+        _palette = palette;
+        _ = vm.RefreshModelsAsync();
+    }
+
+    private static void StopTurn()
+    {
+        if (_vm is { StopCommand: var stop } && stop.CanExecute(null))
+        {
+            stop.Execute(null);
+        }
+    }
+}

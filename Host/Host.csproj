@@ -10,5 +10,6 @@
     <ProjectReference Include="../Core/Core.csproj" />
     <ProjectReference Include="../Llm/Llm.csproj" />
     <ProjectReference Include="../Tools/Tools.csproj" />
+    <ProjectReference Include="../Ui/Ui.csproj" />
   </ItemGroup>
 </Project>

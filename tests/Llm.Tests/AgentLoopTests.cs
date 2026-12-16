@@ -312,7 +312,7 @@ public sealed class AgentLoopTests
     }
 
     [Fact]
-    public async Task CancelDuringStreamingLeavesOnlyUserMessage()
+    public async Task CancelDuringStreamingClosesTurnWithPartialReply()
     {
         using var cts = new CancellationTokenSource();
         var p = new ScriptedProvider(
@@ -333,13 +333,15 @@ public sealed class AgentLoopTests
             }
         });
 
-        // Round 2 was interrupted mid-stream: nothing partial appended after the round-1 tool result.
-        Assert.Equal([ChatRole.User, ChatRole.Assistant, ChatRole.Tool], h.Select(m => m.Role));
+        // Round 2 was interrupted mid-stream: the partial reply closes the turn, marked as interrupted.
+        Assert.Equal([ChatRole.User, ChatRole.Assistant, ChatRole.Tool, ChatRole.Assistant], h.Select(m => m.Role));
+        Assert.Equal("partial" + AgentLoop.InterruptedNote, h[^1].Content);
+        Assert.Null(h[^1].ToolCalls);
         Assert.True(AgentTestKit.HistoryWellFormed(h));
     }
 
     [Fact]
-    public async Task CancelDuringFirstStreamKeepsOnlyUser()
+    public async Task CancelDuringFirstStreamClosesTurn_NextTurnDoesNotEndWithOldUser()
     {
         using var cts = new CancellationTokenSource();
         var p = new ScriptedProvider(ct => HangAfterContent(ct));
@@ -353,7 +355,13 @@ public sealed class AgentLoopTests
             }
         });
 
-        Assert.Equal([ChatRole.User], h.Select(m => m.Role));
+        Assert.Equal([ChatRole.User, ChatRole.Assistant], h.Select(m => m.Role));
+        Assert.Equal("partial" + AgentLoop.InterruptedNote, h[1].Content);
+
+        // Owner bug (Civil 3D, step 4): the next prompt was answered as a continuation of the stopped one.
+        var next = new ScriptedProvider(AgentTestKit.Say("ok"));
+        await AgentTestKit.Collect(Loop(next, AlwaysOk()).RunAsync(h, "second", TestContext.Current.CancellationToken));
+        Assert.Equal([ChatRole.User, ChatRole.Assistant, ChatRole.User], next.Requests[0].Select(m => m.Role));
     }
 
     private static async IAsyncEnumerable<ChatEvent> HangAfterContent([EnumeratorCancellation] CancellationToken ct)
@@ -401,7 +409,7 @@ public sealed class AgentLoopTests
         var caught = await Assert.ThrowsAsync<LlmException>(() => AgentTestKit.Collect(Loop(p, AlwaysOk()).RunAsync(h, "x", TestContext.Current.CancellationToken)));
 
         Assert.Same(ex, caught);
-        Assert.Equal([ChatRole.User], h.Select(m => m.Role));
+        Assert.Equal([ChatRole.User, ChatRole.Assistant], h.Select(m => m.Role)); // turn closed, so the next prompt is not a continuation
     }
 
     private static async IAsyncEnumerable<ChatEvent> Throw(Exception ex)

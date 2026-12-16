@@ -23,7 +23,7 @@ public sealed class ChatViewModel : INotifyPropertyChanged
     private readonly IToolExecutor _executor;
     private readonly SettingsStore _store;
     private readonly TimeProvider _time;
-    private readonly List<ChatMessage> _history = [];
+    private readonly List<ChatMessage> _history = [new(ChatRole.System, SystemPrompt.Text)];
     private AppSettings _settings;
     private ChatStatus _status = ChatStatus.Checking;
     private ModelItem? _selectedModel;
