@@ -30,6 +30,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 
 Skrip menyalin folder `aiutocad.bundle` ke `C:\Program Files\Autodesk\ApplicationPlugins\aiutocad.bundle`. Lokasi ini dipercaya Autodesk tanpa pemeriksaan tanda tangan. Paket ini belum ditandatangani digital.
 
+Penguji beta: lanjutkan ke `BETA-TEST.md` setelah memasang.
+
 ## Mulai pakai
 1. Pastikan Ollama berjalan.
 2. Jalankan Civil 3D 2025/2026. Plugin dimuat otomatis saat startup (belum diuji di Civil 3D asli; lihat uji beta).

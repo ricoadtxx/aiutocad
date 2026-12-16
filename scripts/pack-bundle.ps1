@@ -46,13 +46,15 @@ try {
   [IO.File]::WriteAllText((Join-Path $bundle 'PackageContents.xml'), $xml, $utf8)
   Copy-Item (Join-Path $root 'LICENSE') $bundle
 
-  # Zip: folder bundle + skrip instal + INSTALL.md
+  # Zip: folder bundle + skrip instal + hw-report.ps1 + INSTALL.md + BETA-TEST.md
   $zipStage = Join-Path $dist 'zipstage'
   New-Item -ItemType Directory -Path $zipStage | Out-Null
   Copy-Item $bundle $zipStage -Recurse
   Copy-Item (Join-Path $root 'bundle/install.ps1') $zipStage
   Copy-Item (Join-Path $root 'bundle/uninstall.ps1') $zipStage
+  Copy-Item (Join-Path $root 'bundle/hw-report.ps1') $zipStage
   Copy-Item (Join-Path $root 'docs/user/INSTALL.md') $zipStage
+  Copy-Item (Join-Path $root 'docs/user/BETA-TEST.md') $zipStage
 
   $zipName = "aiutocad-$version.zip"
   $zip = Join-Path $dist $zipName
@@ -66,7 +68,7 @@ try {
   } finally {
     $zipRead.Dispose()
   }
-  foreach ($need in @('aiutocad.bundle/PackageContents.xml', 'aiutocad.bundle/Contents/Windows/Aiutocad.Host.dll', 'install.ps1', 'uninstall.ps1')) {
+  foreach ($need in @('aiutocad.bundle/PackageContents.xml', 'aiutocad.bundle/Contents/Windows/Aiutocad.Host.dll', 'install.ps1', 'uninstall.ps1', 'hw-report.ps1')) {
     if ($names -notcontains $need) { Fail "Isi zip tidak lengkap: $need tidak ada." }
   }
 
