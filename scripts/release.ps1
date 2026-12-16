@@ -48,12 +48,13 @@ try {
     for ($i = 0; $i -lt $lines.Length; $i++) { if ($lines[$i].StartsWith("## [$heading]")) { $start = $i; break } }
     if ($start -lt 0) { return $null }
     $buf = @()
-    for ($j = $start + 1; $j -lt $lines.Length -and -not $lines[$j].StartsWith('## ['); $j++) { $buf += $lines[$j] }
+    # Stop at the next section or at link-reference lines such as '[0.1.0]: https://...'.
+    for ($j = $start + 1; $j -lt $lines.Length -and -not $lines[$j].StartsWith('## [') -and $lines[$j] -notmatch '^\[.+\]:'; $j++) { $buf += $lines[$j] }
     return (($buf -join "`n").Trim())
   }
   $notes = Get-Section $tagVersion
   if ($null -eq $notes -and $isRc) { $notes = Get-Section 'Unreleased' }
-  if ([string]::IsNullOrWhiteSpace($notes)) { Fail "CHANGELOG.md tidak punya bagian '## [$tagVersion]' yang terisi." }
+  if ([string]::IsNullOrWhiteSpace($notes) -or $notes -notmatch '(?m)^\s*- ') { Fail "CHANGELOG.md tidak punya bagian '## [$tagVersion]' dengan minimal satu butir '- '." }
 
   if (-not (Get-Command gh -ErrorAction SilentlyContinue)) { Fail 'gh (GitHub CLI) tidak terpasang.' }
   $ErrorActionPreference = 'Continue'
@@ -65,8 +66,11 @@ try {
   # Gerbang lokal (AGENTS 9)
   $tmpBuild = Join-Path ([IO.Path]::GetTempPath()) ("aiutocad-release-" + [guid]::NewGuid().ToString('N'))
   Run 'dotnet' @('format', 'AIUTOCAD.slnx', '--verify-no-changes')
-  Run 'dotnet' @('build', 'AIUTOCAD.slnx', '-c', 'Release', "-p:OutDir=$tmpBuild\")
-  Run 'dotnet' @('test', '--filter', 'Category!=RequiresAutoCAD', '-c', 'Release')
+  # Forward slashes: a trailing backslash before the closing quote breaks argument passing in PowerShell 5.1.
+  Run 'dotnet' @('build', 'AIUTOCAD.slnx', '-c', 'Release', "-p:OutDir=$($tmpBuild -replace '\\', '/')/")
+  Remove-Item -Recurse -Force $tmpBuild -ErrorAction SilentlyContinue
+  # The repo root holds two solution files, so name the CI filter explicitly (same tests as CI, AGENTS 9).
+  Run 'dotnet' @('test', 'AIUTOCAD.ci.slnf', '-c', 'Release', '-p:AutodeskRefDir=', '--filter', 'Category!=RequiresAutoCAD')
 
   Run 'powershell' @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $PSScriptRoot 'pack-bundle.ps1'))
   $zip = Join-Path $root "dist/aiutocad-$tagVersion.zip"
@@ -80,7 +84,12 @@ try {
 
   $ghArgs = @('release', 'create', $Tag, '--draft', '--title', $Tag, '--notes-file', $notesFile, $zip, "$zip.sha256", '--verify-tag')
   if ($isRc) { $ghArgs += '--prerelease' }
-  Run 'gh' $ghArgs
+  & gh @ghArgs
+  if ($LASTEXITCODE -ne 0) {
+    # Deleting a pushed tag needs owner approval (AGENTS 14), so only print the cleanup commands.
+    Fail "gh release create gagal, tetapi tag $Tag sudah ada di origin. Setelah pemilik setuju, hapus tag lalu ulangi: git push origin :refs/tags/$Tag ; git tag -d $Tag"
+  }
+  Remove-Item -Force $notesFile -ErrorAction SilentlyContinue
 
   Write-Host ''
   Write-Host "Release $Tag dibuat sebagai DRAFT. Pemilik harus memublikasikannya sendiri di GitHub."

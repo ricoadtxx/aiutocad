@@ -12,7 +12,14 @@ if (Get-Process -Name acad -ErrorAction SilentlyContinue) {
   exit 1
 }
 
-$target = Join-Path $env:ProgramFiles 'Autodesk\ApplicationPlugins\aiutocad.bundle'
+# 64-bit Program Files even from a 32-bit PowerShell, where $env:ProgramFiles is 'Program Files (x86)'.
+$programFiles = $env:ProgramW6432
+if ([string]::IsNullOrWhiteSpace($programFiles)) { $programFiles = $env:ProgramFiles }
+if ([string]::IsNullOrWhiteSpace($programFiles)) {
+  Write-Error 'Folder Program Files tidak ditemukan.'
+  exit 1
+}
+$target = Join-Path $programFiles 'Autodesk\ApplicationPlugins\aiutocad.bundle'
 if (-not (Test-Path $target)) {
   Write-Host "Tidak ada yang dihapus: $target tidak ditemukan."
   exit 0
