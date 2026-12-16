@@ -18,7 +18,7 @@
   <data name="InputName" xml:space="preserve"><value>Message to the assistant</value></data>
   <data name="MessagesName" xml:space="preserve"><value>Conversation</value></data>
   <data name="RoleUser" xml:space="preserve"><value>You</value></data>
-  <data name="RoleAssistant" xml:space="preserve"><value>Assistant</value></data>
+  <data name="RoleAssistant" xml:space="preserve"><value>AIUTOCAD</value></data>
   <data name="ModelNoToolsWarning" xml:space="preserve"><value>(no tool support)</value></data>
   <data name="InfoToolStarted" xml:space="preserve"><value>Running tool: {0}</value></data>
   <data name="InfoToolFinished" xml:space="preserve"><value>Tool finished: {0}</value></data>

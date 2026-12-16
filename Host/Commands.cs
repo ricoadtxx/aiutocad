@@ -23,6 +23,8 @@ public sealed class Commands
     private static PaletteSet? _palette;
     private static ChatViewModel? _vm;
     private static Document? _active;
+    private static bool _sizeChecked;
+    private static readonly System.Drawing.Size InitialSize = new(440, 680);
 
     [CommandMethod("AIUTOCAD")]
     public static void Open()
@@ -34,6 +36,12 @@ public sealed class Commands
                 Create();
             }
             _palette!.Visible = true;
+            if (!_sizeChecked)
+            {
+                // Once per session, after the first successful show (a failed show retries).
+                EnsureMinimumSize(_palette);
+                _sizeChecked = true;
+            }
         }
         catch (System.Exception)
         {
@@ -56,7 +64,8 @@ public sealed class Commands
         var vm = new ChatViewModel(llm, tools, new HostToolExecutor(), new SettingsStore(SettingsStore.DefaultPath), TimeProvider.System);
         var palette = new PaletteSet(vm.Texts["PanelTitle"], PaletteId)
         {
-            MinimumSize = new System.Drawing.Size(300, 400),
+            MinimumSize = new System.Drawing.Size(360, 500),
+            Size = InitialSize,
         };
         var view = new ChatView { DataContext = vm, Theme = ReadTheme() };
         palette.AddVisual(vm.Texts["PanelTitle"], view);
@@ -98,6 +107,17 @@ public sealed class Commands
         _vm = vm;
         _palette = palette;
         _ = vm.RefreshModelsAsync();
+    }
+
+    // AutoCAD restores a saved size on first show and ignores MinimumSize for it (seen with a 300x400 size
+    // saved by v0.1.0). A floating palette below the minimum gets the initial size; a docked one is left alone.
+    private static void EnsureMinimumSize(PaletteSet palette)
+    {
+        if (palette.Dock == DockSides.None
+            && (palette.Size.Width < palette.MinimumSize.Width || palette.Size.Height < palette.MinimumSize.Height))
+        {
+            palette.Size = InitialSize;
+        }
     }
 
     // COLORTHEME: 0 = dark, 1 = light. Anything else or a failed read falls back to light, silently.
