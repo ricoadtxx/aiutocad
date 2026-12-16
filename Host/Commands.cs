@@ -23,17 +23,23 @@ public sealed class Commands
     private static PaletteSet? _palette;
     private static ChatViewModel? _vm;
     private static Document? _active;
+    private static readonly System.Drawing.Size InitialSize = new(440, 680);
 
     [CommandMethod("AIUTOCAD")]
     public static void Open()
     {
         try
         {
-            if (_palette is null)
+            var created = _palette is null;
+            if (created)
             {
                 Create();
             }
             _palette!.Visible = true;
+            if (created)
+            {
+                EnsureMinimumSize(_palette);
+            }
         }
         catch (System.Exception)
         {
@@ -57,8 +63,7 @@ public sealed class Commands
         var palette = new PaletteSet(vm.Texts["PanelTitle"], PaletteId)
         {
             MinimumSize = new System.Drawing.Size(360, 500),
-            // Initial size before the first show; AutoCAD is expected to restore a saved size (checklist step 26).
-            Size = new System.Drawing.Size(440, 680),
+            Size = InitialSize,
         };
         var view = new ChatView { DataContext = vm, Theme = ReadTheme() };
         palette.AddVisual(vm.Texts["PanelTitle"], view);
@@ -100,6 +105,17 @@ public sealed class Commands
         _vm = vm;
         _palette = palette;
         _ = vm.RefreshModelsAsync();
+    }
+
+    // AutoCAD restores a saved size on first show and ignores MinimumSize for it (seen with a 300x400 size
+    // saved by v0.1.0). A floating palette below the minimum gets the initial size; a docked one is left alone.
+    private static void EnsureMinimumSize(PaletteSet palette)
+    {
+        if (palette.Dock == DockSides.None
+            && (palette.Size.Width < palette.MinimumSize.Width || palette.Size.Height < palette.MinimumSize.Height))
+        {
+            palette.Size = InitialSize;
+        }
     }
 
     // COLORTHEME: 0 = dark, 1 = light. Anything else or a failed read falls back to light, silently.

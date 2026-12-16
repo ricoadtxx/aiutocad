@@ -245,7 +245,31 @@ public class ThemeTests
             var input = Visual<TextBox>(view).First(t => t.AcceptsReturn);
             Assert.Equal(3, input.MinLines);
             Assert.Equal(10, input.MaxLines);
-            Assert.True(view.MinWidth >= 320);
+        });
+    }
+
+    // A restored palette can be narrower than any minimum we set: the content must reflow, not clip.
+    [Theory]
+    [InlineData(260)]
+    [InlineData(300)]
+    [InlineData(440)]
+    public void Panel_sempit_tidak_memotong_tombol(double width)
+    {
+        Sta(() =>
+        {
+            var view = NewView();
+            view.Measure(new Size(width, 500));
+            view.Arrange(new Rect(0, 0, width, 500));
+            view.UpdateLayout();
+
+            Assert.True(view.ActualWidth <= width + 0.5, $"view {view.ActualWidth} > {width}");
+            var buttons = Visual<Button>(view).Where(b => b.Visibility == Visibility.Visible).ToList();
+            Assert.NotEmpty(buttons);
+            foreach (var b in buttons)
+            {
+                var right = b.TransformToAncestor(view).Transform(new Point(b.ActualWidth, 0)).X;
+                Assert.True(right <= width + 0.5, $"button right edge {right} > {width}");
+            }
         });
     }
 
