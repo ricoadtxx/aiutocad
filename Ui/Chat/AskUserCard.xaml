@@ -10,7 +10,7 @@
     </Style>
     <Style x:Key="AskError" TargetType="TextBlock">
         <Setter Property="TextWrapping" Value="Wrap"/>
-        <Setter Property="Foreground" Value="Firebrick"/>
+        <Setter Property="Foreground" Value="{DynamicResource Aiu.ErrorForeground}"/>
     </Style>
 
     <DataTemplate DataType="{x:Type chat:ChoiceFieldViewModel}">
@@ -91,7 +91,7 @@
     </DataTemplate>
 
     <DataTemplate DataType="{x:Type chat:AskUserCardViewModel}">
-        <Border BorderBrush="Gray" BorderThickness="1" Padding="6" Margin="0,2"
+        <Border BorderBrush="{DynamicResource Aiu.Border}" BorderThickness="1" Padding="6" Margin="0,2"
                 AutomationProperties.Name="{Binding Texts[AskCardTitle]}">
             <StackPanel>
                 <TextBlock FontWeight="Bold" Text="{Binding Texts[AskCardTitle]}"/>
@@ -104,7 +104,7 @@
                     <Button Padding="8,2" Margin="6,0,0,0" Command="{Binding CancelCommand}" Content="{Binding Texts[AskCancel]}"
                             AutomationProperties.Name="{Binding Texts[AskCancel]}"/>
                 </StackPanel>
-                <TextBlock FontStyle="Italic" Foreground="Gray" Text="{Binding StateText}"
+                <TextBlock FontStyle="Italic" Foreground="{DynamicResource Aiu.MutedForeground}" Text="{Binding StateText}"
                            Visibility="{Binding IsClosed, Converter={StaticResource BoolToVisibility}}"/>
             </StackPanel>
         </Border>

@@ -1,0 +1,13 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <SolidColorBrush x:Key="Aiu.PanelBackground" Color="#F5F5F5"/>
+    <SolidColorBrush x:Key="Aiu.Foreground" Color="#1F1F1F"/>
+    <SolidColorBrush x:Key="Aiu.MutedForeground" Color="#595959"/>
+    <SolidColorBrush x:Key="Aiu.Border" Color="#8A8A8A"/>
+    <SolidColorBrush x:Key="Aiu.InputBackground" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="Aiu.ControlBackground" Color="#E4E4E4"/>
+    <SolidColorBrush x:Key="Aiu.ControlHoverBackground" Color="#D4D4D4"/>
+    <SolidColorBrush x:Key="Aiu.ErrorForeground" Color="#B3261E"/>
+    <SolidColorBrush x:Key="Aiu.Accent" Color="#1F64C8"/>
+    <SolidColorBrush x:Key="Aiu.AccentForeground" Color="#FFFFFF"/>
+</ResourceDictionary>
