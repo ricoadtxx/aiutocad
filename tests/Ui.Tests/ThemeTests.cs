@@ -263,12 +263,15 @@ public class ThemeTests
             view.UpdateLayout();
 
             Assert.True(view.ActualWidth <= width + 0.5, $"view {view.ActualWidth} > {width}");
-            var buttons = Visual<Button>(view).Where(b => b.Visibility == Visibility.Visible).ToList();
+            var buttons = Visual<Control>(view).Where(c => c is Button or ComboBox && c.Visibility == Visibility.Visible && c.ActualWidth > 0).ToList();
             Assert.NotEmpty(buttons);
             foreach (var b in buttons)
             {
                 var right = b.TransformToAncestor(view).Transform(new Point(b.ActualWidth, 0)).X;
-                Assert.True(right <= width + 0.5, $"button right edge {right} > {width}");
+                Assert.True(right <= width + 0.5, $"{b.GetType().Name} right edge {right} > {width}");
+                // A star column can squeeze a control below its desired size, clipping it inside its own bounds.
+                var desired = b.DesiredSize.Width - b.Margin.Left - b.Margin.Right; // DesiredSize includes the margin
+                Assert.True(b.ActualWidth + 0.5 >= desired, $"{b.GetType().Name} squeezed {b.ActualWidth} < {desired}");
             }
         });
     }

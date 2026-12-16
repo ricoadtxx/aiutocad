@@ -23,6 +23,7 @@ public sealed class Commands
     private static PaletteSet? _palette;
     private static ChatViewModel? _vm;
     private static Document? _active;
+    private static bool _sizeChecked;
     private static readonly System.Drawing.Size InitialSize = new(440, 680);
 
     [CommandMethod("AIUTOCAD")]
@@ -30,15 +31,16 @@ public sealed class Commands
     {
         try
         {
-            var created = _palette is null;
-            if (created)
+            if (_palette is null)
             {
                 Create();
             }
             _palette!.Visible = true;
-            if (created)
+            if (!_sizeChecked)
             {
+                // Once per session, after the first successful show (a failed show retries).
                 EnsureMinimumSize(_palette);
+                _sizeChecked = true;
             }
         }
         catch (System.Exception)
