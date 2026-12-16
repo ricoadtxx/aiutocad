@@ -13,7 +13,7 @@ Dipanggil dari main thread (oleh `HostToolExecutor`).
 
 ## Invariant
 - Setiap tool memvalidasi parameter terhadap schema dan batas wajar sebelum eksekusi, dan mengembalikan hasil terstruktur serta pesan error yang bisa dipahami model.
-- Tool read-only tidak perlu konfirmasi, tidak mengambil `DocumentLock`, hanya membuka objek `OpenMode.ForRead`, dan tidak pernah melempar exception ke loop agen (semua kegagalan jadi `ToolResult.Failure`).
+- Tool read-only tidak perlu konfirmasi, tidak mengambil `DocumentLock` (keputusan pemilik 2026-12-16, sesuai AGENTS §6, meski panduan umum Autodesk untuk UI modeless menyarankan lock juga saat membaca), hanya membuka objek `OpenMode.ForRead`, dan tidak pernah melempar exception ke loop agen (semua kegagalan jadi `ToolResult.Failure`).
 - Tipe Civil 3D (`Aecc*`) hanya dipakai di metode terpisah bertanda `NoInlining`, dengan `FileNotFoundException`/`FileLoadException`/`TypeLoadException` ditangkap di pemanggil, supaya AutoCAD biasa tidak crash.
 - Tool penulis: berjalan di main thread dengan `DocumentLock`, dalam satu transaksi (undo satu langkah), dengan preview dan konfirmasi pengguna lebih dulu.
 - Tidak ada DLL Autodesk di repo atau di output build.
