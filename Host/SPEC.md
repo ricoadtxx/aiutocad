@@ -5,8 +5,8 @@ Entry plugin di dalam AutoCAD/Civil 3D: `PaletteSet` dockable, chat view WPF, ko
 
 ## API publik
 Namespace `Aiutocad.Host`.
-- Perintah `AIUTOCAD` (`Commands.Open`): membuat `PaletteSet` sekali (Guid tetap, judul dari resource) berisi `ChatView`, lalu menampilkannya; dipanggil lagi hanya menampilkan panel yang sama. Perakitan: `HttpClient` (timeout 10 menit), `OllamaProvider`, `ToolRegistry` hanya dengan `ask_user`, `SettingsStore`, `ChatViewModel`. Daftar model dimuat sekali saat panel dibuat.
-- `HostToolExecutor : IToolExecutor`: sementara mengembalikan kegagalan "tool belum tersedia" untuk model. `ask_user` tidak sampai ke sini (ditangani `ChatViewModel`). Write executor serial datang bersama tool pertama (langkah 6).
+- Perintah `AIUTOCAD` (`Commands.Open`): membuat `PaletteSet` sekali (Guid tetap, judul dari resource) berisi `ChatView`, lalu menampilkannya; dipanggil lagi hanya menampilkan panel yang sama. Perakitan: `HttpClient` (timeout 10 menit), `OllamaProvider`, `ToolRegistry` dengan `ask_user` dan empat tool query (`QueryTools.All`), `SettingsStore`, `ChatViewModel`. Daftar model dimuat sekali saat panel dibuat.
+- `HostToolExecutor : IToolExecutor`: memetakan nama tool ke `QueryRunner` (empat tool query read-only, dijalankan di thread pemanggil = main thread, tanpa `DocumentLock`). Tool lain mengembalikan kegagalan "tool belum tersedia" untuk model. `ask_user` tidak sampai ke sini (ditangani `ChatViewModel`). Write executor serial datang bersama tool penulis pertama.
 
 ## Invariant
 - Penulisan ke drawing hanya lewat write executor serial di main thread, tidak dari thread lain.
