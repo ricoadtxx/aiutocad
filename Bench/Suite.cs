@@ -2,7 +2,10 @@ using System.Text.Json;
 
 namespace Aiutocad.Bench;
 
-/// <summary>Expect: either NoTool, or Tools (acceptable first tool names) with optional Args (subset match).</summary>
+/// <summary>
+/// Expect: Tools (acceptable first tool names) with optional Args (subset match), and/or NoTool (answering in text is
+/// acceptable). NoTool with Tools: either no call or one of Tools passes (e.g. reading units before refusing to draw).
+/// </summary>
 public sealed record Expect(List<string>? Tools = null, JsonElement? Args = null, bool NoTool = false);
 
 public sealed record SuiteCase(string Id, string Lang, string Prompt, Expect Expect);
@@ -47,9 +50,9 @@ public static class Suite
                 throw new InvalidDataException($"Case '{c.Id}': empty prompt.");
             }
             var hasTools = c.Expect.Tools is { Count: > 0 };
-            if (hasTools == c.Expect.NoTool)
+            if (!hasTools && !c.Expect.NoTool)
             {
-                throw new InvalidDataException($"Case '{c.Id}': expect needs exactly one of tools or no_tool.");
+                throw new InvalidDataException($"Case '{c.Id}': expect needs tools, no_tool, or both.");
             }
             if (c.Expect.NoTool && c.Expect.Args is not null)
             {

@@ -23,16 +23,12 @@ public static class Scoring
     /// <summary>Scores the first call only. calls empty = the model answered in text.</summary>
     public static CaseResult Score(ToolRegistry registry, SuiteCase c, int run, IReadOnlyList<LlmToolCall> calls, double latencyMs)
     {
-        if (c.Expect.NoTool)
-        {
-            return new CaseResult(c, run, calls.Count == 0, null, null, calls.Count == 0 ? "(no tool)" : calls[0].Name, latencyMs);
-        }
         if (calls.Count == 0)
         {
-            return new CaseResult(c, run, false, null, null, "(no tool)", latencyMs);
+            return new CaseResult(c, run, c.Expect.NoTool, null, null, "(no tool)", latencyMs);
         }
         var first = calls[0];
-        var toolOk = c.Expect.Tools!.Contains(first.Name, StringComparer.Ordinal);
+        var toolOk = c.Expect.Tools?.Contains(first.Name, StringComparer.Ordinal) == true;
         var valid = registry.Parse(first.Name, first.Arguments).Ok;
         bool? argsOk = c.Expect.Args is { } want ? IsSubset(want, first.Arguments) : null;
         return new CaseResult(c, run, toolOk, valid, argsOk, $"{first.Name} {first.Arguments.GetRawText()}", latencyMs);
@@ -53,7 +49,9 @@ public static class Scoring
                 return actual.ValueKind == JsonValueKind.String
                     && string.Equals(expected.GetString(), actual.GetString(), StringComparison.OrdinalIgnoreCase);
             case JsonValueKind.Number:
-                return actual.ValueKind == JsonValueKind.Number && expected.GetDecimal() == actual.GetDecimal();
+                // Out-of-decimal-range numbers (e.g. 1e30) fall back to exact text instead of throwing.
+                return actual.ValueKind == JsonValueKind.Number
+                    && (expected.TryGetDecimal(out var e) && actual.TryGetDecimal(out var a) ? e == a : expected.GetRawText() == actual.GetRawText());
             default:
                 return expected.ValueKind == actual.ValueKind && expected.GetRawText() == actual.GetRawText();
         }

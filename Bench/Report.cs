@@ -8,21 +8,26 @@ public static class Report
 {
     private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
-    public static string FileName(DateOnly date, string model, string suite)
+    public static string FileName(DateOnly date, string model, string suite, int runs)
     {
         var safe = new StringBuilder();
         foreach (var ch in model + "-" + suite)
         {
             safe.Append(char.IsAsciiLetterOrDigit(ch) || ch is '.' or '_' or '-' ? ch : '-');
         }
-        return $"{date.ToString("yyyy-MM-dd", Inv)}-{safe}.md";
+        return $"{date.ToString("yyyy-MM-dd", Inv)}-{safe}-r{runs}.md";
     }
 
     /// <summary>Creates the folder if needed and returns the written file path.</summary>
     public static string Write(string dir, DateOnly date, string model, string suite, int runs, int numCtx, IReadOnlyList<CaseResult> results)
     {
         Directory.CreateDirectory(dir);
-        var path = Path.Combine(dir, FileName(date, model, suite));
+        // Never overwrite an earlier result: it may be the regression baseline.
+        var path = Path.Combine(dir, FileName(date, model, suite, runs));
+        for (var n = 2; File.Exists(path); n++)
+        {
+            path = Path.Combine(dir, Path.GetFileNameWithoutExtension(FileName(date, model, suite, runs)) + $"-{n}.md");
+        }
         File.WriteAllText(path, Render(date, model, suite, runs, numCtx, results));
         return path;
     }
@@ -45,15 +50,17 @@ public static class Report
             sb.AppendLine($"- {g.Key}: {Pct(g)} ({g.Count(r => r.Pass)}/{g.Count()})");
         }
         sb.AppendLine().AppendLine("## By expected tool").AppendLine();
-        foreach (var g in results.GroupBy(r => r.Case.Expect.NoTool ? "(no_tool)" : string.Join("|", r.Case.Expect.Tools!))
+        foreach (var g in results.GroupBy(r => Expected(r.Case.Expect, withArgs: false))
                      .OrderBy(g => g.Key, StringComparer.Ordinal))
         {
             sb.AppendLine($"- {g.Key}: {Pct(g)} ({g.Count(r => r.Pass)}/{g.Count()})");
         }
 
-        var lat = results.Select(r => r.LatencyMs).Order().ToList();
-        sb.AppendLine().AppendLine("## Latency (ms)").AppendLine();
-        sb.AppendLine($"mean {lat.Average().ToString("F0", Inv)}, p50 {Percentile(lat, 50).ToString("F0", Inv)}, p90 {Percentile(lat, 90).ToString("F0", Inv)}");
+        var lat = Latencies(results);
+        sb.AppendLine().AppendLine("## Latency (ms, after an unscored warm-up, errors excluded)").AppendLine();
+        sb.AppendLine(lat.Count == 0
+            ? "n/a"
+            : $"mean {lat.Average().ToString("F0", Inv)}, p50 {Percentile(lat, 50).ToString("F0", Inv)}, p90 {Percentile(lat, 90).ToString("F0", Inv)}");
 
         sb.AppendLine().AppendLine("## Failed cases").AppendLine();
         var failed = results.Where(r => !r.Pass).ToList();
@@ -66,9 +73,7 @@ public static class Report
             sb.AppendLine("| id | run | prompt | expected | got |").AppendLine("|---|---|---|---|---|");
             foreach (var r in failed)
             {
-                var exp = r.Case.Expect.NoTool
-                    ? "no tool"
-                    : string.Join("|", r.Case.Expect.Tools!) + (r.Case.Expect.Args is { } a ? " " + a.GetRawText() : "");
+                var exp = Expected(r.Case.Expect, withArgs: true);
                 sb.AppendLine($"| {r.Case.Id} | {r.Run} | {Cell(r.Case.Prompt)} | {Cell(exp)} | {Cell(Why(r))} |");
             }
         }
@@ -77,7 +82,24 @@ public static class Report
 
     public static string Summary(IReadOnlyList<CaseResult> results) =>
         $"pass {Pct(results)} ({results.Count(r => r.Pass)}/{results.Count}), "
-        + $"p50 {Percentile(results.Select(r => r.LatencyMs).Order().ToList(), 50).ToString("F0", Inv)} ms";
+        + (Latencies(results) is { Count: > 0 } lat ? $"p50 {Percentile(lat, 50).ToString("F0", Inv)} ms" : "no latency");
+
+    private static List<double> Latencies(IReadOnlyList<CaseResult> results) =>
+        results.Where(r => r.Error is null).Select(r => r.LatencyMs).Order().ToList();
+
+    private static string Expected(Expect e, bool withArgs)
+    {
+        var parts = new List<string>();
+        if (e.Tools is { Count: > 0 } t)
+        {
+            parts.Add(string.Join("|", t) + (withArgs && e.Args is { } a ? " " + a.GetRawText() : ""));
+        }
+        if (e.NoTool)
+        {
+            parts.Add("(no_tool)");
+        }
+        return string.Join(" or ", parts);
+    }
 
     private static string Why(CaseResult r)
     {

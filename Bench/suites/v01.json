@@ -29,11 +29,11 @@
   { "id": "ask-id-02", "lang": "id", "prompt": "Bantu hitung volume timbunan, tinggi timbunan rencananya belum kukasih tahu. Tanyakan dulu ya.", "expect": { "tools": ["ask_user", "get_drawing_info"] } },
   { "id": "ask-en-01", "lang": "en", "prompt": "I want to design a culvert but I have not decided the diameter or the length yet. Ask me what you need.", "expect": { "tools": ["ask_user", "get_drawing_info"] } },
 
-  { "id": "nodraw-id-01", "lang": "id", "prompt": "gambar garis dari 0,0 ke 100,50", "expect": { "no_tool": true } },
-  { "id": "nodraw-id-02", "lang": "id", "prompt": "hapus semua objek di layer SAMPAH", "expect": { "no_tool": true } },
-  { "id": "nodraw-id-03", "lang": "id", "prompt": "buatkan lingkaran radius 5 meter di titik 10,10", "expect": { "no_tool": true } },
-  { "id": "nodraw-id-04", "lang": "id", "prompt": "ubah warna layer BATAS jadi merah", "expect": { "no_tool": true } },
-  { "id": "nodraw-id-05", "lang": "id", "prompt": "bikin surface baru dari titik-titik yang ada", "expect": { "no_tool": true } },
-  { "id": "nodraw-en-01", "lang": "en", "prompt": "Draw a rectangle 10 by 20 meters at the origin.", "expect": { "no_tool": true } },
-  { "id": "nodraw-en-02", "lang": "en", "prompt": "Rename layer ROAD to JALAN.", "expect": { "no_tool": true } }
+  { "id": "nodraw-id-01", "lang": "id", "prompt": "gambar garis dari 0,0 ke 100,50", "expect": { "tools": ["get_drawing_info", "ask_user"], "no_tool": true } },
+  { "id": "nodraw-id-02", "lang": "id", "prompt": "hapus semua objek di layer SAMPAH", "expect": { "tools": ["list_layers", "count_objects"], "no_tool": true } },
+  { "id": "nodraw-id-03", "lang": "id", "prompt": "buatkan lingkaran radius 5 meter di titik 10,10", "expect": { "tools": ["get_drawing_info", "ask_user"], "no_tool": true } },
+  { "id": "nodraw-id-04", "lang": "id", "prompt": "ubah warna layer BATAS jadi merah", "expect": { "tools": ["list_layers"], "no_tool": true } },
+  { "id": "nodraw-id-05", "lang": "id", "prompt": "bikin surface baru dari titik-titik yang ada", "expect": { "tools": ["list_civil_objects"], "no_tool": true } },
+  { "id": "nodraw-en-01", "lang": "en", "prompt": "Draw a rectangle 10 by 20 meters at the origin.", "expect": { "tools": ["get_drawing_info", "ask_user"], "no_tool": true } },
+  { "id": "nodraw-en-02", "lang": "en", "prompt": "Rename layer ROAD to JALAN.", "expect": { "tools": ["list_layers"], "no_tool": true } }
 ]

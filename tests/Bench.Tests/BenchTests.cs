@@ -40,6 +40,24 @@ public class ScoringTests
     }
 
     [Fact]
+    public void No_tool_with_tools_accepts_text_or_a_listed_read_first()
+    {
+        var c = new SuiteCase("t", "en", "p", new Expect(["get_drawing_info"], null, NoTool: true));
+        Assert.True(Score(c, null).Pass);
+        Assert.True(Score(c, "get_drawing_info").Pass);
+        Assert.False(Score(c, "list_layers").Pass);
+        Assert.False(Score(c, "draw_line").Pass); // invented tool name
+    }
+
+    [Fact]
+    public void Huge_numbers_compare_without_throwing()
+    {
+        Assert.True(Scoring.IsSubset(J("1e30"), J("1e30")));
+        Assert.False(Scoring.IsSubset(J("1e30"), J("2e30")));
+        Assert.True(Scoring.IsSubset(J("2.50"), J("2.5")));
+    }
+
+    [Fact]
     public void Args_subset_ignores_case_and_allows_extra()
     {
         var c = Case("count_objects", """{"layer":"road"}""");
@@ -116,8 +134,8 @@ public class SuiteTests
     [Fact]
     public void Report_file_name_is_sanitised()
     {
-        Assert.Equal("2026-12-16-qwen3-14b-v01.md", Report.FileName(new DateOnly(2026, 12, 16), "qwen3:14b", "v01"));
-        Assert.Equal("2026-12-16-hf.co-a-b-q4-v01.md", Report.FileName(new DateOnly(2026, 12, 16), "hf.co/a/b:q4", "v01"));
+        Assert.Equal("2026-12-16-qwen3-14b-v01-r3.md", Report.FileName(new DateOnly(2026, 12, 16), "qwen3:14b", "v01", 3));
+        Assert.Equal("2026-12-16-hf.co-a-b-q4-v01-r1.md", Report.FileName(new DateOnly(2026, 12, 16), "hf.co/a/b:q4", "v01", 1));
     }
 }
 
@@ -126,6 +144,7 @@ public class RunnerTests
     private sealed class Fake : ILlmProvider
     {
         public ChatRequest? Last;
+        public List<ChatRequest> All { get; } = [];
 
         public Task<IReadOnlyList<string>> ListModelsAsync(CancellationToken ct) => throw new NotSupportedException();
 
@@ -135,6 +154,7 @@ public class RunnerTests
         {
             await Task.Yield();
             Last = request;
+            All.Add(request);
             if (request.Messages[1].Content == "boom")
             {
                 throw new LlmException(LlmErrorKind.ServerError, "kaput");
@@ -163,12 +183,17 @@ public class RunnerTests
         Assert.Contains(results, r => r.Error?.StartsWith("ServerError", StringComparison.Ordinal) == true);
         Assert.Equal(SystemPrompt.Text, fake.Last!.Messages[0].Content);
         Assert.Equal(5, fake.Last.Tools.Count);
+        Assert.Equal(1 + 6, fake.All.Count); // one unscored warm-up, then 3 cases x 2 runs
+        Assert.All(fake.All, r => Assert.Equal([ChatRole.System, ChatRole.User], r.Messages.Select(m => m.Role)));
+        Assert.All(fake.All, r => Assert.Equal(SystemPrompt.Text, r.Messages[0].Content));
 
         var dir = Directory.CreateTempSubdirectory();
         try
         {
             var path = Report.Write(Path.Combine(dir.FullName, "out"), new DateOnly(2026, 12, 16), "m:1", "v01", 2, 8192, results);
-            Assert.EndsWith("2026-12-16-m-1-v01.md", path, StringComparison.Ordinal);
+            Assert.EndsWith("2026-12-16-m-1-v01-r2.md", path, StringComparison.Ordinal);
+            var again = Report.Write(Path.Combine(dir.FullName, "out"), new DateOnly(2026, 12, 16), "m:1", "v01", 2, 8192, results);
+            Assert.EndsWith("2026-12-16-m-1-v01-r2-2.md", again, StringComparison.Ordinal); // earlier result kept
             var text = File.ReadAllText(path);
             Assert.Contains("Overall: 66.7%", text, StringComparison.Ordinal);
             Assert.Contains("| b | 1 |", text, StringComparison.Ordinal);

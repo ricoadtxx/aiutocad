@@ -26,6 +26,14 @@ public static class Runner
         Action<CaseResult>? progress, CancellationToken ct)
     {
         var results = new List<CaseResult>();
+
+        // Unscored warm-up: keeps the cold model load out of the latency numbers. An unreachable Ollama or a
+        // missing model throws here, so a broken setup stops before 31 x runs failing requests.
+        var warmUp = new ChatRequest(model, [new ChatMessage(ChatRole.System, SystemPrompt.Text), new ChatMessage(ChatRole.User, "hi")], registry.All);
+        await foreach (var _ in llm.ChatStreamAsync(warmUp, ct))
+        {
+        }
+
         for (var run = 1; run <= runs; run++)
         {
             foreach (var c in cases)
@@ -51,6 +59,10 @@ public static class Runner
                 catch (LlmException ex)
                 {
                     result = Scoring.Failure(c, run, $"{ex.Kind}: {ex.Message}", sw.Elapsed.TotalMilliseconds);
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    result = Scoring.Failure(c, run, $"{ex.GetType().Name}: {ex.Message}", sw.Elapsed.TotalMilliseconds);
                 }
                 results.Add(result);
                 progress?.Invoke(result);

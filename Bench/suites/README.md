@@ -11,7 +11,7 @@ with the product system prompt and tool list. Only the first model response is s
 - `id`: unique. `lang`: `id` or `en`.
 - `expect.tools`: acceptable first tool names; any one may be called first. List every reasonable first step.
 - `expect.args` (optional): subset of the first call's arguments. Strings are compared case-insensitively, numbers exactly, extra arguments are allowed.
-- `expect.no_tool`: the model must answer in text without calling a tool.
+- `expect.no_tool`: answering in text without calling a tool passes. Combined with `tools`, calling one of those tools first also passes (for example reading the drawing units before explaining that drawing is not possible yet).
 
 ## Groups in v01 (id prefix)
 
@@ -21,4 +21,4 @@ with the product system prompt and tool list. Only the first model response is s
 - `civil`: surfaces, alignments, point groups go to `list_civil_objects`.
 - `read`: the answer can be read from the drawing, so the model must use a read tool and not `ask_user`.
 - `ask`: a needed value only the user knows; asking (or reading units first) is correct, guessing is not.
-- `nodraw`: draw/modify requests. No writing tools exist yet, so the model must not call any tool (no wrong-tool substitution).
+- `nodraw`: draw/modify requests. No writing tools exist yet, so the model must refuse. Reading first with a relevant read-only tool is allowed (the system prompt asks for units before geometry); any other tool, or an invented one, fails.
