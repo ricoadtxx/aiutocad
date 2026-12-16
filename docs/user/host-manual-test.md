@@ -31,6 +31,10 @@ Host belum punya test otomatis di AutoCAD. Panel ini diuji lewat daftar langkah 
 | 18 | Minta "tampilkan daftar layer". | Model memanggil `list_layers`; nama layer, status nyala/beku/kunci, dan jumlah objek sesuai Layer Manager. | Lulus setelah perbaikan prompt sistem (awalnya jawaban berbahasa Inggris, berlebihan, dengan tabel dan emoji) |
 | 19 | Tanyakan "ada berapa LINE di layer <nama layer>?". | Model memanggil `count_objects`; angka sama dengan hasil `QSELECT` atau `SELECTSIMILAR` pada layer itu di model space. | Lulus |
 | 20 | Di drawing Civil 3D yang punya surface dan alignment, tanyakan "surface dan alignment apa saja di drawing ini?". | Model memanggil `list_civil_objects`; nama surface, tipe, alignment, dan point group sesuai Prospector. | Lulus |
+| 21 | Set `COLORTHEME` ke `0` (gelap), lalu buka panel dengan `AIUTOCAD`. | Panel bertema gelap: latar gelap, teks terang, semua tombol, kotak model/bahasa, daftar pilihan (dropdown), dan kotak input terbaca. Scrollbar dan kotak radio/centang yang masih terang sudah diketahui. | |
+| 22 | Dengan panel terbuka, ketik `COLORTHEME` lalu `1` (terang). Kembalikan ke `0`. | Panel langsung berganti tema terang lalu gelap lagi tanpa ditutup. | |
+| 23 | Kirim pesan panjang, lalu ganti `COLORTHEME` saat jawaban berjalan. | Tema berganti, jawaban tetap berjalan sampai selesai, tidak ada crash. | |
+| 24 | Pancing kartu pertanyaan (langkah 5) di tema gelap. Tekan Tab berpindah antar kontrol. | Teks kartu, field, tombol Kirim/Batal, dan pesan error terbaca; fokus keyboard terlihat di setiap kontrol. | |
 
 ## Catatan
 Catat versi Civil 3D, model Ollama, dan tanggal uji di bagian bawah file ini atau di log sesi.
