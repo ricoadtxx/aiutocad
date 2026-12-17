@@ -24,10 +24,8 @@ Namespace `Aiutocad.Core.AskUser` (tool `ask_user`, ADR-008; logika murni, tanpa
 Namespace `Aiutocad.Core.Geometry`:
 - `Tolerance`: `Length` (1e-6 m), `Relative` (1e-6), `LengthEquals`, `RelativeEquals`. NaN tidak pernah sama.
 Namespace `Aiutocad.Core.Survey` (logika murni titik survei):
-- `PointCsv.Parse(teks, format, pemisah?)` dan `PointCsv.Write(titik, format, pemisah)`. Format `Pnezd` (P,N,E,Z,D) atau `Penzd` (P,E,N,Z,D); D opsional. Pemisah: koma, titik koma, atau tab; null = otomatis dari baris data pertama (tab, lalu titik koma, lalu koma). Pemisah eksplisit selain itu melempar `ArgumentException`.
-- Aturan baca: baris kosong dan baris berawalan `#` dilewati. Nomor titik bilangan bulat 1..4294967295. N/E/Z lewat `NumberText` (koma desimal boleh bila pemisah bukan koma). Kutip ganda minimal (`""` = satu kutip, tidak lintas baris). Hanya baris data pertama boleh judul kolom (dilewati). Nomor ganda: yang pertama dipakai, sisanya ditolak.
-- Hasil `PointCsvResult`: `Points` (`SurveyPoint`), `Rejected` (`RejectedLine`: nomor baris mulai 1 + alasan bahasa Inggris), `Delimiter`, `HeaderSkipped`. File tidak membawa satuan; pemanggil yang memastikan satuan.
-- `Write`: satu baris per titik, akhir baris `\n`, tanpa judul. Angka bisa dibaca balik persis oleh `Parse`. Deskripsi yang berisi pemisah, kutip, atau spasi di tepi diberi kutip; \r dan \n di deskripsi diganti spasi.
+- `PointCsv.Write(titik, format, pemisah)`: ekspor titik (`SurveyPoint`) yang sudah ada di drawing. Format `Pnezd` (P,N,E,Z,D) atau `Penzd` (P,E,N,Z,D); D opsional. Pemisah: koma, titik koma, atau tab; selain itu `ArgumentException`. Tidak ada impor/parser (keputusan pemilik 2026-12-17: plugin membantu drawing yang sudah ada).
+- `Write`: satu baris per titik, akhir baris `\n`, tanpa judul. Angka invarian tanpa eksponen dan persis (dibaca balik menjadi double yang sama). Deskripsi yang berisi pemisah apa pun, kutip, atau spasi di tepi diberi kutip; \r dan \n di deskripsi diganti spasi. Deskripsi yang diawali `=`, `+`, `-`, `@`, atau tab diberi awalan `'` supaya spreadsheet tidak menjalankannya sebagai formula (injeksi formula CSV). Format tak dikenal melempar `ArgumentOutOfRangeException`.
 Namespace `Aiutocad.Core.Tools.Query` (tool query read-only, ADR-004; logika murni tanpa Autodesk):
 - `QueryTools`: `GetDrawingInfo`, `ListLayers`, `CountObjects`, `ListCivilObjects`, dan `All` (kategori Query, `Writes` false). Nama tool adalah kontrak publik.
 - `NoParams` (tanpa parameter), `CountObjectsParams(Layer?, ObjectType?)`: filter cocok persis, tidak peka huruf besar/kecil; string kosong/spasi ditolak, maks 255 karakter.
@@ -46,7 +44,6 @@ Namespace `Aiutocad.Core.Tools.Query` (tool query read-only, ADR-004; logika mur
 - Hasil tool query: kunci snake_case; extents dan kode CRS bernilai `null` (bukan 0 atau string kosong) bila tidak tersedia. `coordinate_system_status` (`set`, `not_set`, `not_civil3d`, `unreadable`) menjelaskan alasannya, dan kode CRS hanya dikirim bila statusnya `set`. `extents_skipped_objects` menghitung objek yang kotak batasnya tidak terbaca (tidak termasuk extents).
 - Setiap daftar dalam hasil tool query dibatasi 200 item (`MaxLayers`, `MaxItems`) dengan jumlah total dan penanda `truncated`, supaya satu jawaban tidak memenuhi konteks model. `count_objects` menyimpan 200 layer dengan objek terbanyak.
 - Toleransi (disetujui pemilik 2026-12-17): `Tolerance.Length` = 1e-6 m (0,001 mm), jauh di bawah presisi survei (mm) dan jauh di atas galat pembulatan double untuk koordinat sampai 1e7 m (sekitar 2e-9 m). `Tolerance.Relative` = 1e-6 untuk luas dan volume yang besarnya sangat bervariasi.
-- `PointCsv.Parse` tidak pernah melempar exception untuk teks apa pun dan tidak pernah menghasilkan NaN atau Infinity.
 - Logika geometri baru punya property-based test.
 
 ## Non-goals

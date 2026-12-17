@@ -20,7 +20,7 @@ A chat assistant inside AutoCAD and Civil 3D that runs on a local AI model. You 
 
 Example questions: "berapa jumlah objek per layer?", "what units does this drawing use?", "list the surfaces in this drawing".
 
-**Not in v0.1:** drawing or editing objects, importing survey points, surfaces, contours, area and volume calculation, and picking objects in the drawing from a question card. These come in later versions.
+**Not in v0.1:** drawing or editing objects, surfaces, contours, area and volume calculation, and picking objects in the drawing from a question card. These come in later versions.
 
 **Model results** (31-case benchmark, first response only, 3 runs): `qwen3:30b` 100%, `qwen3:14b` 96.8%. Details in [docs/bench/README.md](docs/bench/README.md).
 
@@ -28,7 +28,7 @@ Example questions: "berapa jumlah objek per layer?", "what units does this drawi
 
 - **Chat panel** docked in AutoCAD / Civil 3D, in Indonesian and English.
 - **2D and 3D drawing** from explicit parameters, plus parametric objects (for example a drainage channel or a box culvert).
-- **Survey and civil tools**: import survey points (PNEZD CSV) into COGO points, build TIN surfaces and contours, calculate area and volume, export tables.
+- **Survey and civil tools**: build TIN surfaces from existing points, set contour intervals, calculate area and volume, export points to CSV. AIUTOCAD works on drawings that already exist; it does not import data.
 - **Questions back to you** when a request is ambiguous ("which layer should become 3D, and how tall?") instead of guessing.
 - **Preview, confirm, undo**: every change to the drawing is previewed, confirmed by you, and undone in one step.
 
