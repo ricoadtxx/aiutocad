@@ -14,6 +14,11 @@ AIUTOCAD is built in milestones. A milestone is done when its exit criteria are 
 ### Stage 0 — Research and ADRs (done 2026-12-15)
 ADRs for the strategy (ADR-000), language and framework (ADR-001), UI (ADR-002), LLM provider abstraction (ADR-003), tool-calling instead of code execution (ADR-004), license (ADR-005), distribution as `.bundle` (ADR-006), MCP as an optional later step (ADR-007), the clarification dialog `ask_user` (ADR-008), how Autodesk assemblies are referenced in builds and CI (ADR-009), and UI languages (ADR-010).
 
+Work done (pull request in brackets):
+- [x] Research notes and ADR skeleton (#1), then drafts of ADR-000 to ADR-010 accepted by the owner (#2).
+- [x] Target framework moved to .NET 10 for AutoCAD / Civil 3D 2025 and 2026 (#3).
+- [x] Spike in Civil 3D 2025: a `PaletteSet` chat box streaming an answer from Ollama; results recorded and ADR-002 accepted (#4).
+- [x] Stage 0 marked done (#5).
 Exit criteria:
 - [x] Each ADR above is accepted or explicitly deferred by the owner.
 - [x] A spike runs on Civil 3D 2025: a `PaletteSet` with a chat box that gets one streamed answer from a local Ollama model.
@@ -23,17 +28,27 @@ Exit criteria:
 ### v0.1 — Chat and read-only tools (MVP)
 Chat panel, Ollama detection (`/api/tags`) with a model list and a setup hint when Ollama is missing, streaming answers, tool registry with typed parameters and validation, the `ask_user` dialog, read-only tools, UI in Indonesian and English, and a `.bundle` for AutoCAD / Civil 3D 2025 and 2026 (`SeriesMin` R25.0, `SeriesMax` R25.1).
 
-Delivered:
-- [x] Dockable chat panel (`AIUTOCAD` command) with streaming answers and Stop; stops when the drawing changes or the panel is hidden.
-- [x] Ollama detection with model list, refresh and setup hint.
-- [x] Tool registry with typed parameters, validation and structured errors.
-- [x] `ask_user` card: choice, multi_choice, number (metric units, comma or dot), text, confirm; at most 4 questions; cancel and Stop.
-- [x] Read-only tools: `get_drawing_info` (units, extents, object count, CRS code), `list_layers`, `count_objects`, `list_civil_objects`.
-- [x] UI texts in Indonesian and English through resources, with a glossary.
-- [x] `.bundle` with `install.ps1` / `uninstall.ps1`, local release script, `hw-report.ps1` and the beta test guide.
-- [x] v0.1.1: panel follows AutoCAD's dark or light theme, new message bubbles labelled AIUTOCAD, larger panel, status dot.
-- [ ] `pick_in_drawing` (moved to v0.3) and a selection summary tool (not started).
+Work done for v0.1.0 (pull request in brackets):
+- [x] Solution scaffold: projects `Core`, `Llm`, `Tools`, `Host`, tests and CI (#6).
+- [x] Tool contract in `Core`: registry, JSON schema, parameter parsing and validation with errors the model can read (#7).
+- [x] Ollama client: model list, capability check, streaming chat (#8).
+- [x] Agent loop: tool calls one after another, retry limit for invalid calls, cancel (#9).
+- [x] `ask_user` in `Core`: question types, answer validation, metric units with comma or dot, at most 4 questions (#10).
+- [x] Chat panel in a new `Ui` project (no Autodesk references, tested in CI): view model, view, Indonesian and English resources, settings (#11), and the question card (#12).
+- [x] `Host`: `AIUTOCAD` command, dockable palette, stop on drawing switch or hidden panel (#13).
+- [x] Four read-only tools: `get_drawing_info`, `list_layers`, `count_objects`, `list_civil_objects` (#14).
+- [x] Model benchmark and first baselines: qwen3:14b 96.8%, qwen3:30b 100% on suite v01 (#15).
+- [x] Installable `.bundle` and local draft-release script (#16), beta test guide and `hw-report.ps1` (#17), README describing v0.1.0 (#18). Private release candidate `v0.1.0-rc.1`.
+- [x] Every pull request with new code was cross-reviewed by a second agent; owner manual tests in Civil 3D 2025 passed (one known bug, stop then new question, was found and fixed).
 
+Work done for v0.1.1 (look and feel):
+- [x] Light and dark theme dictionaries for the panel (#19); the panel follows AutoCAD's `COLORTHEME` and switches live (#20).
+- [x] Replies labelled AIUTOCAD in message bubbles, larger panel and text, panel content no longer cut off (#21).
+- [x] Themed question card, status dot, Send button that turns into Stop (#23).
+- [x] Version 0.1.1 and changelog (#22, #24). Private release candidates `v0.1.1-rc.1` and `v0.1.1-rc.2`.
+
+Not done in v0.1:
+- [ ] `pick_in_drawing` (moved to v0.3) and a selection summary tool (not started).
 Exit criteria:
 - [x] `Core` and `Llm` tests pass in CI without AutoCAD installed.
 - [x] The benchmark runner exists and a first baseline for Qwen3 14B is recorded (`docs/bench/README.md`: qwen3:14b 96.8%, qwen3:30b 100% on suite v01).
