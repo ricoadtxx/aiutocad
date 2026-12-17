@@ -7,6 +7,7 @@ public sealed class SystemPromptTests
     {
         Assert.False(string.IsNullOrWhiteSpace(SystemPrompt.Text));
         Assert.Contains("ask_user", SystemPrompt.Text);
+        Assert.Contains("never ask the question as plain text", SystemPrompt.Text);
     }
 
     [Fact]

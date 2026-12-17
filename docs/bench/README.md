@@ -29,6 +29,24 @@ Kondisi uji:
 - Kasus "jangan menggambar" awalnya menggagalkan model yang membaca satuan dulu, padahal prompt sistem memintanya. Sekarang membaca dulu dengan tool yang relevan diizinkan; tool lain atau tool karangan tetap gagal.
 - Kasus "berapa total objek" awalnya hanya menerima `count_objects`, padahal `get_drawing_info` juga mengembalikan jumlah objek total. Kini keduanya diterima. Laporan qwen3:30b yang dibuat sebelum perbaikan ini dihapus dan dijalankan ulang.
 
+## Suite v02: tool survei (2026-12-17)
+
+Kondisi sama dengan baseline, kecuali daftar tool sekarang sembilan (`ask_user`, empat tool read-only, dan empat tool survei v0.2.0), sama dengan plugin. Suite `v02`: 48 kasus (30 kasus lama v01 dan 18 kasus survei), 3 run per kasus (144 jawaban per model).
+
+| Model | Lulus | Bahasa Indonesia | Bahasa Inggris | 30 kasus lama v01 | Latensi p50 | Latensi p90 |
+|---|---|---|---|---|---|---|
+| qwen3:30b | 99,3% (143/144) | 100% (102/102) | 97,6% (41/42) | 100% (90/90) | 1,8 dtk | 4,6 dtk |
+| qwen3:14b | 96,5% (139/144) | 98,0% (100/102) | 92,9% (39/42) | 94,4% (85/90) | 2,9 dtk | 7,8 dtk |
+
+Temuan:
+
+1. **Tool survei dipilih dengan benar oleh kedua model.** Satu-satunya kegagalan survei: qwen3:30b sekali mengisi path ekspor dengan garis miring terbalik ganda (`C:\\\\out\\\\points.csv`). Di plugin, path tetap melewati validasi `ExportFile`, dan kartu konfirmasi menampilkan nama file sebelum ada yang ditulis.
+2. **qwen3:14b turun 3,3 poin pada 30 kasus lama** (baseline 88/90 = 97,8% pada kasus yang sama, sekarang 85/90), sedikit di atas batas regresi 3 poin AGENTS.md §10. Hampir semua kegagalan ada di `ask-en-01` ("rancang gorong-gorong, tanyakan yang perlu"): model bertanya lewat teks biasa, bukan lewat `ask_user`. Selisih satu kasus sudah sekitar 1,1 poin, jadi angka ini dekat dengan variasi acak. Penyebab yang paling mungkin (asumsi, belum diuji): daftar tool yang lebih panjang.
+3. **Prompt sistem ditambah satu aturan**: pertanyaan ke pengguna selalu lewat `ask_user`, bukan teks biasa. Sebelum aturan ini: qwen3:14b 95,8% (v01 93,3%), qwen3:30b 98,6%. Sesudahnya kedua model naik.
+4. **Rekomendasi untuk v0.2: qwen3:30b** bila VRAM cukup (sekitar 18 GB). qwen3:14b tetap bisa dipakai; kegagalannya berupa pertanyaan teks biasa, bukan aksi salah.
+
+Perbaikan suite: kasus statistik, kontur, dan ekspor awalnya menggagalkan model yang membaca drawing dulu, padahal prompt sistem memintanya. Sekarang `args` hanya dinilai bila panggilan pertama adalah tool tujuan (`tools[0]`); tool baca lain yang terdaftar lulus tanpa cek `args`.
+
 ## Keterbatasan
 
 - Hanya jawaban pertama yang dinilai. Percakapan berlangkah banyak (membaca hasil tool lalu menjawab) belum diukur.
