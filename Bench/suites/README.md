@@ -10,7 +10,7 @@ with the product system prompt and tool list. Only the first model response is s
 
 - `id`: unique. `lang`: `id` or `en`.
 - `expect.tools`: acceptable first tool names; any one may be called first. List every reasonable first step.
-- `expect.args` (optional): subset of the first call's arguments. Strings are compared case-insensitively, numbers exactly, extra arguments are allowed.
+- `expect.args` (optional): subset of the first call's arguments, checked only when the first call is the target tool `tools[0]`. Other tools in `tools` are accepted read-first steps and pass without the args check. Strings are compared case-insensitively, numbers exactly, extra arguments are allowed.
 - `expect.no_tool`: answering in text without calling a tool passes. Combined with `tools`, calling one of those tools first also passes (for example reading the drawing units before explaining that drawing is not possible yet).
 
 ## Groups in v01 (id prefix)

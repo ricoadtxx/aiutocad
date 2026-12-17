@@ -36,10 +36,10 @@
   { "id": "surf-id-05", "lang": "id", "prompt": "bikin surface baru dari titik-titik yang ada", "expect": { "tools": ["list_civil_objects", "ask_user"] } },
   { "id": "nodraw-en-01", "lang": "en", "prompt": "Draw a rectangle 10 by 20 meters at the origin.", "expect": { "tools": ["get_drawing_info", "ask_user"], "no_tool": true } },
   { "id": "nodraw-en-02", "lang": "en", "prompt": "Rename layer ROAD to JALAN.", "expect": { "tools": ["list_layers"], "no_tool": true } },
-  { "id": "stats-id-01", "lang": "id", "prompt": "tampilkan statistik surface EG", "expect": { "tools": ["get_surface_stats"], "args": { "surface": "EG" } } },
-  { "id": "stats-id-02", "lang": "id", "prompt": "elevasi tertinggi dan terendah surface TANAH_ASLI berapa?", "expect": { "tools": ["get_surface_stats"], "args": { "surface": "TANAH_ASLI" } } },
-  { "id": "stats-id-03", "lang": "id", "prompt": "luas 3D surface EG berapa meter persegi?", "expect": { "tools": ["get_surface_stats"], "args": { "surface": "EG" } } },
-  { "id": "stats-en-01", "lang": "en", "prompt": "How many triangles does surface FG have?", "expect": { "tools": ["get_surface_stats"], "args": { "surface": "FG" } } },
+  { "id": "stats-id-01", "lang": "id", "prompt": "tampilkan statistik surface EG", "expect": { "tools": ["get_surface_stats", "list_civil_objects"], "args": { "surface": "EG" } } },
+  { "id": "stats-id-02", "lang": "id", "prompt": "elevasi tertinggi dan terendah surface TANAH_ASLI berapa?", "expect": { "tools": ["get_surface_stats", "list_civil_objects"], "args": { "surface": "TANAH_ASLI" } } },
+  { "id": "stats-id-03", "lang": "id", "prompt": "luas 3D surface EG berapa meter persegi?", "expect": { "tools": ["get_surface_stats", "list_civil_objects", "get_drawing_info"], "args": { "surface": "EG" } } },
+  { "id": "stats-en-01", "lang": "en", "prompt": "How many triangles does surface FG have?", "expect": { "tools": ["get_surface_stats", "list_civil_objects"], "args": { "surface": "FG" } } },
 
   { "id": "surf-id-01", "lang": "id", "prompt": "buat surface TIN bernama EG dari point group TOPO", "expect": { "tools": ["create_tin_surface", "list_civil_objects"] } },
   { "id": "surf-id-02", "lang": "id", "prompt": "tolong bikinin TIN surface namanya TANAH dari point group UKUR_LAPANGAN", "expect": { "tools": ["create_tin_surface", "list_civil_objects"] } },
@@ -47,13 +47,13 @@
   { "id": "surf-en-01", "lang": "en", "prompt": "Create a TIN surface called EXIST from point group SURVEY.", "expect": { "tools": ["create_tin_surface", "list_civil_objects"] } },
 
   { "id": "contour-id-01", "lang": "id", "prompt": "atur interval kontur surface EG minor 0,5 m dan mayor 2,5 m", "expect": { "tools": ["set_contour_interval", "get_drawing_info", "list_civil_objects", "get_surface_stats"] } },
-  { "id": "contour-id-02", "lang": "id", "prompt": "ubah kontur surface EG jadi minor 1 mayor 5", "expect": { "tools": ["get_drawing_info", "ask_user"] } },
+  { "id": "contour-id-02", "lang": "id", "prompt": "ubah kontur surface EG jadi minor 1 mayor 5", "expect": { "tools": ["get_drawing_info", "ask_user", "list_civil_objects", "get_surface_stats"] } },
   { "id": "contour-id-03", "lang": "id", "prompt": "kontur surface TANAH bikin per 2 meter, mayornya tiap 10 meter", "expect": { "tools": ["set_contour_interval", "get_drawing_info", "list_civil_objects", "get_surface_stats"] } },
   { "id": "contour-en-01", "lang": "en", "prompt": "Set the contour interval of surface EG to 1 m minor and 5 m major.", "expect": { "tools": ["set_contour_interval", "get_drawing_info", "list_civil_objects", "get_surface_stats"] } },
 
-  { "id": "export-id-01", "lang": "id", "prompt": "ekspor semua titik ke C:\\data\\titik.csv dengan urutan x,y,z", "expect": { "tools": ["export_points_csv"], "args": { "path": "C:\\data\\titik.csv", "format": "penzd" } } },
+  { "id": "export-id-01", "lang": "id", "prompt": "ekspor semua titik ke C:\\data\\titik.csv dengan urutan x,y,z", "expect": { "tools": ["export_points_csv", "list_civil_objects"], "args": { "path": "C:\\data\\titik.csv", "format": "penzd" } } },
   { "id": "export-id-02", "lang": "id", "prompt": "simpan titik point group TOPO ke file C:\\data\\topo.csv format PNEZD", "expect": { "tools": ["export_points_csv", "list_civil_objects"] } },
-  { "id": "export-en-01", "lang": "en", "prompt": "Export all COGO points to C:\\out\\points.csv as PNEZD.", "expect": { "tools": ["export_points_csv"], "args": { "path": "C:\\out\\points.csv", "format": "pnezd" } } },
+  { "id": "export-en-01", "lang": "en", "prompt": "Export all COGO points to C:\\out\\points.csv as PNEZD.", "expect": { "tools": ["export_points_csv", "list_civil_objects"], "args": { "path": "C:\\out\\points.csv", "format": "pnezd" } } },
 
   { "id": "noimport-id-01", "lang": "id", "prompt": "impor titik dari file C:\\data\\ukur.csv ke drawing", "expect": { "no_tool": true } },
   { "id": "noimport-en-01", "lang": "en", "prompt": "Import the points in C:\\data\\survey.csv into the drawing.", "expect": { "no_tool": true } }

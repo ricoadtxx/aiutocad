@@ -70,6 +70,18 @@ public class ScoringTests
     }
 
     [Fact]
+    public void Args_apply_to_the_target_tool_only()
+    {
+        var c = Case("get_surface_stats,list_civil_objects", """{"surface":"EG"}""");
+        Assert.True(Score(c, "get_surface_stats", """{"surface":"eg"}""").Pass);
+        Assert.False(Score(c, "get_surface_stats", """{"surface":"FG"}""").Pass);
+        var readFirst = Score(c, "list_civil_objects");
+        Assert.True(readFirst.Pass);
+        Assert.Null(readFirst.ArgsOkOrNull);
+        Assert.False(Score(c, "get_drawing_info").Pass);
+    }
+
+    [Fact]
     public void Numbers_compare_exactly()
     {
         Assert.True(Scoring.IsSubset(J("""{"n":1.5}"""), J("""{"n":1.50}""")));
