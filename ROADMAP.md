@@ -43,16 +43,18 @@ Exit criteria:
 ### v0.2 — Survey tools
 Tools for drawings that already exist: TIN surface from an existing point group, surface statistics, contour interval, area and volume, and export of points to CSV. AIUTOCAD does not import data into the drawing. The first write tools arrive here, with a confirmation card and single-step undo. Plain forms for routine tasks follow in v0.2.x. Plan (Indonesian): `docs/plan/v0.2-survei.md`.
 
-Delivered in v0.2.0:
-- [x] `create_tin_surface`: new TIN surface from an existing point group.
-- [x] `get_surface_stats`: elevation min/max/mean, 2D/3D area, point and triangle count.
-- [x] `set_contour_interval`: unit required and equal to the drawing unit; a new `AIUTOCAD ...` surface style, existing styles never edited.
-- [x] `export_points_csv`: PNEZD / PENZD, all points or one point group, overwrite only after confirmation, protection against spreadsheet formulas.
-- [x] Confirmation card (summary, object count, warnings) with Run and Cancel; one transaction per write, undone with one `U`.
-- [x] Central tolerance module in `Core` (length 1e-6 m, relative 1e-6).
-- [x] Benchmark suite v02 with the survey tools (qwen3:30b 97.9%, qwen3:14b 97.2%).
-- [x] Fixes after rc.1: long answers scroll to the end; the panel no longer reopens by itself at startup.
-
+Work done for v0.2.0 (2026-12-17, pull request in brackets):
+- [x] Plan written and approved by the owner: tool list, no data import, summary card as preview (graphic preview moves to v0.3), forms deferred to v0.2.x (#25).
+- [x] Spike in Civil 3D 2025 to prove the survey API: COGO points, point groups, TIN surface, statistics, contour style, volume surface, rollback on abort. Results in `docs/research/civil3d-survei-api.md` (#26, #27); spike code removed from main afterwards (#29).
+- [x] Core foundation: central tolerance module (length 1e-6 m, relative 1e-6, approved by the owner), drawing unit check from `INSUNITS`, CSV writer for points (#28).
+- [x] Write flow for all write tools: action plan, confirmation card with Run and Cancel, one transaction per write with single-step undo, refusal when the active drawing changed (#30).
+- [x] Scope change: CSV import parser removed after the owner decided AIUTOCAD only works on existing drawings; CSV export kept (#31).
+- [x] Four survey tools: `create_tin_surface`, `get_surface_stats`, `set_contour_interval`, `export_points_csv`, with validation, re-checks inside the transaction, and protection against spreadsheet formulas in exported descriptions. Owner manual tests 32 to 45 passed (#32).
+- [x] Benchmark suite v02 with the survey tools, a fairer scoring rule for read-first steps, and a system prompt rule so values are asked through the question card. Results: qwen3:30b 97.9%, qwen3:14b 97.2%, both within 3 points of the v01 baseline (#33).
+- [x] User documents for v0.2 (README, install guide, beta scenarios 13 to 18), changelog, version 0.2.0 (#34), and private release candidate `v0.2.0-rc.1`.
+- [x] Fixes from the owner's test of rc.1: long answers now scroll to the end; the panel no longer reopens by itself at startup. Manual tests 46 to 49 passed (#35). Private release candidate `v0.2.0-rc.2`.
+- [x] Roadmap updated (#36).
+- [x] Every pull request with new code was cross-reviewed by a second agent before merge; findings were fixed or answered in the pull request.
 Planned:
 - [ ] v0.2.1: `measure_area` and `compute_volume` (names and schemas wait for owner approval).
 - [ ] v0.2.x: plain forms for routine tasks.
