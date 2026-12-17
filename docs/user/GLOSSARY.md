@@ -29,3 +29,9 @@ Padanan istilah untuk teks UI. Terjemahan en di `Ui/Resources/Strings.en.resx` m
 | Ya / Tidak | Yes / No | pertanyaan konfirmasi |
 | satuan | unit | satuan ukur angka (m, ha, deg, ...) |
 | bilangan bulat | whole number | angka tanpa pecahan |
+| surface | surface | permukaan TIN/grid Civil 3D; istilah Civil 3D tidak diterjemahkan |
+| point group | point group | kelompok titik COGO |
+| titik | point | titik COGO |
+| interval kontur | contour interval | jarak elevasi antar garis kontur; minor = garis biasa, major = garis tebal |
+| gaya surface | surface style | style tampilan surface di Civil 3D |
+| berkas | file | file CSV/TXT hasil ekspor |

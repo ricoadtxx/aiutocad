@@ -62,4 +62,12 @@
   <data name="ConfirmStateStopped" xml:space="preserve"><value>Stopped.</value></data>
   <data name="ConfirmUnknownItem" xml:space="preserve"><value>(Details not available.)</value></data>
   <data name="PlanFileName" xml:space="preserve"><value>File: {0}</value></data>
+  <data name="PlanSurfaceName" xml:space="preserve"><value>Surface: {0}</value></data>
+  <data name="PlanPointGroup" xml:space="preserve"><value>Point group: {0} ({1} points)</value></data>
+  <data name="PlanContourInterval" xml:space="preserve"><value>Contour interval: minor {0}, major {1} {2}</value></data>
+  <data name="PlanNewStyle" xml:space="preserve"><value>New surface style: {0}</value></data>
+  <data name="PlanStyleUnchanged" xml:space="preserve"><value>The old style &quot;{0}&quot; stays unchanged.</value></data>
+  <data name="PlanPointCount" xml:space="preserve"><value>Points: {0}</value></data>
+  <data name="PlanFileOverwrite" xml:space="preserve"><value>The file {0} already exists and will be replaced. Its current content is lost.</value></data>
+  <data name="PlanStyleReused" xml:space="preserve"><value>The existing style &quot;{0}&quot; is reused as it is, not changed.</value></data>
 </root>

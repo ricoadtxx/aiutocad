@@ -6,6 +6,14 @@ namespace Aiutocad.Core.Tools;
 public static class ActionPlanKeys
 {
     public const string FileName = "PlanFileName";
+    public const string SurfaceName = "PlanSurfaceName";
+    public const string PointGroup = "PlanPointGroup";
+    public const string ContourInterval = "PlanContourInterval";
+    public const string NewStyle = "PlanNewStyle";
+    public const string StyleUnchanged = "PlanStyleUnchanged";
+    public const string PointCount = "PlanPointCount";
+    public const string StyleReused = "PlanStyleReused";
+    public const string FileOverwrite = "PlanFileOverwrite";
 }
 
 /// <summary>One line of a plan. Key is a resource key (starts with "Plan"); Args are already formatted (invariant) strings.</summary>
