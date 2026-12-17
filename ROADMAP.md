@@ -64,6 +64,14 @@ Exit criteria:
 ### v0.3 — 2D drawing with preview and confirmation
 Polyline, circle, text, grid and dimension tools. Every write tool shows a preview (transient graphics), asks for confirmation, runs on the main thread under a `DocumentLock`, and undoes in one step. `pick_in_drawing` lets the user choose points or objects instead of typing coordinates.
 
+To do (tool names and schemas are proposals until the owner approves them, AGENTS.md §14):
+- [ ] Plan document `docs/plan/v0.3-gambar-2d.md` with the tool list, parameters and limits, approved by the owner.
+- [ ] Graphic preview with transient graphics before the confirmation card, cleared on Run, Cancel, Stop and drawing switch.
+- [ ] `pick_in_drawing` in the `ask_user` card: pick a point or objects in the drawing; the lock is taken only while picking, never while waiting for the model.
+- [ ] Write tools for polyline, circle, text, grid and dimension, each validated (units explicit, layer exists, sane ranges) before preview.
+- [ ] Geometry built by code in `Core` with property-based tests (no invalid geometry, no silent unit change).
+- [ ] System prompt and benchmark suite v03 with drawing requests, ambiguous requests and requests that must still be refused.
+- [ ] User guide, beta scenarios and manual test steps for the drawing tools.
 Exit criteria:
 - Every write tool has tests for parameter validation, preview, cancel and single-step undo.
 - No drawing corruption reported by the beta tester.
@@ -72,6 +80,13 @@ Exit criteria:
 ### v0.4 — 3D and parametric objects
 3D polyline, extrude, box and set-elevation tools, plus parametric templates where the LLM fills parameters and our code builds the geometry: drainage channel, box culvert, survey marker. Router that loads only 5–8 tools per category so small local models stay accurate.
 
+To do (tool names and schemas are proposals until the owner approves them):
+- [ ] Plan document `docs/plan/v0.4-3d-parametrik.md`, approved by the owner.
+- [ ] Router: an intent step picks a category, and the model sees only 5–8 tools of that category; measured with the benchmark before and after.
+- [ ] 3D tools: 3D polyline, extrude, box, set elevation, with preview, confirmation and single-step undo.
+- [ ] Parametric templates: drainage channel, box culvert, survey marker. The model fills parameters, code builds the solids, and a reference parameter set checks size and orientation.
+- [ ] Clarifying questions for ambiguous 3D requests such as "make this siteplan 3D" (which layers, which heights), within the 4-question limit.
+- [ ] Benchmark suite v04 and a regression check against the earlier suites (limit 3 percentage points).
 Exit criteria:
 - Benchmark accuracy does not regress by more than 3 percentage points against the recorded baseline (review this number when the baseline exists).
 - Templates produce valid, correctly oriented solids on the reference parameter set.
