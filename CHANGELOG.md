@@ -3,10 +3,10 @@
 Perubahan yang terlihat pengguna dicatat di sini.
 
 ## [Unreleased]
-- Kartu pertanyaan diperbarui: berbingkai dengan latar sendiri, tombol Kirim biru, kotak pilihan dan centang ikut tema, dan kartu yang selesai menampilkan ikon serta status.
-- Bilah atas menampilkan titik status berwarna di samping teks status, tombol Segarkan berupa ikon, dan tombol Kirim berganti Hentikan selama AIUTOCAD menjawab.
 
 ## [0.1.1]
+- Kartu pertanyaan diperbarui: berbingkai dengan latar sendiri, tombol Kirim biru, kotak pilihan dan centang ikut tema, dan kartu yang selesai menampilkan ikon serta status.
+- Bilah atas menampilkan titik status berwarna di samping teks status, tombol Segarkan berupa ikon, dan tombol Kirim berganti Hentikan selama AIUTOCAD menjawab.
 - Panel obrolan kini mengikuti tema warna AutoCAD (gelap/terang) dan berganti otomatis saat tema AutoCAD diubah; mode kontras tinggi Windows memakai warna sistem.
 - Tampilan pesan diperbarui: jawaban berlabel **AIUTOCAD** (biru, tebal) dalam gelembung di kiri, pesan Anda di kanan, huruf pesan lebih besar, kotak input 3 sampai 10 baris, dan scrollbar mengikuti tema.
 - Panel lebih besar saat pertama dibuka (440 x 680 px, minimum 360 x 500 px) dan isinya menyesuaikan lebar panel tanpa terpotong.
