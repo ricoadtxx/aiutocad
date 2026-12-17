@@ -27,6 +27,16 @@ public class ResourceTests
             && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"))
         .Select(File.ReadAllText));
 
+    // Plan keys are produced by Core code (string literals "Plan..."); the Ui only looks them up.
+    private static string CoreSource() => string.Join("\n", Directory
+        .EnumerateFiles(Path.Combine(Root, "Core"), "*.cs", SearchOption.AllDirectories)
+        .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
+            && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"))
+        .Select(File.ReadAllText));
+
+    private static List<string> PlanLiterals() =>
+        [.. Regex.Matches(CoreSource(), "\"(Plan[A-Za-z0-9]+)\"").Select(m => m.Groups[1].Value).Distinct()];
+
     [Fact]
     public void Id_dan_en_punya_set_kunci_sama()
     {
@@ -48,7 +58,8 @@ public class ResourceTests
     public void Setiap_kunci_terpakai_di_kode_atau_xaml()
     {
         var src = UiSource();
-        var unused = Load("Strings.resx").Keys.Where(k => !src.Contains($"\"{k}\"") && !src.Contains($"Texts[{k}]")).ToList();
+        var plan = PlanLiterals();
+        var unused = Load("Strings.resx").Keys.Where(k => !src.Contains($"\"{k}\"") && !src.Contains($"Texts[{k}]") && !plan.Contains(k)).ToList();
         Assert.True(unused.Count == 0, $"Kunci tidak terpakai: {string.Join(", ", unused)}");
     }
 
@@ -59,6 +70,15 @@ public class ResourceTests
         var keys = Load("Strings.resx").Keys.ToHashSet();
         var used = Regex.Matches(src, """Texts(?:\.Format\(|\[)"(\w+)"|Texts\[(\w+)\]""")
             .Select(m => m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value).Distinct().ToList();
+        Assert.NotEmpty(used);
+        Assert.All(used, k => Assert.Contains(k, keys));
+    }
+
+    [Fact]
+    public void Setiap_kunci_Plan_di_Core_ada_di_resource()
+    {
+        var keys = Load("Strings.resx").Keys.ToHashSet();
+        var used = PlanLiterals();
         Assert.NotEmpty(used);
         Assert.All(used, k => Assert.Contains(k, keys));
     }

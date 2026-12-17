@@ -10,6 +10,7 @@
         <ResourceDictionary.MergedDictionaries>
             <ResourceDictionary Source="../Themes/Controls.xaml"/>
             <ResourceDictionary Source="AskUserCard.xaml"/>
+            <ResourceDictionary Source="ConfirmCard.xaml"/>
         </ResourceDictionary.MergedDictionaries>
         <Style x:Key="RoleLabel" TargetType="TextBlock">
             <Setter Property="FontSize" Value="13"/>
@@ -38,6 +39,9 @@
             <Setter Property="TextWrapping" Value="Wrap"/>
             <Style.Triggers>
                 <DataTrigger Binding="{Binding Kind}" Value="Ask">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Kind}" Value="Confirm">
                     <Setter Property="Visibility" Value="Collapsed"/>
                 </DataTrigger>
                 <DataTrigger Binding="{Binding Kind}" Value="Error">
@@ -207,6 +211,7 @@
                                 <TextBlock Style="{StaticResource RoleLabel}"/>
                                 <TextBox Style="{StaticResource MessageText}" Text="{Binding Text, Mode=OneWay}"/>
                                 <ContentControl Content="{Binding Card}" IsTabStop="False"/>
+                                <ContentControl Content="{Binding Confirm}" IsTabStop="False"/>
                             </StackPanel>
                         </Border>
                     </Grid>

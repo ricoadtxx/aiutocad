@@ -53,4 +53,13 @@
   <data name="AskStateAnswered" xml:space="preserve"><value>Sudah dijawab.</value></data>
   <data name="AskStateCancelled" xml:space="preserve"><value>Dibatalkan.</value></data>
   <data name="AskStateStopped" xml:space="preserve"><value>Dihentikan.</value></data>
+  <data name="ConfirmTitle" xml:space="preserve"><value>Konfirmasi aksi</value></data>
+  <data name="ConfirmRun" xml:space="preserve"><value>Jalankan</value></data>
+  <data name="ConfirmObjectCount" xml:space="preserve"><value>{0} objek akan ditulis ke drawing.</value></data>
+  <data name="ConfirmWarningsTitle" xml:space="preserve"><value>Perhatian</value></data>
+  <data name="ConfirmStateConfirmed" xml:space="preserve"><value>Dijalankan.</value></data>
+  <data name="ConfirmStateCancelled" xml:space="preserve"><value>Dibatalkan.</value></data>
+  <data name="ConfirmStateStopped" xml:space="preserve"><value>Dihentikan.</value></data>
+  <data name="ConfirmUnknownItem" xml:space="preserve"><value>(Rincian tidak tersedia.)</value></data>
+  <data name="PlanFileName" xml:space="preserve"><value>Berkas: {0}</value></data>
 </root>

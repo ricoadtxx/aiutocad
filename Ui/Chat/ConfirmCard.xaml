@@ -1,0 +1,69 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:chat="clr-namespace:Aiutocad.Ui.Chat">
+    <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
+
+    <Style x:Key="ConfirmStateIcon" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+        <Setter Property="Margin" Value="0,0,6,0"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Foreground" Value="{DynamicResource Aiu.MutedForeground}"/>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding State}" Value="Confirmed">
+                <Setter Property="Text" Value="&#xE73E;"/>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding State}" Value="Cancelled">
+                <Setter Property="Text" Value="&#xE711;"/>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding State}" Value="Stopped">
+                <Setter Property="Text" Value="&#xE71A;"/>
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <DataTemplate DataType="{x:Type chat:ConfirmCardViewModel}">
+        <Border Background="{DynamicResource Aiu.CardBackground}" BorderBrush="{DynamicResource Aiu.Border}"
+                BorderThickness="1" CornerRadius="6" Padding="10" Margin="0,2"
+                AutomationProperties.Name="{Binding Texts[ConfirmTitle]}">
+            <StackPanel>
+                <TextBlock FontWeight="Bold" Margin="0,0,0,4" Text="{Binding Texts[ConfirmTitle]}"/>
+                <ItemsControl ItemsSource="{Binding Summary}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Margin="0,1" TextWrapping="Wrap" Text="{Binding}"/>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Margin="0,4,0,0" TextWrapping="Wrap" Text="{Binding ObjectCountText}"/>
+                <StackPanel Margin="0,6,0,0" Visibility="{Binding HasWarnings, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock FontWeight="SemiBold" Foreground="{DynamicResource Aiu.ErrorForeground}"
+                               Text="{Binding Texts[ConfirmWarningsTitle]}"/>
+                    <ItemsControl ItemsSource="{Binding Warnings}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" Margin="0,1">
+                                    <chat:IconGlyph FontFamily="Segoe MDL2 Assets" Margin="0,0,6,0" VerticalAlignment="Top"
+                                                    Foreground="{DynamicResource Aiu.ErrorForeground}" Text="&#xE7BA;"/>
+                                    <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Aiu.ErrorForeground}" Text="{Binding}"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,8,0,0"
+                            Visibility="{Binding IsOpen, Converter={StaticResource BoolToVisibility}}">
+                    <Button Style="{DynamicResource PrimaryButton}" Padding="12,3" Command="{Binding RunCommand}"
+                            Content="{Binding Texts[ConfirmRun]}" AutomationProperties.Name="{Binding Texts[ConfirmRun]}"/>
+                    <Button Padding="12,3" Margin="6,0,0,0" Command="{Binding CancelCommand}" Content="{Binding Texts[AskCancel]}"
+                            AutomationProperties.Name="{Binding Texts[AskCancel]}"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,8,0,0"
+                            Visibility="{Binding IsClosed, Converter={StaticResource BoolToVisibility}}">
+                    <chat:IconGlyph Style="{StaticResource ConfirmStateIcon}"/>
+                    <TextBlock FontStyle="Italic" Foreground="{DynamicResource Aiu.MutedForeground}" Text="{Binding StateText}"
+                               TextWrapping="Wrap" VerticalAlignment="Center"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+</ResourceDictionary>

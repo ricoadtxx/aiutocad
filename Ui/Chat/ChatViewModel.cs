@@ -14,7 +14,7 @@ namespace Aiutocad.Ui.Chat;
 /// Runs on the WPF/AutoCAD main thread, so nothing here uses ConfigureAwait(false) or blocks:
 /// the tool executor must be called on this thread (ADR-002).
 /// </summary>
-public sealed class ChatViewModel : INotifyPropertyChanged
+public sealed class ChatViewModel : INotifyPropertyChanged, IUserConfirmation
 {
     private static readonly TimeSpan FlushInterval = TimeSpan.FromMilliseconds(75);
 
@@ -302,6 +302,25 @@ public sealed class ChatViewModel : INotifyPropertyChanged
         Flush();
         _assistant = null;
         Messages.Add(new ChatItem(MessageKind.Ask, "", card));
+        try
+        {
+            return await card.Completion.WaitAsync(ct);
+        }
+        catch (OperationCanceledException)
+        {
+            card.Stop(); // closes the card (no-op if it was already answered)
+            throw;
+        }
+    }
+
+    /// <summary>Shows the confirmation card and waits for it; no lock, no timeout. Stop closes the card and throws.</summary>
+    public async Task<bool> ConfirmAsync(ActionPlan plan, CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested(); // no stopped card for a turn that was already stopped
+        var card = new ConfirmCardViewModel(plan, Texts);
+        Flush();
+        _assistant = null;
+        Messages.Add(new ChatItem(MessageKind.Confirm, "", confirm: card));
         try
         {
             return await card.Completion.WaitAsync(ct);

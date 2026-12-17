@@ -23,6 +23,8 @@ Padanan istilah untuk teks UI. Terjemahan en di `Ui/Resources/Strings.en.resx` m
 | jawaban | answer | isian pengguna pada kartu |
 | Kirim jawaban | Send answer | tombol kartu |
 | Batal | Cancel | tombol kartu; membatalkan pertanyaan |
+| Jalankan | Run | tombol kartu konfirmasi; menjalankan aksi yang direncanakan |
+| kartu konfirmasi | confirmation card | kartu rencana aksi sebelum menulis ke drawing |
 | Lainnya | Other | isian ketik sendiri pada pilihan |
 | Ya / Tidak | Yes / No | pertanyaan konfirmasi |
 | satuan | unit | satuan ukur angka (m, ha, deg, ...) |
