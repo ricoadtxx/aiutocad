@@ -57,6 +57,16 @@ public static class Units
         return text is not null && Known.TryGetValue(text.Trim(), out unit);
     }
 
+    /// <summary>Metric length symbol for an AutoCAD INSUNITS code (4 mm, 5 cm, 6 m, 7 km). Null for anything else (unitless, imperial, unknown): the caller must refuse, never guess.</summary>
+    public static string? LengthSymbolForInsunits(int code) => code switch
+    {
+        4 => "mm",
+        5 => "cm",
+        6 => "m",
+        7 => "km",
+        _ => null,
+    };
+
     public static bool IsImperial(string? text) => text is not null && Imperial.Contains(text.Trim());
 
     /// <summary>
