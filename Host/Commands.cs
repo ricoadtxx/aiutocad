@@ -61,7 +61,9 @@ public sealed class Commands
         {
             tools.Add(t);
         }
-        var vm = new ChatViewModel(llm, tools, new HostToolExecutor(), new SettingsStore(SettingsStore.DefaultPath), TimeProvider.System);
+        var executor = new HostToolExecutor();
+        var vm = new ChatViewModel(llm, tools, executor, new SettingsStore(SettingsStore.DefaultPath), TimeProvider.System);
+        executor.Confirmation = vm;
         var palette = new PaletteSet(vm.Texts["PanelTitle"], PaletteId)
         {
             MinimumSize = new System.Drawing.Size(360, 500),

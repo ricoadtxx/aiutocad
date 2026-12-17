@@ -10,10 +10,11 @@ public enum MessageKind
     Error,
     Info,
     Ask,
+    Confirm,
 }
 
-/// <summary>A chat line. Kind Ask carries an ask_user <see cref="Card"/> (shown by a DataTemplate) instead of text.</summary>
-public sealed class ChatItem(MessageKind kind, string text, AskUserCardViewModel? card = null) : INotifyPropertyChanged
+/// <summary>A chat line. Kind Ask carries an ask_user <see cref="Card"/>, kind Confirm a <see cref="Confirm"/> card (shown by DataTemplates) instead of text.</summary>
+public sealed class ChatItem(MessageKind kind, string text, AskUserCardViewModel? card = null, ConfirmCardViewModel? confirm = null) : INotifyPropertyChanged
 {
     private string _text = text;
 
@@ -22,6 +23,8 @@ public sealed class ChatItem(MessageKind kind, string text, AskUserCardViewModel
     public MessageKind Kind { get; } = kind;
 
     public AskUserCardViewModel? Card { get; } = card;
+
+    public ConfirmCardViewModel? Confirm { get; } = confirm;
 
     public string Text
     {

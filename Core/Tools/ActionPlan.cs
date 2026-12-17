@@ -1,0 +1,57 @@
+using System.Text.RegularExpressions;
+
+namespace Aiutocad.Core.Tools;
+
+/// <summary>Plan keys that tools use; the Ui looks them up in its resources (Core holds no UI text).</summary>
+public static class ActionPlanKeys
+{
+    public const string FileName = "PlanFileName";
+}
+
+/// <summary>One line of a plan. Key is a resource key (starts with "Plan"); Args are already formatted (invariant) strings.</summary>
+public sealed record PlanItem
+{
+    private static readonly Regex KeyPattern = new(@"^Plan[A-Za-z0-9]+\z", RegexOptions.CultureInvariant);
+
+    public PlanItem(string key, IReadOnlyList<string> args)
+    {
+        ArgumentNullException.ThrowIfNull(args);
+        if (key is null || !KeyPattern.IsMatch(key))
+        {
+            throw new ArgumentException($"Plan key must match Plan[A-Za-z0-9]+: '{key}'.", nameof(key));
+        }
+        Key = key;
+        Args = args;
+    }
+
+    public string Key { get; }
+
+    public IReadOnlyList<string> Args { get; }
+}
+
+/// <summary>What a writing tool will do, shown to the user before it runs (preview + confirmation, AGENTS.md section 6).</summary>
+public sealed record ActionPlan
+{
+    public ActionPlan(string tool, int objectCount, IReadOnlyList<PlanItem> facts, IReadOnlyList<PlanItem> warnings)
+    {
+        ArgumentNullException.ThrowIfNull(facts);
+        ArgumentNullException.ThrowIfNull(warnings);
+        if (string.IsNullOrWhiteSpace(tool))
+        {
+            throw new ArgumentException("Tool name is empty.", nameof(tool));
+        }
+        ArgumentOutOfRangeException.ThrowIfNegative(objectCount);
+        Tool = tool;
+        ObjectCount = objectCount;
+        Facts = facts;
+        Warnings = warnings;
+    }
+
+    public string Tool { get; }
+
+    public int ObjectCount { get; }
+
+    public IReadOnlyList<PlanItem> Facts { get; }
+
+    public IReadOnlyList<PlanItem> Warnings { get; }
+}
