@@ -61,12 +61,12 @@ Teks yang dilihat pengguna:
 ## 5. Reuse vs tulis sendiri
 Wajib pakai (jangan tulis ulang):
 - Semua operasi drawing, COGO point, surface, alignment, profile: API .NET AutoCAD dan Civil 3D.
-- JSON: `System.Text.Json`. Validasi parameter tool memakai record C# bertipe dan validator kita di `Core` (aturan satuan/rentang perlu ditulis sendiri). Parser CSV titik (PNEZD) ditulis sederhana di `Core`. Tahap awal tanpa library schema, CSV, atau Excel (ekspor CSV dulu). Bila nanti perlu, tiap paket lewat ADR dan lisensinya diperiksa dulu. Kandidat: JsonSchema.Net (MIT, tapi baca syarat biner rilisnya), CsvHelper dan ClosedXML (lisensi belum diverifikasi).
+- JSON: `System.Text.Json`. Validasi parameter tool memakai record C# bertipe dan validator kita di `Core` (aturan satuan/rentang perlu ditulis sendiri). Tidak ada impor data ke drawing (keputusan pemilik 2026-12-17); penulis CSV ekspor titik ditulis sederhana di `Core`. Tahap awal tanpa library schema, CSV, atau Excel (ekspor CSV dulu). Bila nanti perlu, tiap paket lewat ADR dan lisensinya diperiksa dulu. Kandidat: JsonSchema.Net (MIT, tapi baca syarat biner rilisnya), CsvHelper dan ClosedXML (lisensi belum diverifikasi).
 - Klien MCP/server (bila jalur B): SDK C# resmi, lewat ADR.
 
 Memang harus ditulis sendiri (inti diferensiasi):
 - Registry tool dan definisi schema, loop agen, router niat, prompt sistem, konteks ringkas drawing.
-- Panel chat dan form non-chat untuk tugas berulang (impor titik, dst.).
+- Panel chat dan form non-chat untuk tugas berulang (surface, ekspor titik, dst.).
 - Preview/konfirmasi/undo, marshaling main thread, validasi satuan dan CRS.
 - Tool parametrik (saluran, culvert, patok, dst.) dan benchmark model.
 
@@ -87,7 +87,7 @@ Risiko lisensi (bahas di ADR-005, bukan nasihat hukum): lisensi ObjectARX SDK ti
   - Jangan memegang `DocumentLock` selama menunggu jawaban. Lock hanya diambil saat tool penulis dieksekusi.
   - Pengguna selalu bisa menjawab bebas (ketik sendiri), membatalkan, atau mengubah jawaban sebelum konfirmasi akhir.
   - Aksi penulisan setelah dialog tetap lewat preview, kartu konfirmasi (ringkasan aksi dan jumlah objek terdampak), dan satu transaksi.
-- Siteplan sebagai objek DWG (polyline, hatch, teks, layer) didukung. Siteplan berupa gambar/PDF di luar lingkup awal (butuh model vision dan kalibrasi skala), tolak dengan penjelasan dan sarankan menjiplak dulu atau fitur impor raster terpisah.
+- Siteplan sebagai objek DWG (polyline, hatch, teks, layer) didukung. Siteplan berupa gambar/PDF di luar lingkup awal (butuh model vision dan kalibrasi skala), tolak dengan penjelasan dan sarankan menjiplak dulu ke drawing.
 - Operasi baru wajib punya property-based test untuk logika geometri di `Core` (input acak tidak boleh menghasilkan geometri invalid atau mengubah satuan diam-diam).
 - Tool survei yang diekspor/dihitung (luas, volume, kontur) dibandingkan dengan data referensi bernilai diketahui dalam test.
 
@@ -150,7 +150,7 @@ Tulis di `docs/sessions/YYYY-MM-DD-<topik>.md` (gaya caveman, maks 15 baris): tu
 
 ## 12. Peran agen
 - Claude Code: perancangan, implementasi modul inti (`Core`, `Llm`, `Tools`), refactor besar, ADR, SPEC.
-- Gemini: implementasi modul pendukung (impor/ekspor data, form non-chat), test tambahan, benchmark, dokumentasi, review silang pekerjaan Claude.
+- Gemini: implementasi modul pendukung (ekspor data, form non-chat), test tambahan, benchmark, dokumentasi, review silang pekerjaan Claude.
 - Aturan: agen yang menulis kode tidak jadi satu-satunya reviewer kodenya. Tukar peran per PR.
 - Delegasi di dalam Claude Code: coding dan tugas repetitif ke subagen Sonnet (effort medium); Opus merancang, menulis brief, membaca diff, menjalankan gerbang, commit, dan membuka PR. Subagen tidak menulis ke git.
 - Batas agen lain: agen headless hanya me-review kecuali pemilik menyetujui izin menulis. Agen tanpa akses AutoCAD tidak menjalankan test `RequiresAutoCAD` dan tidak commit.

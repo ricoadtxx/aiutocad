@@ -29,10 +29,10 @@ Exit criteria:
 - Minimum hardware for a 14B model is measured and written to `docs/user/`.
 
 ### v0.2 — Survey tools
-Import survey points from CSV (PNEZD) into COGO points, TIN surface from points, contours, area and volume, and export of points and tables to CSV. Every tool is reachable from both the chat and a plain form, because routine tasks are faster in a form.
+Tools for drawings that already exist: TIN surface from an existing point group, surface statistics, contour interval, area and volume, and export of points to CSV. AIUTOCAD does not import data into the drawing. The first write tools arrive here, with a confirmation card and single-step undo. Plain forms for routine tasks follow in v0.2.x. Plan (Indonesian): `docs/plan/v0.2-survei.md`.
 
 Exit criteria:
-- Area, volume and contour results match reference datasets with known values, within the tolerance defined in the central tolerance module.
+- Area, volume and surface statistics match reference datasets with known values, within the tolerance defined in the central tolerance module.
 - Unit or CRS mistakes are rejected by validation, not passed on silently (tested).
 - Property-based tests cover the geometry logic in `Core`.
 
@@ -56,7 +56,7 @@ A separate build for AutoCAD / Civil 3D 2027 and newer (needs an ADR and owner a
 
 ## Not planned
 - AutoCAD / Civil 3D 2024 and older, other operating systems.
-- Siteplans that exist only as images or PDFs (needs a vision model and scale calibration). Trace them into the drawing first, or propose a separate raster import feature.
+- Siteplans that exist only as images or PDFs (needs a vision model and scale calibration). Trace them into the drawing first.
 - Executing code (C#, LISP, scripts) written by the LLM.
 
 ## Where a .NET / AutoCAD developer can help
