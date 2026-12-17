@@ -1,4 +1,4 @@
-# Memasang AIUTOCAD (v0.1)
+# Memasang AIUTOCAD (v0.2)
 
 AIUTOCAD adalah panel obrolan AI di Civil 3D. Model bahasa berjalan lokal lewat Ollama di komputer Anda.
 
@@ -13,11 +13,11 @@ AIUTOCAD adalah panel obrolan AI di Civil 3D. Model bahasa berjalan lokal lewat 
 2. Hitung hash zip di PowerShell, lalu cocokkan dengan isi berkas `.sha256`:
 
 ```powershell
-(Get-FileHash -Algorithm SHA256 .\aiutocad-0.1.0.zip).Hash.ToLower()
-Get-Content .\aiutocad-0.1.0.zip.sha256
+(Get-FileHash -Algorithm SHA256 .\aiutocad-0.2.0.zip).Hash.ToLower()
+Get-Content .\aiutocad-0.2.0.zip.sha256
 ```
 
-Jika Windows menandai zip sebagai hasil unduhan dan skrip diblokir, jalankan `Unblock-File .\aiutocad-0.1.0.zip` sebelum mengekstrak.
+Jika Windows menandai zip sebagai hasil unduhan dan skrip diblokir, jalankan `Unblock-File .\aiutocad-0.2.0.zip` sebelum mengekstrak.
 
 ## Pasang
 1. Ekstrak zip ke folder biasa (misalnya di Downloads).
@@ -37,9 +37,10 @@ Penguji beta: lanjutkan ke `BETA-TEST.md` setelah memasang.
 2. Jalankan Civil 3D 2025/2026. Plugin dimuat otomatis saat startup (belum diuji di Civil 3D asli; lihat uji beta).
 3. Ketik perintah `AIUTOCAD` untuk membuka panel obrolan.
 
-## Batasan v0.1
-- Semua tool hanya membaca (info drawing, layer, jumlah objek, objek Civil 3D). v0.1 tidak mengubah drawing Anda.
-- Belum ada tool menggambar.
+## Batasan v0.2
+- Tool yang mengubah drawing hanya membuat TIN surface dan mengatur interval kontur (lewat gaya surface baru). Setiap perubahan didahului kartu konfirmasi dan bisa dibatalkan dengan satu `U`.
+- Ekspor titik menulis berkas di luar drawing; berkas yang sudah ada hanya ditimpa setelah Anda setuju.
+- Belum ada tool menggambar, menghapus, menghitung luas atau volume, dan tidak ada impor data.
 
 ## Privasi
 Semua inferensi berjalan lokal. Tidak ada data drawing atau percakapan yang dikirim keluar dari komputer Anda.

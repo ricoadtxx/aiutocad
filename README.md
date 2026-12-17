@@ -2,28 +2,33 @@
 
 A chat assistant inside AutoCAD and Civil 3D that runs on a local AI model. You describe what you want in plain language; the plugin picks a safe, predefined tool, asks you about anything unclear, shows a preview, and only then changes your drawing.
 
-> **Status: v0.1.1 is in beta (release candidate `v0.1.1-rc.1`, private).** It reads your drawing and answers questions about it; it does not change the drawing yet. See the [roadmap](ROADMAP.md).
+> **Status: v0.2.0 is in beta (private release candidate).** It reads your drawing, and since v0.2 it can build TIN surfaces, set contour intervals and export points, always after you confirm. See the [roadmap](ROADMAP.md).
 
-## What v0.1 can do
+## What it can do
 
-- **Chat panel.** Type `AIUTOCAD` in AutoCAD / Civil 3D to open a dockable chat panel. The interface is in Indonesian or English, and the assistant replies in the language of your last message. Answers stream in as they are written; **Stop** ends an answer at any time. Since v0.1.1 the panel follows AutoCAD's dark or light color theme, and replies appear in bubbles labelled **AIUTOCAD**.
-- **Read your drawing (read-only).** The assistant can call four tools, none of which change the drawing:
+- **Chat panel.** Type `AIUTOCAD` in AutoCAD / Civil 3D to open a dockable chat panel. The interface is in Indonesian or English, and the assistant replies in the language of your last message. Answers stream in as they are written; **Stop** ends an answer at any time. The panel follows AutoCAD's dark or light color theme, and replies appear in bubbles labelled **AIUTOCAD**.
+- **Read your drawing (read-only).** These tools never change the drawing:
   - `get_drawing_info`: file name, drawing units, extents, total object count, and whether a Civil 3D coordinate system is set (with its code).
   - `list_layers`: layers with color, on/off, frozen, locked, and object count.
   - `count_objects`: object counts per type or per layer.
   - `list_civil_objects`: Civil 3D surfaces, alignments and point groups.
+  - `get_surface_stats` (v0.2): elevation min/max/mean, 2D and 3D area, point and triangle count of a surface.
 
   Long lists are capped at 200 items; the assistant then says how many there are in total.
+- **Survey tools (v0.2).** AIUTOCAD works on drawings that already exist; it does not import data.
+  - `create_tin_surface`: a new TIN surface from an existing point group (at least 3 points). The surface name must be new.
+  - `set_contour_interval`: minor and major contour interval of a surface. The unit is required and must be the drawing's unit; nothing is converted. Major must be a whole multiple of minor. AIUTOCAD creates a new surface style named `AIUTOCAD <surface> <minor>-<major> <unit>` from the current style and assigns it; your existing styles are never edited.
+  - `export_points_csv`: COGO points (all, or one point group) to a `.csv` or `.txt` file, in PNEZD or PENZD order. Every line starts with the point number; PENZD gives X, Y, Z order. The drawing is not changed. An existing file is replaced only if you say so.
+- **Confirm before change.** Every action that changes the drawing, or replaces a file, first shows a confirmation card: what will happen, how many objects, and any warnings. Nothing changes until you press **Run**; **Cancel** stops it. A drawing change is one step, so one `U` undoes it.
 - **Questions back to you.** When a request is unclear, the assistant shows a question card instead of guessing: single choice, multiple choice, a number (metric units, comma or dot as the decimal separator), free text, or yes/no. At most 4 questions per card. You can always type your own answer or cancel.
 - **Install as a bundle.** A zip with `install.ps1` / `uninstall.ps1` puts the plugin in the `ApplicationPlugins` folder so Civil 3D 2025 / 2026 loads it at startup. See [docs/user/INSTALL.md](docs/user/INSTALL.md).
 - **Beta kit.** [docs/user/BETA-TEST.md](docs/user/BETA-TEST.md) lists the test scenarios and a feedback template. `hw-report.ps1` measures your hardware and model speed locally, without reading any drawing.
 
-Example questions: "berapa jumlah objek per layer?", "what units does this drawing use?", "list the surfaces in this drawing".
+Example requests: "berapa jumlah objek per layer?", "buat surface TIN bernama EG dari point group TOPO", "set the contour interval of surface EG to 1 m minor and 5 m major", "ekspor semua titik ke C:\data\titik.csv dengan urutan x,y,z".
 
-**Not in v0.1:** drawing or editing objects, surfaces, contours, area and volume calculation, and picking objects in the drawing from a question card. These come in later versions.
+**Not yet:** drawing or editing objects, area and volume calculation (planned for v0.2.1), importing data, a graphic preview, and picking objects in the drawing from a question card.
 
-**Model results** (31-case benchmark, first response only, 3 runs): `qwen3:30b` 100%, `qwen3:14b` 96.8%. Details in [docs/bench/README.md](docs/bench/README.md).
-
+**Model results** (48-case benchmark, first response only, 3 runs): `qwen3:30b` 97.9%, `qwen3:14b` 97.2%. Details in [docs/bench/README.md](docs/bench/README.md).
 ## What it will do
 
 - **Chat panel** docked in AutoCAD / Civil 3D, in Indonesian and English.
