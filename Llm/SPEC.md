@@ -19,7 +19,7 @@ Namespace `Aiutocad.Llm`.
 - `IUserConfirmation.ConfirmAsync(ActionPlan, ct)` (`Task<bool>`): meminta pengguna mengonfirmasi rencana tool penulis. true = Jalankan, false = Batal, Hentikan = `OperationCanceledException`. Diimplementasi Ui (`ChatViewModel`), dipakai executor di Host; loop agen tidak berubah dan tidak memanggilnya.
 - `ToolOutcome` (tertutup): `Completed(ToolResult)` atau `UserCancelled` (pengguna menekan batal di dialog atau kartu konfirmasi).
 - `AgentOptions(Model, Think?, MaxInvalidRetries=2, MaxRounds=10)`: divalidasi (Model terisi, retry >= 0, rounds >= 1). Nilai `MaxRounds` masih tebakan, tinjau setelah benchmark.
-- `SystemPrompt.Text`: prompt sistem (Inggris, untuk model); pemanggil menaruhnya sebagai pesan `System` pertama riwayat. Memuat aturan tool baca dulu, tool penulis menampilkan kartu konfirmasi dan pengguna yang memutuskan, batal = jangan ulangi penulisan yang sama, satuan dari pengguna atau drawing (tidak ditebak, tidak dikonversi sendiri), dan pertanyaan ke pengguna selalu lewat `ask_user`, bukan teks biasa.
+- `SystemPrompt.Text`: prompt sistem (Inggris, untuk model); pemanggil menaruhnya sebagai pesan `System` pertama riwayat. Memuat aturan tool baca dulu, tool penulis menampilkan kartu konfirmasi dan pengguna yang memutuskan, batal = jangan ulangi penulisan yang sama, satuan dari pengguna atau drawing (tidak ditebak, tidak dikonversi sendiri), dan nilai yang dibutuhkan tugas ditanyakan lewat `ask_user`, bukan pertanyaan teks biasa.
 - `AgentEvent` (tertutup): `AgentThinking`, `AgentContent`, `ToolRejected(Name, Errors)`, `ToolStarted(Tool, Parameters)`, `ToolFinished(Tool, Result)`, `AgentFinished(AgentStopReason)`.
 - `AgentStopReason`: `Completed`, `UserCancelled`, `RetryLimitReached`, `RoundLimitReached`.
 

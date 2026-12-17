@@ -35,16 +35,18 @@ Kondisi sama dengan baseline, kecuali daftar tool sekarang sembilan (`ask_user`,
 
 | Model | Lulus | Bahasa Indonesia | Bahasa Inggris | 30 kasus lama v01 | Latensi p50 | Latensi p90 |
 |---|---|---|---|---|---|---|
-| qwen3:30b | 99,3% (143/144) | 100% (102/102) | 97,6% (41/42) | 100% (90/90) | 1,8 dtk | 4,6 dtk |
-| qwen3:14b | 96,5% (139/144) | 98,0% (100/102) | 92,9% (39/42) | 94,4% (85/90) | 2,9 dtk | 7,8 dtk |
+| qwen3:30b | 97,9% (141/144) | 99,0% (101/102) | 95,2% (40/42) | 98,9% (89/90) | 1,8 dtk | 4,4 dtk |
+| qwen3:14b | 97,2% (140/144) | 99,0% (101/102) | 92,9% (39/42) | 95,6% (86/90) | 2,9 dtk | 6,3 dtk |
+
+Pada 30 kasus lama v01, baseline di kasus yang sama: qwen3:30b 100% (90/90), qwen3:14b 97,8% (88/90). Penurunan 1,1 dan 2,2 poin, di bawah batas regresi 3 poin AGENTS.md §10.
 
 Temuan:
 
-1. **Tool survei dipilih dengan benar oleh kedua model.** Satu-satunya kegagalan survei: qwen3:30b sekali mengisi path ekspor dengan garis miring terbalik ganda (`C:\\\\out\\\\points.csv`). Di plugin, path tetap melewati validasi `ExportFile`, dan kartu konfirmasi menampilkan nama file sebelum ada yang ditulis.
-2. **qwen3:14b turun 3,3 poin pada 30 kasus lama** (baseline 88/90 = 97,8% pada kasus yang sama, sekarang 85/90), sedikit di atas batas regresi 3 poin AGENTS.md §10. Hampir semua kegagalan ada di `ask-en-01` ("rancang gorong-gorong, tanyakan yang perlu"): model bertanya lewat teks biasa, bukan lewat `ask_user`. Selisih satu kasus sudah sekitar 1,1 poin, jadi angka ini dekat dengan variasi acak. Penyebab yang paling mungkin (asumsi, belum diuji): daftar tool yang lebih panjang.
-3. **Prompt sistem ditambah satu aturan**: pertanyaan ke pengguna selalu lewat `ask_user`, bukan teks biasa. Sebelum aturan ini: qwen3:14b 95,8% (v01 93,3%), qwen3:30b 98,6%. Sesudahnya kedua model naik.
-4. **Rekomendasi untuk v0.2: qwen3:30b** bila VRAM cukup (sekitar 18 GB). qwen3:14b tetap bisa dipakai; kegagalannya berupa pertanyaan teks biasa, bukan aksi salah.
-
+1. **Tool survei dipilih dengan benar oleh kedua model.** Pola salah yang perlu diketahui: qwen3:30b dua kali (dari enam jawaban ekspor) bertanya lewat `ask_user` apakah file boleh ditimpa, padahal model tidak tahu file itu ada. Pertanyaan ini tidak berbahaya: plugin tetap memeriksa file sungguhan dan menampilkan kartu konfirmasi sebelum menulis.
+2. **Kegagalan qwen3:14b hampir semua di `ask-en-01`** ("rancang gorong-gorong, tanyakan yang perlu"): model bertanya lewat teks biasa, bukan lewat `ask_user`. Pengguna tetap bisa menjawab di chat, jadi tidak ada aksi salah.
+3. **Prompt sistem ditambah satu aturan**: nilai yang dibutuhkan tugas ditanyakan lewat `ask_user`, bukan pertanyaan teks biasa. Tanpa aturan ini qwen3:14b turun 4,4 poin di kasus lama v01 (93,3%), di atas batas regresi. Versi pertama aturan ("semua pertanyaan lewat `ask_user`") dipersempit setelah review silang, karena bertabrakan dengan aturan setelah pengguna membatalkan ("tanyakan maunya apa") dan batas 4 pertanyaan.
+4. **Rekomendasi untuk v0.2: qwen3:30b** bila VRAM cukup (sekitar 18 GB): lebih cepat dan lebih akurat. qwen3:14b tetap layak.
+5. Selisih satu kasus sekitar 0,7 poin dari total (1,1 poin di subset v01), jadi perbedaan kecil antar-run masih bisa karena variasi acak model.
 Perbaikan suite: kasus statistik, kontur, dan ekspor awalnya menggagalkan model yang membaca drawing dulu, padahal prompt sistem memintanya. Sekarang `args` hanya dinilai bila panggilan pertama adalah tool tujuan (`tools[0]`); tool baca lain yang terdaftar lulus tanpa cek `args`.
 
 ## Keterbatasan
