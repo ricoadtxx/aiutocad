@@ -68,7 +68,7 @@ public sealed record SetContourIntervalParams(
 [Description("Export COGO points to a CSV/TXT file. The file is written outside the drawing; the drawing is not changed.")]
 public sealed record ExportPointsCsvParams(
     [property: Description("Absolute path of the output file, ending in .csv or .txt. The folder must exist.")] string Path,
-    [property: Description("Column order: pnezd = point number, northing, easting, elevation, description; penzd = easting before northing.")] PointCsvFormat Format,
+    [property: Description("Column order. pnezd = point number, northing (Y), easting (X), elevation (Z), description. penzd = point number, easting (X), northing (Y), elevation (Z), description; use penzd when the user asks for X,Y,Z order. Every line starts with the point number.")] PointCsvFormat Format,
     [property: Description("Optional name of an existing point group. Omit to export all points.")] string? PointGroup = null,
     [property: Description("Replace the file when it already exists. Default false; ask the user before setting it to true.")] bool Overwrite = false) : IToolParameters
 {
