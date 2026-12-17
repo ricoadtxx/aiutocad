@@ -51,6 +51,16 @@ public sealed class Commands
         }
     }
 
+    // AutoCAD runs a palette's restore command at startup when the palette was open at shutdown
+    // (Profile.aws StartupInfo). Without one it typed the title ("Asisten AIUTOCAD" = Asisten, AIUTOCAD)
+    // and the panel opened even on the Start tab. This command does nothing: the user opens the panel.
+    private const string RestoreCommand = "AIUTOCAD_STARTUP";
+
+    [CommandMethod(RestoreCommand, CommandFlags.Session | CommandFlags.NoHistory)]
+    public static void StartupRestore()
+    {
+    }
+
     private static void Create()
     {
         // shortcut: 10 min covers a cold model load (227 s seen in spike); revisit after benchmark.
@@ -65,7 +75,7 @@ public sealed class Commands
         var executor = new HostToolExecutor();
         var vm = new ChatViewModel(llm, tools, executor, new SettingsStore(SettingsStore.DefaultPath), TimeProvider.System);
         executor.Confirmation = vm;
-        var palette = new PaletteSet(vm.Texts["PanelTitle"], PaletteId)
+        var palette = new PaletteSet(vm.Texts["PanelTitle"], RestoreCommand, PaletteId)
         {
             MinimumSize = new System.Drawing.Size(360, 500),
             Size = InitialSize,
@@ -87,19 +97,6 @@ public sealed class Commands
             {
                 _active = e.Document;
                 StopTurn();
-            }
-        };
-        // AutoCAD saves palette visibility and reopens a palette left open, even on the Start tab.
-        // Hiding it while quitting saves it as closed; the user opens it again with AIUTOCAD.
-        // QuitWillStart, not BeginQuit: BeginQuit fires before the save prompt, which the user can still cancel.
-        Application.QuitWillStart += (_, _) =>
-        {
-            try
-            {
-                palette.Visible = false;
-            }
-            catch (System.Exception)
-            {
             }
         };
         // Subscribed last, so a failed Create() (retried on the next Open) never leaves a handler behind.
