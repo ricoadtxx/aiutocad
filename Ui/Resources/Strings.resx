@@ -70,4 +70,7 @@
   <data name="PlanPointCount" xml:space="preserve"><value>Jumlah titik: {0}</value></data>
   <data name="PlanFileOverwrite" xml:space="preserve"><value>Berkas {0} sudah ada dan akan ditimpa. Isi lamanya hilang.</value></data>
   <data name="PlanStyleReused" xml:space="preserve"><value>Gaya yang sudah ada &quot;{0}&quot; dipakai ulang apa adanya, tidak diubah.</value></data>
+  <data name="PlanVolumeBase" xml:space="preserve"><value>Surface dasar: {0}</value></data>
+  <data name="PlanVolumeComparison" xml:space="preserve"><value>Surface pembanding: {0}</value></data>
+  <data name="PlanVolumeName" xml:space="preserve"><value>Surface volume baru: {0}</value></data>
 </root>

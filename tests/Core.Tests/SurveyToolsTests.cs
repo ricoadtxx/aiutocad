@@ -18,15 +18,15 @@ public class SurveyToolsTests
     [Fact]
     public void Definitions_have_expected_names_categories_and_write_flags()
     {
-        Assert.Equal(["create_tin_surface", "get_surface_stats", "set_contour_interval", "export_points_csv"], SurveyTools.All.Select(t => t.Name).ToArray());
+        Assert.Equal(["create_tin_surface", "get_surface_stats", "set_contour_interval", "export_points_csv", "measure_area", "compute_volume"], SurveyTools.All.Select(t => t.Name).ToArray());
         Assert.All(SurveyTools.All, t => Assert.Equal(ToolCategory.Survey, t.Category));
-        Assert.Equal([true, false, true, false], SurveyTools.All.Select(t => t.Writes).ToArray());
+        Assert.Equal([true, false, true, false, false, true], SurveyTools.All.Select(t => t.Writes).ToArray());
         var reg = new ToolRegistry();
         foreach (var t in SurveyTools.All)
         {
             reg.Add(t);
         }
-        Assert.Equal(4, reg.InCategory(ToolCategory.Survey).Count());
+        Assert.Equal(6, reg.InCategory(ToolCategory.Survey).Count());
     }
 
     [Fact]

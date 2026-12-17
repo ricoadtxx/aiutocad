@@ -19,6 +19,9 @@ public sealed record SurfaceStats(
     double Area3D,
     int? Triangles);
 
+/// <summary>One measured closed object. Perimeter is null when the type has none (hatch).</summary>
+public sealed record AreaObject(string Handle, string Type, double Area, double? Perimeter);
+
 /// <summary>Pure survey rules, plan builders and result shaping. No Autodesk types.</summary>
 public static class SurveyRules
 {
@@ -135,6 +138,75 @@ public static class SurveyRules
         "TinVolumeSurface" or "GridVolumeSurface" => "volume",
         _ => "other",
     };
+
+    /// <summary>Volume unit symbol for a known length symbol (mm3, cm3, m3, km3); null when the length unit is not known.</summary>
+    public static string? VolumeSymbol(string? lengthSymbol) => lengthSymbol is null ? null : lengthSymbol + "3";
+
+    public static ActionPlan VolumePlan(string baseSurface, string comparison, string name) => new(
+        "compute_volume",
+        1,
+        [
+            new PlanItem(ActionPlanKeys.VolumeBase, [baseSurface]),
+            new PlanItem(ActionPlanKeys.VolumeComparison, [comparison]),
+            new PlanItem(ActionPlanKeys.VolumeName, [name]),
+        ],
+        []);
+
+    public static ToolResult VolumeResult(string name, string baseSurface, string comparison, double cut, double fill, double net, int insunits)
+    {
+        var length = Units.LengthSymbolForInsunits(insunits);
+        var o = new JsonObject
+        {
+            ["name"] = name,
+            ["base_surface"] = baseSurface,
+            ["comparison_surface"] = comparison,
+            ["cut_volume"] = D(cut),
+            ["fill_volume"] = D(fill),
+            ["net_volume"] = D(net),
+        };
+        AddUnits(o, length);
+        o["volume_units"] = VolumeSymbol(length);
+        return ToolResult.Success(o);
+    }
+
+    /// <summary>Shaped answer of measure_area. Objects keep drawing order; only the first <see cref="Query.QueryShaping.MaxItems"/> are listed.</summary>
+    public static ToolResult AreaResult(string layer, IReadOnlyList<AreaObject> measured, int skippedOpen, int skippedError, int insunits)
+    {
+        var length = Units.LengthSymbolForInsunits(insunits);
+        var listed = new JsonArray();
+        foreach (var m in measured.Take(Query.QueryShaping.MaxItems))
+        {
+            listed.Add(new JsonObject
+            {
+                ["handle"] = m.Handle,
+                ["type"] = m.Type,
+                ["area"] = D(m.Area),
+                ["perimeter"] = m.Perimeter is { } p ? D(p) : null,
+            });
+        }
+        var o = new JsonObject
+        {
+            ["layer"] = layer,
+            ["object_count"] = measured.Count,
+            ["total_area"] = D(measured.Sum(m => m.Area)),
+            ["total_perimeter"] = D(measured.Where(m => m.Perimeter is not null).Sum(m => m.Perimeter!.Value)),
+            ["objects"] = listed,
+            ["truncated"] = measured.Count > Query.QueryShaping.MaxItems,
+            ["skipped_open"] = skippedOpen,
+            ["skipped_error"] = skippedError,
+        };
+        if (measured.Count > Query.QueryShaping.MaxItems)
+        {
+            o["total_objects"] = measured.Count;
+        }
+        if (measured.Count == 0)
+        {
+            o["note"] = "No closed object was measured on this layer (matching type filter, if any). Open curves and unsupported types are not measured; check the layer and object_type.";
+        }
+        AddUnits(o, length);
+        o["area_units"] = AreaSymbol(length);
+        return ToolResult.Success(o);
+    }
 
     public static ActionPlan CreateTinPlan(string name, string pointGroup, int pointCount) => new(
         "create_tin_surface",

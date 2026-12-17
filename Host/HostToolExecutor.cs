@@ -26,6 +26,10 @@ internal sealed class HostToolExecutor : IToolExecutor
         {
             return Write(SurveyRunner.PrepareSetContour(contour), ct);
         }
+        if (tool == SurveyTools.ComputeVolume && parameters is ComputeVolumeParams volume)
+        {
+            return Write(SurveyRunner.PrepareComputeVolume(volume), ct);
+        }
         if (tool == SurveyTools.ExportPointsCsv && parameters is ExportPointsCsvParams export)
         {
             return Export(SurveyRunner.PrepareExport(export), ct);
@@ -50,6 +54,10 @@ internal sealed class HostToolExecutor : IToolExecutor
         else if (tool == SurveyTools.GetSurfaceStats && parameters is GetSurfaceStatsParams stats)
         {
             result = SurveyRunner.GetSurfaceStats(stats);
+        }
+        else if (tool == SurveyTools.MeasureArea && parameters is MeasureAreaParams area)
+        {
+            result = AreaRunner.MeasureArea(area);
         }
         else
         {

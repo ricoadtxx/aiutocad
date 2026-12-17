@@ -31,6 +31,8 @@ public static class SurveyRunner
 
     public static PreparedWrite PrepareSetContour(SetContourIntervalParams p) => GuardWrite(doc => PrepareContourCivil(doc, p));
 
+    public static PreparedWrite PrepareComputeVolume(ComputeVolumeParams p) => GuardWrite(doc => PrepareVolumeCivil(doc, p));
+
     public static PreparedExport PrepareExport(ExportPointsCsvParams p)
     {
         try
@@ -193,6 +195,73 @@ public static class SurveyRunner
         s.PointGroupsDefinition.AddPointGroup(groupId);
         s.Rebuild();
         return SurveyRules.StatsResult(ReadStats(s), (int)doc.Database.Insunits);
+    }
+
+    // ---- compute_volume
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static PreparedWrite PrepareVolumeCivil(Document doc, ComputeVolumeParams p)
+    {
+        using var tr = doc.Database.TransactionManager.StartOpenCloseTransaction();
+        var check = CheckVolume(CivilDocument.GetCivilDocument(doc.Database), tr, p, out _, out _);
+        return check is not null
+            ? PrepFail("$", check)
+            : new PreparedWrite(null, SurveyRules.VolumePlan(p.BaseSurface, p.ComparisonSurface, p.Name), doc, t => ComputeVolume(doc, t, p));
+    }
+
+    // Shared by prepare and execute: both surfaces exist and are TIN or grid, the new name is free.
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static string? CheckVolume(CivilDocument civil, Transaction tr, ComputeVolumeParams p, out ObjectId baseId, out ObjectId comparisonId)
+    {
+        comparisonId = ObjectId.Null;
+        var error = FindSurface(civil, tr, p.BaseSurface, out baseId);
+        if (error is not null)
+        {
+            return error;
+        }
+        error = FindSurface(civil, tr, p.ComparisonSurface, out comparisonId);
+        if (error is not null)
+        {
+            return error;
+        }
+        if (baseId == comparisonId)
+        {
+            return "base_surface and comparison_surface name the same surface; a volume needs two different surfaces.";
+        }
+        foreach (var id in new[] { baseId, comparisonId })
+        {
+            var s = (Civil.Surface)tr.GetObject(id, OpenMode.ForRead);
+            if (s is not (Civil.TinSurface or Civil.GridSurface))
+            {
+                return $"Surface '{s.Name}' is a {SurveyRules.SurfaceKind(s.GetType().Name)} surface; a volume needs TIN or grid surfaces.";
+            }
+        }
+        var names = new List<string>();
+        foreach (ObjectId sid in civil.GetSurfaceIds())
+        {
+            names.Add(((Civil.Surface)tr.GetObject(sid, OpenMode.ForRead)).Name);
+        }
+        return SurveyRules.NameTaken(names, p.Name)
+            ? $"A surface named '{p.Name}' already exists. Ask the user for another name. Existing surfaces: {string.Join(", ", names.Take(20).Select(n => $"'{n}'"))}."
+            : null;
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static ToolResult ComputeVolume(Document doc, Transaction tr, ComputeVolumeParams p)
+    {
+        var check = CheckVolume(CivilDocument.GetCivilDocument(doc.Database), tr, p, out var baseId, out var comparisonId); // state may have changed since the preview
+        if (check is not null)
+        {
+            return Fail("$", check);
+        }
+        var vid = Civil.TinVolumeSurface.Create(p.Name, baseId, comparisonId);
+        var v = (Civil.TinVolumeSurface)tr.GetObject(vid, OpenMode.ForRead);
+        var props = v.GetVolumeProperties();
+        if (!double.IsFinite(props.UnadjustedCutVolume) || !double.IsFinite(props.UnadjustedFillVolume) || !double.IsFinite(props.UnadjustedNetVolume))
+        {
+            return Fail("$", "Civil 3D returned no valid volume for these surfaces (do they overlap?). Nothing was created.");
+        }
+        return SurveyRules.VolumeResult(p.Name, p.BaseSurface, p.ComparisonSurface, props.UnadjustedCutVolume, props.UnadjustedFillVolume, props.UnadjustedNetVolume, (int)doc.Database.Insunits);
     }
 
     // ---- set_contour_interval

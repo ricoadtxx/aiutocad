@@ -91,3 +91,40 @@ public sealed record ExportPointsCsvParams(
         return errors;
     }
 }
+
+[Description("Measure the area and perimeter of the closed objects on one layer. Read-only.")]
+public sealed record MeasureAreaParams(
+    [property: Description("Name of an existing layer (case-insensitive, max 255 characters). Use list_layers when unsure.")] string Layer,
+    [property: Description("Optional DXF type name to measure only that type, for example LWPOLYLINE, CIRCLE or HATCH (case-insensitive). Omit to measure every closed object on the layer.")] string? ObjectType = null) : IToolParameters
+{
+    public IReadOnlyList<ToolError> Validate()
+    {
+        var errors = new List<ToolError>();
+        SurveyRules.CheckName(Layer, "$.layer", errors);
+        if (ObjectType is not null && (string.IsNullOrWhiteSpace(ObjectType) || ObjectType.Length > SurveyRules.MaxNameLength))
+        {
+            errors.Add(new ToolError("$.object_type", "Must not be blank and at most 255 characters.", "A DXF type name such as LWPOLYLINE, or omit it"));
+        }
+        return errors;
+    }
+}
+
+[Description("Compute cut and fill between two existing surfaces by creating a NEW TIN volume surface. The user sees a confirmation card first.")]
+public sealed record ComputeVolumeParams(
+    [property: Description("Name of an EXISTING TIN or grid surface used as the base, normally the existing ground (case-insensitive).")] string BaseSurface,
+    [property: Description("Name of an EXISTING TIN or grid surface to compare with, normally the design surface (case-insensitive). Must differ from base_surface.")] string ComparisonSurface,
+    [property: Description("Name of the NEW volume surface (max 255 characters; must not contain < > / \\ \" : ; ? * | , = or a backtick). It must not exist yet.")] string Name) : IToolParameters
+{
+    public IReadOnlyList<ToolError> Validate()
+    {
+        var errors = new List<ToolError>();
+        SurveyRules.CheckName(BaseSurface, "$.base_surface", errors);
+        SurveyRules.CheckName(ComparisonSurface, "$.comparison_surface", errors);
+        SurveyRules.CheckName(Name, "$.name", errors);
+        if (string.Equals(BaseSurface, ComparisonSurface, StringComparison.OrdinalIgnoreCase))
+        {
+            errors.Add(new ToolError("$.comparison_surface", "Must differ from base_surface.", "The name of a different surface"));
+        }
+        return errors;
+    }
+}

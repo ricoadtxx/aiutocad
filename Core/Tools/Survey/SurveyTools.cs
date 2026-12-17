@@ -33,5 +33,22 @@ public static class SurveyTools
         ToolCategory.Survey,
         writes: false);
 
-    public static IReadOnlyList<ToolDefinition> All { get; } = [CreateTinSurface, GetSurfaceStats, SetContourInterval, ExportPointsCsv];
+    public static ToolDefinition MeasureArea { get; } = ToolDefinition.Create<MeasureAreaParams>(
+        "measure_area",
+        "Measure the area and perimeter of the closed objects on ONE layer: closed polylines (LWPOLYLINE, POLYLINE), CIRCLE, ELLIPSE, closed SPLINE, HATCH and REGION. "
+        + "Areas are in the drawing's square unit and perimeters in its length unit (\"units\" is null with units_status \"unknown\" when the unit is not mm, cm, m or km). "
+        + "Open curves are skipped and counted; overlapping objects are summed as they are (no union); a hatch has no perimeter. "
+        + "Use list_layers first when unsure of the layer name. Read-only.",
+        ToolCategory.Survey,
+        writes: false);
+
+    public static ToolDefinition ComputeVolume { get; } = ToolDefinition.Create<ComputeVolumeParams>(
+        "compute_volume",
+        "Create a NEW Civil 3D TIN volume surface named \"name\" from a base surface (existing ground) and a comparison surface (design), and return cut, fill and net volume "
+        + "in the drawing's cubic unit. Net = fill - cut, as Civil 3D reports it: positive means more fill than cut. "
+        + "Both surfaces must be TIN or grid surfaces. This writes to the drawing: the user sees a confirmation card and may cancel. Use list_civil_objects first to see the surfaces.",
+        ToolCategory.Survey,
+        writes: true);
+
+    public static IReadOnlyList<ToolDefinition> All { get; } = [CreateTinSurface, GetSurfaceStats, SetContourInterval, ExportPointsCsv, MeasureArea, ComputeVolume];
 }
