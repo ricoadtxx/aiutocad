@@ -2,6 +2,10 @@
 
 Perubahan yang terlihat pengguna dicatat di sini.
 
+## [Unreleased]
+- Jawaban yang lebih panjang dari tinggi panel kini bisa digulir sampai akhir; sebelumnya gulirnya melompat per pesan dan jawaban tampak terpotong.
+- Panel AIUTOCAD tidak lagi terbuka sendiri saat Civil 3D dijalankan ulang (termasuk di tab Start); buka dengan perintah `AIUTOCAD`.
+
 ## [0.2.0]
 - AIUTOCAD kini bisa membuat TIN surface dari point group yang sudah ada, membaca statistik surface (elevasi, luas 2D/3D, jumlah titik dan segitiga), mengatur interval kontur lewat gaya surface baru (gaya lama tidak diubah), dan mengekspor titik ke CSV (PNEZD/PENZD).
 - Setiap aksi yang mengubah drawing kini menampilkan kartu konfirmasi (ringkasan, jumlah objek, peringatan) dengan tombol Jalankan dan Batal, dan bisa dibatalkan dengan satu `U`. Ekspor yang menimpa berkas lama juga meminta konfirmasi.

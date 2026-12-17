@@ -196,6 +196,7 @@
 
         <ListBox Grid.Row="3" ItemsSource="{Binding Messages}" HorizontalContentAlignment="Stretch"
                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                 VirtualizingPanel.ScrollUnit="Pixel"
                  ScrollViewer.ScrollChanged="OnScrollChanged"
                  AutomationProperties.Name="{Binding Texts[MessagesName]}">
             <ListBox.ItemTemplate>

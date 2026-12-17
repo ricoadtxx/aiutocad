@@ -89,6 +89,19 @@ public sealed class Commands
                 StopTurn();
             }
         };
+        // AutoCAD saves palette visibility and reopens a palette left open, even on the Start tab.
+        // Hiding it while quitting saves it as closed; the user opens it again with AIUTOCAD.
+        // QuitWillStart, not BeginQuit: BeginQuit fires before the save prompt, which the user can still cancel.
+        Application.QuitWillStart += (_, _) =>
+        {
+            try
+            {
+                palette.Visible = false;
+            }
+            catch (System.Exception)
+            {
+            }
+        };
         // Subscribed last, so a failed Create() (retried on the next Open) never leaves a handler behind.
         Application.SystemVariableChanged += (_, e) =>
         {
