@@ -407,6 +407,171 @@ public class ThemeTests
         });
     }
 
+    [Theory]
+    [InlineData("Light")]
+    [InlineData("Dark")]
+    public void Kartu_tombol_utama_dan_status_memenuhi_kontras(string theme)
+    {
+        (string Fg, string Bg, double Min)[] pairs =
+        [
+            ("Aiu.Foreground", "Aiu.CardBackground", 4.5),
+            ("Aiu.MutedForeground", "Aiu.CardBackground", 4.5),
+            ("Aiu.ErrorForeground", "Aiu.CardBackground", 4.5),
+            ("Aiu.AccentForeground", "Aiu.Accent", 4.5),
+            ("Aiu.AccentForeground", "Aiu.AssistantLabel", 4.5), // tombol utama hover/ditekan
+            ("Aiu.Foreground", "Aiu.ControlBackground", 4.5), // tombol utama fokus: garis Foreground
+            ("Aiu.MutedForeground", "Aiu.ControlBackground", 3.0), // tombol utama nonaktif (dikecualikan WCAG, tetap terbaca)
+            ("Aiu.Border", "Aiu.CardBackground", 3.0), // bingkai kartu dan garis radio/centang
+            ("Aiu.Border", "Aiu.PanelBackground", 3.0),
+            ("Aiu.Accent", "Aiu.CardBackground", 3.0), // fokus radio/centang
+            ("Aiu.Accent", "Aiu.InputBackground", 3.0), // tanda centang / titik radio
+            ("Aiu.MutedForeground", "Aiu.ControlBackground", 3.0), // tanda radio/centang nonaktif
+            ("Aiu.StatusOk", "Aiu.PanelBackground", 3.0),
+            ("Aiu.StatusBusy", "Aiu.PanelBackground", 3.0),
+            ("Aiu.ErrorForeground", "Aiu.PanelBackground", 3.0),
+        ];
+        foreach (var (fg, bg, min) in pairs)
+        {
+            var ratio = Contrast(Hex(theme, fg), Hex(theme, bg));
+            Assert.True(ratio >= min, $"{theme}: {fg} di atas {bg} = {ratio:F2} (min {min})");
+        }
+    }
+
+    // Never yields: a send stays Busy and nothing touches the UI collections from another thread.
+    private static async IAsyncEnumerable<Aiutocad.Llm.ChatEvent> Hang([System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken ct)
+    {
+        await Task.Delay(Timeout.Infinite, ct);
+        yield break;
+    }
+
+    private static (ChatView View, ChatViewModel Vm) ViewWithModel()
+    {
+        var path = Path.Combine(Path.GetTempPath(), "aiutocad-test-" + Guid.NewGuid().ToString("N"), "s.json");
+        var llm = new FakeLlm { Models = { ["m1"] = ["tools"] }, Chat = (_, ct) => Hang(ct) };
+        var vm = new ChatViewModel(llm, new ToolRegistry(), new FakeExecutor(FakeExecutor.Ok), new SettingsStore(path), TimeProvider.System);
+        vm.RefreshModelsAsync().GetAwaiter().GetResult(); // STA thread has no sync context: continues inline here
+        var view = new ChatView { DataContext = vm };
+        return (view, vm);
+    }
+
+    private static void Layout(ChatView view)
+    {
+        view.Measure(new Size(400, 600));
+        view.Arrange(new Rect(0, 0, 400, 600));
+        view.UpdateLayout();
+    }
+
+    [Fact]
+    public void Kirim_tampil_saat_siap_Stop_tampil_saat_sibuk_dan_titik_status_mengikuti()
+    {
+        Sta(() =>
+        {
+            var (view, vm) = ViewWithModel();
+            Layout(view);
+            Button Find(System.Windows.Input.ICommand c) => Visual<Button>(view).First(b => b.Command == c);
+            Assert.Equal(ChatStatus.Ready, vm.Status);
+            Assert.Equal(Visibility.Visible, Find(vm.SendCommand).Visibility);
+            Assert.Equal(Visibility.Collapsed, Find(vm.StopCommand).Visibility);
+            var dot = Visual<System.Windows.Shapes.Ellipse>(view).Single();
+            Assert.Equal(Hex("Light", "Aiu.StatusOk"), ((SolidColorBrush)dot.Fill).Color);
+
+            // Busy: the fake stream never yields, so SendAsync parks after setting Status (no VM changes needed).
+            vm.Input = "go";
+            _ = vm.SendAsync();
+            Assert.Equal(ChatStatus.Busy, vm.Status);
+            view.UpdateLayout();
+            Assert.Equal(Visibility.Collapsed, Find(vm.SendCommand).Visibility);
+            Assert.Equal(Visibility.Visible, Find(vm.StopCommand).Visibility);
+            Assert.Equal(Hex("Light", "Aiu.StatusBusy"), ((SolidColorBrush)dot.Fill).Color);
+            view.Theme = UiTheme.Dark;
+            view.UpdateLayout();
+            Assert.Equal(Hex("Dark", "Aiu.StatusBusy"), ((SolidColorBrush)dot.Fill).Color);
+        });
+    }
+
+    [Fact]
+    public void Tombol_muat_ulang_hanya_ikon_dengan_tooltip_dan_nama()
+    {
+        Sta(() =>
+        {
+            var (view, vm) = ViewWithModel();
+            Layout(view);
+            var refresh = Visual<Button>(view).First(b => b.Command == vm.RefreshCommand);
+            Assert.Equal(28, refresh.ActualWidth);
+            Assert.Equal(vm.Texts["ButtonRefresh"], refresh.ToolTip);
+            Assert.Equal(vm.Texts["ButtonRefresh"], System.Windows.Automation.AutomationProperties.GetName(refresh));
+            Assert.Equal("Segoe MDL2 Assets", ((TextBlock)refresh.Content).FontFamily.Source);
+        });
+    }
+
+    private static AskUserCardViewModel NewCard(Aiutocad.Core.AskUser.Question q) =>
+        new(new Aiutocad.Core.AskUser.AskUserParams([q]), new Aiutocad.Ui.Resources.Texts(CultureInfo.GetCultureInfo("en")));
+
+    [Fact]
+    public void Kartu_pilihan_memakai_radio_dan_centang_bertema_dan_kartu_selesai_punya_ikon()
+    {
+        Sta(() =>
+        {
+            var (view, vm) = ViewWithModel();
+            var radioCard = NewCard(new Aiutocad.Core.AskUser.Question("a", "Pilih?", Aiutocad.Core.AskUser.QuestionType.Choice, Options: ["x", "y"]));
+            var checkCard = NewCard(new Aiutocad.Core.AskUser.Question("b", "Banyak?", Aiutocad.Core.AskUser.QuestionType.MultiChoice, Options: ["p", "q"]));
+            vm.Messages.Add(new ChatItem(MessageKind.Ask, "", radioCard));
+            vm.Messages.Add(new ChatItem(MessageKind.Ask, "", checkCard));
+            Layout(view);
+
+            var radio = Visual<RadioButton>(view).First(r => r.DataContext is AskOption);
+            Assert.NotNull(radio.Template.FindName("Dot", radio));
+            var outer = (System.Windows.Shapes.Ellipse)radio.Template.FindName("Outer", radio);
+            Assert.Equal(Hex("Light", "Aiu.Border"), ((SolidColorBrush)outer.Stroke).Color);
+            Assert.Equal(Hex("Light", "Aiu.InputBackground"), ((SolidColorBrush)outer.Fill).Color);
+            radio.IsChecked = true;
+            view.UpdateLayout();
+            var dot = (System.Windows.Shapes.Ellipse)radio.Template.FindName("Dot", radio);
+            Assert.Equal(Visibility.Visible, dot.Visibility);
+            Assert.Equal(Hex("Light", "Aiu.Accent"), ((SolidColorBrush)dot.Fill).Color);
+            view.Theme = UiTheme.Dark;
+            view.UpdateLayout();
+            Assert.Equal(Hex("Dark", "Aiu.Accent"), ((SolidColorBrush)dot.Fill).Color);
+
+            var box = Visual<CheckBox>(view).First(c => c.DataContext is AskOption);
+            var mark = (System.Windows.Shapes.Path)box.Template.FindName("Mark", box);
+            Assert.Equal(Hex("Dark", "Aiu.Accent"), ((SolidColorBrush)mark.Stroke).Color);
+
+            var card = Visual<Border>(view).First(b => b.CornerRadius == new CornerRadius(6) && b.Padding == new Thickness(10));
+            Assert.Equal(Hex("Dark", "Aiu.CardBackground"), ((SolidColorBrush)card.Background).Color);
+
+            // Closed card: state text plus a decorative glyph chosen by State.
+            radioCard.CancelCommand.Execute(null);
+            view.UpdateLayout();
+            var line = Visual<TextBlock>(view).First(t => t.Text == radioCard.StateText);
+            Assert.Equal(Visibility.Visible, ((UIElement)line.Parent).Visibility);
+            var icon = Visual<TextBlock>((DependencyObject)line.Parent).First(t => t.FontFamily.Source == "Segoe MDL2 Assets");
+            Assert.Equal("\uE711", icon.Text);
+            Assert.Equal(string.Empty, System.Windows.Automation.AutomationProperties.GetName(icon));
+        });
+    }
+
+    [Fact]
+    public void Semua_kontrol_punya_nama_aksesibilitas()
+    {
+        Sta(() =>
+        {
+            var (view, vm) = ViewWithModel();
+            vm.Messages.Add(new ChatItem(MessageKind.Ask, "", NewCard(new("a", "Pilih?", Aiutocad.Core.AskUser.QuestionType.Choice, Options: ["x", "y"]))));
+            vm.Messages.Add(new ChatItem(MessageKind.Ask, "", NewCard(new("b", "Banyak?", Aiutocad.Core.AskUser.QuestionType.MultiChoice, Options: ["p", "q"]))));
+            vm.Messages.Add(new ChatItem(MessageKind.Ask, "", NewCard(new("c", "Nama?", Aiutocad.Core.AskUser.QuestionType.Text))));
+            Layout(view);
+            var controls = Visual<Control>(view).Where(c => c is Button or ComboBox or TextBox or RadioButton or CheckBox
+                && c is not TextBox { IsReadOnly: true, DataContext: ChatItem }).ToList();
+            Assert.True(controls.Count >= 10);
+            foreach (var c in controls)
+            {
+                var name = System.Windows.Automation.AutomationProperties.GetName(c);
+                Assert.False(string.IsNullOrWhiteSpace(name), $"{c.GetType().Name} tanpa nama");
+            }
+        });
+    }
+
     private static IEnumerable<T> Visual<T>(DependencyObject root) where T : DependencyObject
     {
         for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
@@ -441,8 +606,8 @@ public class ThemeTests
 
             var button = Visual<Button>(view).First(b => b.Command == card.SubmitCommand);
             var prompt = Visual<TextBlock>(view).First(t => t.Text == "Nama?");
-            var border = Visual<Border>(view).First(b => b.BorderThickness == new Thickness(1) && b.Padding == new Thickness(6));
-            Assert.Equal(Hex("Light", "Aiu.ControlBackground"), ((SolidColorBrush)button.Background).Color);
+            var border = Visual<Border>(view).First(b => b.BorderThickness == new Thickness(1) && b.Padding == new Thickness(10));
+            Assert.Equal(Hex("Light", "Aiu.ControlBackground"), ((SolidColorBrush)button.Background).Color); // Submit is disabled (empty answer): primary disabled look
             Assert.Equal(Hex("Light", "Aiu.Foreground"), ((SolidColorBrush)prompt.Foreground).Color);
             Assert.Equal(Hex("Light", "Aiu.Border"), ((SolidColorBrush)border.BorderBrush).Color);
 
