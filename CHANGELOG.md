@@ -2,9 +2,10 @@
 
 Perubahan yang terlihat pengguna dicatat di sini.
 
-## [Unreleased]
+## [0.2.0]
 - AIUTOCAD kini bisa membuat TIN surface dari point group yang sudah ada, membaca statistik surface (elevasi, luas 2D/3D, jumlah titik dan segitiga), mengatur interval kontur lewat gaya surface baru (gaya lama tidak diubah), dan mengekspor titik ke CSV (PNEZD/PENZD).
 - Setiap aksi yang mengubah drawing kini menampilkan kartu konfirmasi (ringkasan, jumlah objek, peringatan) dengan tombol Jalankan dan Batal, dan bisa dibatalkan dengan satu `U`. Ekspor yang menimpa berkas lama juga meminta konfirmasi.
+- Bila tugas butuh nilai dari Anda (misalnya ukuran atau satuan), AIUTOCAD kini bertanya lewat kartu pertanyaan, bukan pertanyaan teks biasa.
 
 ## [0.1.1]
 - Kartu pertanyaan diperbarui: berbingkai dengan latar sendiri, tombol Kirim biru, kotak pilihan dan centang ikut tema, dan kartu yang selesai menampilkan ikon serta status.
