@@ -101,7 +101,6 @@
         <Setter Property="Margin" Value="0,0,6,0"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
         <Setter Property="Foreground" Value="{DynamicResource Aiu.MutedForeground}"/>
-        <Setter Property="AutomationProperties.Name" Value=""/>
         <Style.Triggers>
             <DataTrigger Binding="{Binding State}" Value="Submitted">
                 <Setter Property="Text" Value="&#xE73E;"/>
@@ -132,7 +131,7 @@
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Margin="0,8,0,0"
                             Visibility="{Binding IsClosed, Converter={StaticResource BoolToVisibility}}">
-                    <TextBlock Style="{StaticResource AskStateIcon}" AutomationProperties.Name=""/>
+                    <chat:IconGlyph Style="{StaticResource AskStateIcon}"/>
                     <TextBlock FontStyle="Italic" Foreground="{DynamicResource Aiu.MutedForeground}" Text="{Binding StateText}"
                                TextWrapping="Wrap" VerticalAlignment="Center"/>
                 </StackPanel>

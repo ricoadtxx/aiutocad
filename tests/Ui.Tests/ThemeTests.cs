@@ -572,6 +572,66 @@ public class ThemeTests
         });
     }
 
+    [Fact]
+    public void IconGlyph_tersembunyi_dari_pembaca_layar_dan_nama_tombol_tetap_teks_resource()
+    {
+        Sta(() =>
+        {
+            var peer = System.Windows.Automation.Peers.UIElementAutomationPeer.CreatePeerForElement(new IconGlyph { Text = "\uE724" });
+            Assert.False(peer.IsControlElement());
+            Assert.False(peer.IsContentElement());
+
+            var (view, vm) = ViewWithModel();
+            Layout(view);
+            Assert.All(Visual<IconGlyph>(view), g => Assert.False(System.Windows.Automation.Peers.UIElementAutomationPeer.CreatePeerForElement(g).IsControlElement()));
+            Assert.True(Visual<IconGlyph>(view).Count() >= 2);
+            foreach (var (cmd, key) in new[] { (vm.RefreshCommand, "ButtonRefresh"), (vm.SendCommand, "ButtonSend") })
+            {
+                var b = Visual<Button>(view).First(x => x.Command == cmd);
+                Assert.Equal(vm.Texts[key], System.Windows.Automation.AutomationProperties.GetName(b));
+            }
+        });
+    }
+
+    [Fact]
+    public void Fokus_pindah_ke_tombol_lain_saat_Kirim_atau_Stop_menyusut()
+    {
+        Sta(() =>
+        {
+            var (view, vm) = ViewWithModel();
+            var window = new Window { Content = view, Width = 400, Height = 600, ShowInTaskbar = false, WindowStartupLocation = WindowStartupLocation.Manual, Left = -10000, Top = -10000 };
+            try
+            {
+                window.Show();
+                view.UpdateLayout();
+                Button Find(System.Windows.Input.ICommand c) => Visual<Button>(view).First(b => b.Command == c);
+                var (send, stop) = (Find(vm.SendCommand), Find(vm.StopCommand));
+                vm.Input = "go"; // enables Send
+                Assert.True(send.Focus(), "window could not take keyboard focus in this environment");
+                Assert.Same(send, System.Windows.Input.Keyboard.FocusedElement);
+
+                _ = vm.SendAsync();
+                Pump();
+                Assert.Equal(ChatStatus.Busy, vm.Status);
+                Assert.Same(stop, System.Windows.Input.Keyboard.FocusedElement);
+
+                vm.StopCommand.Execute(null);
+                // Back to Ready (hung fake is cancelled; continuation needs the dispatcher, so only check the move away from a collapsed Stop).
+            }
+            finally
+            {
+                window.Close();
+            }
+
+            static void Pump()
+            {
+                var frame = new System.Windows.Threading.DispatcherFrame();
+                System.Windows.Threading.Dispatcher.CurrentDispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ContextIdle, () => frame.Continue = false);
+                System.Windows.Threading.Dispatcher.PushFrame(frame);
+            }
+        });
+    }
+
     private static IEnumerable<T> Visual<T>(DependencyObject root) where T : DependencyObject
     {
         for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)

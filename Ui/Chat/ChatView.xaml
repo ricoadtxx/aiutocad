@@ -114,7 +114,6 @@
         <Style x:Key="IconGlyph" TargetType="TextBlock">
             <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="AutomationProperties.Name" Value=""/>
         </Style>
         <Style x:Key="SendButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
             <Style.Triggers>
@@ -155,7 +154,7 @@
             <TextBlock Grid.Column="1" TextWrapping="Wrap" VerticalAlignment="Center" Text="{Binding StatusText}"/>
             <Button Grid.Column="2" Width="28" Height="28" Margin="6,0,0,0" Padding="0" Command="{Binding RefreshCommand}"
                     ToolTip="{Binding Texts[ButtonRefresh]}" AutomationProperties.Name="{Binding Texts[ButtonRefresh]}">
-                <TextBlock Style="{StaticResource IconGlyph}" Text="&#xE72C;"/>
+                <chat:IconGlyph Style="{StaticResource IconGlyph}" Text="&#xE72C;"/>
             </Button>
         </Grid>
 
@@ -220,7 +219,7 @@
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
-            <TextBox Grid.Column="0" AcceptsReturn="True" TextWrapping="Wrap" MinLines="3" MaxLines="10"
+            <TextBox x:Name="InputBox" Grid.Column="0" AcceptsReturn="True" TextWrapping="Wrap" MinLines="3" MaxLines="10"
                      VerticalScrollBarVisibility="Auto"
                      Text="{Binding Input, UpdateSourceTrigger=PropertyChanged}"
                      AutomationProperties.Name="{Binding Texts[InputName]}">
@@ -229,17 +228,17 @@
                 </TextBox.InputBindings>
             </TextBox>
             <Grid Grid.Column="1" Margin="6,0,0,0" VerticalAlignment="Bottom">
-                <Button Style="{StaticResource SendButton}" Padding="10,5" Command="{Binding SendCommand}"
+                <Button x:Name="SendBtn" Style="{StaticResource SendButton}" Padding="10,5" Command="{Binding SendCommand}"
                         AutomationProperties.Name="{Binding Texts[ButtonSend]}">
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Style="{StaticResource IconGlyph}" Margin="0,0,6,0" Text="&#xE724;"/>
+                        <chat:IconGlyph Style="{StaticResource IconGlyph}" Margin="0,0,6,0" Text="&#xE724;"/>
                         <TextBlock Text="{Binding Texts[ButtonSend]}"/>
                     </StackPanel>
                 </Button>
-                <Button Style="{StaticResource StopButton}" Padding="10,5" Command="{Binding StopCommand}"
+                <Button x:Name="StopBtn" Style="{StaticResource StopButton}" Padding="10,5" Command="{Binding StopCommand}"
                         AutomationProperties.Name="{Binding Texts[ButtonStop]}">
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Style="{StaticResource IconGlyph}" Margin="0,0,6,0" Text="&#xE71A;"/>
+                        <chat:IconGlyph Style="{StaticResource IconGlyph}" Margin="0,0,6,0" Text="&#xE71A;"/>
                         <TextBlock Text="{Binding Texts[ButtonStop]}"/>
                     </StackPanel>
                 </Button>

@@ -23,6 +23,8 @@ public partial class ChatView : UserControl
     public ChatView()
     {
         InitializeComponent();
+        TrackFocus(SendBtn, StopBtn);
+        TrackFocus(StopBtn, SendBtn);
         ApplyTheme();
         Loaded += (_, _) =>
         {
@@ -31,6 +33,30 @@ public partial class ChatView : UserControl
             ApplyTheme();
         };
         Unloaded += (_, _) => SystemParameters.StaticPropertyChanged -= OnSystemParameterChanged;
+    }
+
+    private Button? _focusedAction;
+
+    // A focused Send/Stop that collapses would drop focus to the AutoCAD host: hand it to the other button (or the input).
+    private void TrackFocus(Button button, Button other)
+    {
+        button.GotKeyboardFocus += (_, _) => _focusedAction = button;
+        button.LostKeyboardFocus += (_, _) =>
+        {
+            if (button.IsVisible && _focusedAction == button)
+            {
+                _focusedAction = null;
+            }
+        };
+        button.IsVisibleChanged += (_, e) =>
+        {
+            if (e.NewValue is false && _focusedAction == button)
+            {
+                _focusedAction = null;
+                Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Input, () =>
+                    (other.IsVisible && other.IsEnabled ? (UIElement)other : InputBox).Focus());
+            }
+        };
     }
 
     public UiTheme Theme

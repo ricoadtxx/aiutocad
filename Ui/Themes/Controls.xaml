@@ -243,8 +243,9 @@
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
-                        <Grid Width="16" Height="16" VerticalAlignment="Top" Margin="0,1,0,0">
-                            <Ellipse x:Name="Outer" Fill="{DynamicResource Aiu.InputBackground}"
+                        <Grid Width="20" Height="20" VerticalAlignment="Top">
+                            <Ellipse x:Name="Focus" Stroke="Transparent" StrokeThickness="2"/>
+                            <Ellipse x:Name="Outer" Width="16" Height="16" Fill="{DynamicResource Aiu.InputBackground}"
                                      Stroke="{DynamicResource Aiu.Border}" StrokeThickness="1.5"/>
                             <Ellipse x:Name="Dot" Width="8" Height="8" Fill="{DynamicResource Aiu.Accent}" Visibility="Collapsed"/>
                         </Grid>
@@ -258,8 +259,7 @@
                             <Setter TargetName="Outer" Property="Stroke" Value="{DynamicResource Aiu.Foreground}"/>
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="Outer" Property="Stroke" Value="{DynamicResource Aiu.Accent}"/>
-                            <Setter TargetName="Outer" Property="StrokeThickness" Value="3"/>
+                            <Setter TargetName="Focus" Property="Stroke" Value="{DynamicResource Aiu.Accent}"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Outer" Property="Fill" Value="{DynamicResource Aiu.ControlBackground}"/>
@@ -288,11 +288,15 @@
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
-                        <Border x:Name="Box" Width="16" Height="16" VerticalAlignment="Top" Margin="0,1,0,0" CornerRadius="3"
-                                BorderThickness="1.5" Background="{DynamicResource Aiu.InputBackground}"
-                                BorderBrush="{DynamicResource Aiu.Border}">
-                            <Path x:Name="Mark" Data="M2.5,7.5 L6,11 L12,3.5" Stroke="{DynamicResource Aiu.Accent}"
-                                  StrokeThickness="2" Visibility="Collapsed"/>
+                        <!-- IsChecked=null tidak digaya: panel tidak memakai IsThreeState. -->
+                        <Border x:Name="Focus" Width="20" Height="20" VerticalAlignment="Top" CornerRadius="4"
+                                BorderThickness="2" BorderBrush="Transparent">
+                            <Border x:Name="Box" Width="16" Height="16" CornerRadius="3"
+                                    BorderThickness="1.5" Background="{DynamicResource Aiu.InputBackground}"
+                                    BorderBrush="{DynamicResource Aiu.Border}">
+                                <Path x:Name="Mark" Data="M2.5,7.5 L6,11 L12,3.5" Stroke="{DynamicResource Aiu.Accent}"
+                                      StrokeThickness="2" Visibility="Collapsed"/>
+                            </Border>
                         </Border>
                         <ContentPresenter Grid.Column="1" Margin="6,0,0,0" VerticalAlignment="Center" RecognizesAccessKey="True"/>
                     </Grid>
@@ -304,8 +308,7 @@
                             <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Aiu.Foreground}"/>
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Aiu.Accent}"/>
-                            <Setter TargetName="Box" Property="BorderThickness" Value="3"/>
+                            <Setter TargetName="Focus" Property="BorderBrush" Value="{DynamicResource Aiu.Accent}"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Box" Property="Background" Value="{DynamicResource Aiu.ControlBackground}"/>
