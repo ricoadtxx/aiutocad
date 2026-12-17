@@ -1,13 +1,15 @@
 using Aiutocad.Core.Tools;
 using Aiutocad.Core.Tools.Query;
+using Aiutocad.Core.Tools.Survey;
 using Aiutocad.Llm;
 using Aiutocad.Tools.Query;
+using Aiutocad.Tools.Survey;
 using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.DatabaseServices;
 
 namespace Aiutocad.Host;
 
-// shortcut: only read-only query tools are wired so far; RunWriteAsync (confirmation, then WriteExecutor: DocumentLock + one Transaction) waits for the first writing tool.
+// Read-only tools run directly. Writing tools are prepared read-only first (validation against the drawing), then the user confirms, then WriteExecutor runs them (DocumentLock + one Transaction).
 // Runs on the caller's thread (the main thread); no ConfigureAwait(false), no Task.Run.
 internal sealed class HostToolExecutor : IToolExecutor
 {
@@ -16,6 +18,18 @@ internal sealed class HostToolExecutor : IToolExecutor
 
     public Task<ToolOutcome> ExecuteAsync(ToolDefinition tool, object parameters, CancellationToken ct)
     {
+        if (tool == SurveyTools.CreateTinSurface && parameters is CreateTinSurfaceParams create)
+        {
+            return Write(SurveyRunner.PrepareCreateTin(create), ct);
+        }
+        if (tool == SurveyTools.SetContourInterval && parameters is SetContourIntervalParams contour)
+        {
+            return Write(SurveyRunner.PrepareSetContour(contour), ct);
+        }
+        if (tool == SurveyTools.ExportPointsCsv && parameters is ExportPointsCsvParams export)
+        {
+            return Export(SurveyRunner.PrepareExport(export), ct);
+        }
         ToolResult result;
         if (tool == QueryTools.GetDrawingInfo)
         {
@@ -33,6 +47,10 @@ internal sealed class HostToolExecutor : IToolExecutor
         {
             result = QueryRunner.ListCivilObjects();
         }
+        else if (tool == SurveyTools.GetSurfaceStats && parameters is GetSurfaceStatsParams stats)
+        {
+            result = SurveyRunner.GetSurfaceStats(stats);
+        }
         else
         {
             result = ToolResult.Failure(
@@ -41,8 +59,23 @@ internal sealed class HostToolExecutor : IToolExecutor
         return Task.FromResult<ToolOutcome>(new ToolOutcome.Completed(result));
     }
 
-    // Used by the first write tool (plan v0.2 step 3).
-    private async Task<ToolOutcome> RunWriteAsync(ActionPlan plan, Document planned, Func<Transaction, ToolResult> body, CancellationToken ct)
+    private Task<ToolOutcome> Write(PreparedWrite prep, CancellationToken ct) =>
+        prep.Failure is not null
+            ? Task.FromResult<ToolOutcome>(new ToolOutcome.Completed(prep.Failure))
+            : RunWriteAsync(prep.Plan!, prep.Doc!, prep.Body!, ct);
+
+    // A file export touches no drawing object, so it takes no DocumentLock; the card appears only when an existing file would be replaced.
+    private Task<ToolOutcome> Export(PreparedExport prep, CancellationToken ct) =>
+        prep.Failure is not null
+            ? Task.FromResult<ToolOutcome>(new ToolOutcome.Completed(prep.Failure))
+            : prep.ConfirmPlan is null
+                ? Task.FromResult<ToolOutcome>(new ToolOutcome.Completed(prep.Write!()))
+                : ConfirmThenAsync(prep.ConfirmPlan, prep.Write!, ct);
+
+    private Task<ToolOutcome> RunWriteAsync(ActionPlan plan, Document planned, Func<Transaction, ToolResult> body, CancellationToken ct) =>
+        ConfirmThenAsync(plan, () => WriteExecutor.Run(planned, body), ct);
+
+    private async Task<ToolOutcome> ConfirmThenAsync(ActionPlan plan, Func<ToolResult> run, CancellationToken ct)
     {
         if (Confirmation is null)
         {
@@ -52,6 +85,6 @@ internal sealed class HostToolExecutor : IToolExecutor
         {
             return new ToolOutcome.UserCancelled();
         }
-        return new ToolOutcome.Completed(WriteExecutor.Run(planned, body));
+        return new ToolOutcome.Completed(run());
     }
 }

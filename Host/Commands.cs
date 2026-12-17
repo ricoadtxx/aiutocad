@@ -3,6 +3,7 @@ using System.Net.Http;
 using Aiutocad.Core.AskUser;
 using Aiutocad.Core.Tools;
 using Aiutocad.Core.Tools.Query;
+using Aiutocad.Core.Tools.Survey;
 using Aiutocad.Host;
 using Aiutocad.Llm;
 using Aiutocad.Ui.Chat;
@@ -57,7 +58,7 @@ public sealed class Commands
         var llm = new OllamaProvider(http, new OllamaOptions(OllamaDefaults.NumCtx, OllamaDefaults.KeepAlive));
         var tools = new ToolRegistry();
         tools.Add(AskUserTool.Definition);
-        foreach (var t in QueryTools.All)
+        foreach (var t in QueryTools.All.Concat(SurveyTools.All))
         {
             tools.Add(t);
         }
