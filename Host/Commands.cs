@@ -51,6 +51,16 @@ public sealed class Commands
         }
     }
 
+    // AutoCAD runs a palette's restore command at startup when the palette was open at shutdown
+    // (Profile.aws StartupInfo). Without one it typed the title ("Asisten AIUTOCAD" = Asisten, AIUTOCAD)
+    // and the panel opened even on the Start tab. This command does nothing: the user opens the panel.
+    private const string RestoreCommand = "AIUTOCAD_STARTUP";
+
+    [CommandMethod(RestoreCommand, CommandFlags.Session | CommandFlags.NoHistory)]
+    public static void StartupRestore()
+    {
+    }
+
     private static void Create()
     {
         // shortcut: 10 min covers a cold model load (227 s seen in spike); revisit after benchmark.
@@ -65,7 +75,7 @@ public sealed class Commands
         var executor = new HostToolExecutor();
         var vm = new ChatViewModel(llm, tools, executor, new SettingsStore(SettingsStore.DefaultPath), TimeProvider.System);
         executor.Confirmation = vm;
-        var palette = new PaletteSet(vm.Texts["PanelTitle"], PaletteId)
+        var palette = new PaletteSet(vm.Texts["PanelTitle"], RestoreCommand, PaletteId)
         {
             MinimumSize = new System.Drawing.Size(360, 500),
             Size = InitialSize,
