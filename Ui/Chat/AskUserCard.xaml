@@ -7,6 +7,12 @@
         <Setter Property="TextWrapping" Value="Wrap"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Margin" Value="0,0,0,2"/>
+        <Style.Triggers>
+            <!-- Kartu selesai: field read-only, prompt redup (tetap kontras >= 4,5:1). -->
+            <DataTrigger Binding="{Binding IsReadOnly}" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource Aiu.MutedForeground}"/>
+            </DataTrigger>
+        </Style.Triggers>
     </Style>
     <Style x:Key="AskError" TargetType="TextBlock">
         <Setter Property="TextWrapping" Value="Wrap"/>
@@ -14,7 +20,7 @@
     </Style>
 
     <DataTemplate DataType="{x:Type chat:ChoiceFieldViewModel}">
-        <StackPanel Margin="0,4">
+        <StackPanel Margin="0,6">
             <TextBlock Style="{StaticResource AskPrompt}" Text="{Binding Prompt}"/>
             <ItemsControl ItemsSource="{Binding Options}" IsEnabled="{Binding IsEditable}">
                 <ItemsControl.ItemTemplate>
@@ -32,7 +38,7 @@
     </DataTemplate>
 
     <DataTemplate DataType="{x:Type chat:MultiChoiceFieldViewModel}">
-        <StackPanel Margin="0,4">
+        <StackPanel Margin="0,6">
             <TextBlock Style="{StaticResource AskPrompt}" Text="{Binding Prompt}"/>
             <ItemsControl ItemsSource="{Binding Options}" IsEnabled="{Binding IsEditable}">
                 <ItemsControl.ItemTemplate>
@@ -50,7 +56,7 @@
     </DataTemplate>
 
     <DataTemplate DataType="{x:Type chat:NumberFieldViewModel}">
-        <StackPanel Margin="0,4">
+        <StackPanel Margin="0,6">
             <TextBlock Style="{StaticResource AskPrompt}" Text="{Binding Prompt}"/>
             <Grid>
                 <Grid.ColumnDefinitions>
@@ -69,7 +75,7 @@
     </DataTemplate>
 
     <DataTemplate DataType="{x:Type chat:TextFieldViewModel}">
-        <StackPanel Margin="0,4">
+        <StackPanel Margin="0,6">
             <TextBlock Style="{StaticResource AskPrompt}" Text="{Binding Prompt}"/>
             <TextBox Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" TextWrapping="Wrap"
                      IsReadOnly="{Binding IsReadOnly}" AutomationProperties.Name="{Binding Prompt}"/>
@@ -78,7 +84,7 @@
     </DataTemplate>
 
     <DataTemplate DataType="{x:Type chat:ConfirmFieldViewModel}">
-        <StackPanel Margin="0,4">
+        <StackPanel Margin="0,6">
             <TextBlock Style="{StaticResource AskPrompt}" Text="{Binding Prompt}"/>
             <StackPanel Orientation="Horizontal" IsEnabled="{Binding IsEditable}">
                 <RadioButton Margin="0,0,12,0" Content="{Binding Texts[AskYes]}" IsChecked="{Binding IsYes}"
@@ -90,22 +96,45 @@
         </StackPanel>
     </DataTemplate>
 
+    <Style x:Key="AskStateIcon" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+        <Setter Property="Margin" Value="0,0,6,0"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Foreground" Value="{DynamicResource Aiu.MutedForeground}"/>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding State}" Value="Submitted">
+                <Setter Property="Text" Value="&#xE73E;"/>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding State}" Value="Cancelled">
+                <Setter Property="Text" Value="&#xE711;"/>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding State}" Value="Stopped">
+                <Setter Property="Text" Value="&#xE71A;"/>
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
     <DataTemplate DataType="{x:Type chat:AskUserCardViewModel}">
-        <Border BorderBrush="{DynamicResource Aiu.Border}" BorderThickness="1" Padding="6" Margin="0,2"
+        <Border Background="{DynamicResource Aiu.CardBackground}" BorderBrush="{DynamicResource Aiu.Border}"
+                BorderThickness="1" CornerRadius="6" Padding="10" Margin="0,2"
                 AutomationProperties.Name="{Binding Texts[AskCardTitle]}">
             <StackPanel>
-                <TextBlock FontWeight="Bold" Text="{Binding Texts[AskCardTitle]}"/>
+                <TextBlock FontWeight="Bold" Margin="0,0,0,2" Text="{Binding Texts[AskCardTitle]}"/>
                 <ItemsControl ItemsSource="{Binding Questions}" Focusable="False"/>
-                <TextBlock Style="{StaticResource AskError}" Text="{Binding ErrorText}"/>
-                <StackPanel Orientation="Horizontal" Margin="0,4,0,0"
+                <TextBlock Style="{StaticResource AskError}" Margin="0,2,0,0" Text="{Binding ErrorText}"/>
+                <StackPanel Orientation="Horizontal" Margin="0,8,0,0"
                             Visibility="{Binding IsOpen, Converter={StaticResource BoolToVisibility}}">
-                    <Button Padding="8,2" Command="{Binding SubmitCommand}" Content="{Binding Texts[AskSubmit]}"
-                            AutomationProperties.Name="{Binding Texts[AskSubmit]}"/>
-                    <Button Padding="8,2" Margin="6,0,0,0" Command="{Binding CancelCommand}" Content="{Binding Texts[AskCancel]}"
+                    <Button Style="{DynamicResource PrimaryButton}" Padding="12,3" Command="{Binding SubmitCommand}"
+                            Content="{Binding Texts[AskSubmit]}" AutomationProperties.Name="{Binding Texts[AskSubmit]}"/>
+                    <Button Padding="12,3" Margin="6,0,0,0" Command="{Binding CancelCommand}" Content="{Binding Texts[AskCancel]}"
                             AutomationProperties.Name="{Binding Texts[AskCancel]}"/>
                 </StackPanel>
-                <TextBlock FontStyle="Italic" Foreground="{DynamicResource Aiu.MutedForeground}" Text="{Binding StateText}"
-                           Visibility="{Binding IsClosed, Converter={StaticResource BoolToVisibility}}"/>
+                <StackPanel Orientation="Horizontal" Margin="0,8,0,0"
+                            Visibility="{Binding IsClosed, Converter={StaticResource BoolToVisibility}}">
+                    <chat:IconGlyph Style="{StaticResource AskStateIcon}"/>
+                    <TextBlock FontStyle="Italic" Foreground="{DynamicResource Aiu.MutedForeground}" Text="{Binding StateText}"
+                               TextWrapping="Wrap" VerticalAlignment="Center"/>
+                </StackPanel>
             </StackPanel>
         </Border>
     </DataTemplate>

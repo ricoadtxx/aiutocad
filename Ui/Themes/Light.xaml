@@ -13,4 +13,7 @@
     <SolidColorBrush x:Key="Aiu.AssistantBubble" Color="#EEF0F3"/>
     <SolidColorBrush x:Key="Aiu.UserBubble" Color="#D6E6FA"/>
     <SolidColorBrush x:Key="Aiu.AssistantLabel" Color="#1857B5"/>
+    <SolidColorBrush x:Key="Aiu.CardBackground" Color="#FBFBFC"/>
+    <SolidColorBrush x:Key="Aiu.StatusOk" Color="#1B7F3B"/>
+    <SolidColorBrush x:Key="Aiu.StatusBusy" Color="#9A5B00"/>
 </ResourceDictionary>
