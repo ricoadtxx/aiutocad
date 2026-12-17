@@ -1,3 +1,4 @@
+using Aiutocad.Core.Tools.Survey;
 using System.Diagnostics;
 using Aiutocad.Core.AskUser;
 using Aiutocad.Core.Tools;
@@ -13,7 +14,7 @@ public static class Runner
     {
         var r = new ToolRegistry();
         r.Add(AskUserTool.Definition);
-        foreach (var t in QueryTools.All)
+        foreach (var t in QueryTools.All.Concat(SurveyTools.All))
         {
             r.Add(t);
         }

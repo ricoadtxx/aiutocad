@@ -30,7 +30,8 @@ public static class Scoring
         var first = calls[0];
         var toolOk = c.Expect.Tools?.Contains(first.Name, StringComparer.Ordinal) == true;
         var valid = registry.Parse(first.Name, first.Arguments).Ok;
-        bool? argsOk = c.Expect.Args is { } want ? IsSubset(want, first.Arguments) : null;
+        // Args belong to the target tool (tools[0]); a read-first tool also listed passes without them.
+        bool? argsOk = c.Expect.Args is { } want && first.Name == c.Expect.Tools![0] ? IsSubset(want, first.Arguments) : null;
         return new CaseResult(c, run, toolOk, valid, argsOk, $"{first.Name} {first.Arguments.GetRawText()}", latencyMs);
     }
 

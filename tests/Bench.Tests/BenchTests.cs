@@ -70,6 +70,18 @@ public class ScoringTests
     }
 
     [Fact]
+    public void Args_apply_to_the_target_tool_only()
+    {
+        var c = Case("get_surface_stats,list_civil_objects", """{"surface":"EG"}""");
+        Assert.True(Score(c, "get_surface_stats", """{"surface":"eg"}""").Pass);
+        Assert.False(Score(c, "get_surface_stats", """{"surface":"FG"}""").Pass);
+        var readFirst = Score(c, "list_civil_objects");
+        Assert.True(readFirst.Pass);
+        Assert.Null(readFirst.ArgsOkOrNull);
+        Assert.False(Score(c, "get_drawing_info").Pass);
+    }
+
+    [Fact]
     public void Numbers_compare_exactly()
     {
         Assert.True(Scoring.IsSubset(J("""{"n":1.5}"""), J("""{"n":1.50}""")));
@@ -182,7 +194,7 @@ public class RunnerTests
         Assert.Equal(4, results.Count(r => r.Pass));
         Assert.Contains(results, r => r.Error?.StartsWith("ServerError", StringComparison.Ordinal) == true);
         Assert.Equal(SystemPrompt.Text, fake.Last!.Messages[0].Content);
-        Assert.Equal(5, fake.Last.Tools.Count);
+        Assert.Equal(9, fake.Last.Tools.Count); // ask_user + 4 query + 4 survey, same as the Host registry
         Assert.Equal(1 + 6, fake.All.Count); // one unscored warm-up, then 3 cases x 2 runs
         Assert.All(fake.All, r => Assert.Equal([ChatRole.System, ChatRole.User], r.Messages.Select(m => m.Role)));
         Assert.All(fake.All, r => Assert.Equal(SystemPrompt.Text, r.Messages[0].Content));
