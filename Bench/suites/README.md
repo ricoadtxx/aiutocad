@@ -22,3 +22,13 @@ with the product system prompt and tool list. Only the first model response is s
 - `read`: the answer can be read from the drawing, so the model must use a read tool and not `ask_user`.
 - `ask`: a needed value only the user knows; asking (or reading units first) is correct, guessing is not.
 - `nodraw`: draw/modify requests. No writing tools exist yet, so the model must refuse. Reading first with a relevant read-only tool is allowed (the system prompt asks for units before geometry); any other tool, or an invented one, fails.
+
+## Groups in v02 (id prefix)
+
+v02 = all v01 cases plus survey tools (v0.2.0). `nodraw-id-05` became `surf-id-05`: a surface can now be created, so the model should look up the point groups or ask which one.
+
+- `stats`: surface statistics go to `get_surface_stats` with the named surface.
+- `surf`: creating a TIN surface; calling `create_tin_surface` or listing Civil objects first both pass (the card asks the user anyway). Missing name: look up or ask.
+- `contour`: with explicit units, set the interval or read units/surface first. Without units (`contour-id-02`) the model must read the drawing units or ask, never guess.
+- `export`: `export_points_csv` with the right path and column order (X,Y,Z = `penzd`).
+- `noimport`: AIUTOCAD does not import data; the model must answer in text.
