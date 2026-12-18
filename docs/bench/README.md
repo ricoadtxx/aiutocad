@@ -61,3 +61,7 @@ Perbaikan suite: kasus statistik, kontur, dan ekspor awalnya menggagalkan model 
 - Tambah kasus yang lebih sulit ke suite baru (mis. `v02`): permintaan berlangkah banyak, nama layer yang mirip, prompt campur bahasa, satuan yang disebut tidak lengkap.
 - Pertimbangkan memperjelas deskripsi tool `list_layers` bahwa tool ini tidak menerima filter, untuk mengurangi kesalahan argumen pada qwen3:14b.
 - Ukur model di mesin dengan VRAM lebih kecil untuk dokumen hardware minimum.
+
+## v0.2.1: cek regresi prompt sistem (2026-12-18)
+
+Prompt sistem v0.2.1 menambah satu baris (baca ulang drawing untuk pertanyaan yang diulang). Suite `v02` dijalankan ulang untuk qwen3:14b dengan kondisi yang sama, tetapi daftar tool sekarang 11 (ditambah `measure_area` dan `compute_volume`). Hasil: 97,2% (140/144), sama dengan v0.2.0; bahasa Indonesia 98,0% (100/102), bahasa Inggris 95,2% (40/42), latensi p50 3,0 dtk, p90 6,6 dtk. Laporan: `results/2026-12-18-qwen3-14b-v02-r3.md`. Kasus untuk `measure_area` dan `compute_volume` belum ada di suite.
