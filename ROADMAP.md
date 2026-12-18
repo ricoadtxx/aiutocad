@@ -6,7 +6,8 @@ AIUTOCAD is built in milestones. A milestone is done when its exit criteria are 
 
 - **Stage 0 (research and ADRs): done (2026-12-15).** Decisions: AutoCAD / Civil 3D 2025 and 2026 with Autodesk's .NET 10 update, `net10.0` / `net10.0-windows`, WPF inside a `PaletteSet`, local LLM through Ollama (Qwen3 or newer, 14B or larger), tool calling instead of generated code, AGPL-3.0-or-later with a section 7 permission for the Autodesk API (ADR-005). Rules for agents: [AGENTS.md](AGENTS.md).
 - **v0.1 and v0.1.1: built and released as private release candidates.** Still open: the beta tester run and the measured hardware minimum.
-- **v0.2.0: built, private release candidate `v0.2.0-rc.2` (2026-12-17).** Next: v0.2.1 (area and volume; tool names and schemas wait for owner approval).
+- **v0.2.0: built, private release candidate `v0.2.0-rc.2` (2026-12-17).**
+- **v0.2.1: built and tested by the owner in Civil 3D 2025 (area and volume), in review (PR #39).** Next: v0.2.x plain forms, then v0.3.
 - The LLM is a translator of intent, not a calculator. It picks a tool and fills its parameters. Our code validates, computes geometry, asks for confirmation, and writes inside one undoable transaction.
 - Open before any public release: write the AGPL section 7 permission text and check the Civil 3D EULA (ADR-005).
 
@@ -48,12 +49,15 @@ Delivered in v0.2.0:
 - [x] Confirmation card before every change, undone with one `U`.
 - [x] Central tolerance module in `Core` (length 1e-6 m, relative 1e-6).
 
+Delivered in v0.2.1:
+- [x] `measure_area`: area and perimeter of every closed object on one layer, with totals.
+- [x] `compute_volume`: cut, fill and net between two surfaces through a new TIN volume surface.
+
 Planned:
-- [ ] v0.2.1: `measure_area` and `compute_volume` (names and schemas wait for owner approval).
 - [ ] v0.2.x: plain forms for routine tasks.
 
 Exit criteria:
-- [ ] Area, volume and surface statistics match reference datasets with known values, within the tolerance defined in the central tolerance module. Surface statistics are checked by hand against Civil 3D so far; area and volume come with v0.2.1.
+- [ ] Area, volume and surface statistics match reference datasets with known values, within the tolerance defined in the central tolerance module. Checked by hand against Civil 3D so far (surface statistics; area 200 and 78.5398 m2; volume cut 0, fill 200, net 200 m3); an automated reference set is still to do.
 - [x] Unit or CRS mistakes are rejected by validation, not passed on silently (tested: contour units must equal the drawing unit, nothing is converted).
 - [x] Property-based tests cover the geometry and validation logic in `Core`.
 
