@@ -120,7 +120,8 @@ public static class SurveyRunner
             g.MeanElevation,
             t.SurfaceArea2D,
             t.SurfaceArea3D,
-            triangles);
+            triangles,
+            s.IsOutOfDate);
     }
 
     // Case-insensitive unique match over all surfaces of the active drawing.
@@ -235,6 +236,10 @@ public static class SurveyRunner
             if (s is not (Civil.TinSurface or Civil.GridSurface))
             {
                 return $"Surface '{s.Name}' is a {SurveyRules.SurfaceKind(s.GetType().Name)} surface; a volume needs TIN or grid surfaces.";
+            }
+            if (s.IsOutOfDate)
+            {
+                return SurveyRules.OutOfDateNote(s.Name); // a volume from stale data would be wrong
             }
             var g = s.GetGeneralProperties();
             boxes.Add((s.Name, new SurveyRules.PlanBox(g.MinimumCoordinateX, g.MaximumCoordinateX, g.MinimumCoordinateY, g.MaximumCoordinateY)));

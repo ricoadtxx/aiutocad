@@ -7,7 +7,7 @@ using Aiutocad.Core.Survey;
 
 namespace Aiutocad.Core.Tools.Survey;
 
-/// <summary>Statistics read from a surface. Triangles is null for non-TIN surfaces.</summary>
+/// <summary>Statistics read from a surface. Triangles is null for non-TIN surfaces. OutOfDate: its source data changed and it was not rebuilt.</summary>
 public sealed record SurfaceStats(
     string Name,
     string Type,
@@ -17,7 +17,8 @@ public sealed record SurfaceStats(
     double MeanElevation,
     double Area2D,
     double Area3D,
-    int? Triangles);
+    int? Triangles,
+    bool OutOfDate = false);
 
 /// <summary>One measured closed object. Perimeter is null when the type has none (hatch).</summary>
 public sealed record AreaObject(string Handle, string Type, double Area, double? Perimeter);
@@ -145,14 +146,19 @@ public static class SurveyRules
     /// <summary>Plan extent of a surface (drawing X/Y).</summary>
     public readonly record struct PlanBox(double MinX, double MaxX, double MinY, double MaxY);
 
+    /// <summary>The surface's source data changed and it was not rebuilt: its values are those of the last build.</summary>
+    public static string OutOfDateNote(string surface) =>
+        $"Surface '{surface}' is out of date: its source data changed and it was not rebuilt, so its values are from the last build. "
+        + "Tell the user to rebuild it in Civil 3D (right-click the surface, Rebuild), then ask again. This tool does not rebuild surfaces.";
+
+    /// <summary>Why a surface can stay where it was: Civil 3D copies drawing-object data into the surface definition.</summary>
+    public const string KeepsData = "A surface keeps the data it was built from: moving, deleting or redrawing its drawing objects does not change it until the objects are added to its definition again and it is rebuilt.";
+
     /// <summary>
     /// Error when two surfaces cannot give a volume because their plan extents share no area (touching edges count as no area);
     /// null when they may overlap. Civil 3D then builds an empty volume surface ("The surface has no point or triangle").
     /// Boxes overlapping does not prove the triangles overlap, so the volume step still handles an empty result.
     /// </summary>
-    /// <summary>Why a surface can stay where it was: Civil 3D copies drawing-object data into the surface definition.</summary>
-    public const string KeepsData = "A surface keeps the data it was built from: moving, deleting or redrawing its drawing objects does not change it until the objects are added to its definition again and it is rebuilt.";
-
     public static string? NoOverlapError(string baseName, PlanBox a, string comparisonName, PlanBox b)
     {
         var dx = Math.Min(a.MaxX, b.MaxX) - Math.Max(a.MinX, b.MinX);
@@ -289,7 +295,12 @@ public static class SurveyRules
             ["area_2d"] = D(s.Area2D),
             ["area_3d"] = D(s.Area3D),
             ["triangle_count"] = s.Triangles,
+            ["out_of_date"] = s.OutOfDate,
         };
+        if (s.OutOfDate)
+        {
+            o["note"] = OutOfDateNote(s.Name);
+        }
         AddUnits(o, length);
         o["area_units"] = AreaSymbol(length);
         return ToolResult.Success(o);

@@ -135,6 +135,21 @@ public class SurveyToolsTests
         Assert.Equal("grid", grid["type"]!.GetValue<string>());
     }
 
+    [Fact]
+    public void Stats_result_flags_out_of_date_surface_with_rebuild_note()
+    {
+        var fresh = (JsonObject)SurveyRules.StatsResult(Stats(), 6).Data!;
+        Assert.False(fresh["out_of_date"]!.GetValue<bool>());
+        Assert.Null(fresh["note"]);
+
+        var stale = (JsonObject)SurveyRules.StatsResult(Stats() with { Name = "EG", OutOfDate = true }, 6).Data!;
+        Assert.True(stale["out_of_date"]!.GetValue<bool>());
+        var note = stale["note"]!.GetValue<string>();
+        Assert.Contains("'EG' is out of date", note);
+        Assert.Contains("Rebuild", note);
+        Assert.Contains("does not rebuild", note); // the tool never rebuilds on its own
+    }
+
     [Theory]
     [InlineData("TinSurface", "TIN")]
     [InlineData("GridSurface", "grid")]
