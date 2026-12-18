@@ -14,6 +14,50 @@ public class SurveyAreaVolumeTests
     private static JsonObject Area(IReadOnlyList<AreaObject> m, int open = 0, int failed = 0, int insunits = 6) =>
         (JsonObject)SurveyRules.AreaResult("L", m, open, failed, insunits).Data!;
 
+    // --- plan overlap of two surfaces ---
+    [Fact]
+    public void Surfaces_side_by_side_do_not_overlap_and_message_shows_extents()
+    {
+        // Owner's test drawing: EG moved left of FG.
+        var eg = new SurveyRules.PlanBox(-15.934, -5.934, 0, 10);
+        var fg = new SurveyRules.PlanBox(0, 10, 0, 10);
+        var old = System.Globalization.CultureInfo.CurrentCulture;
+        System.Globalization.CultureInfo.CurrentCulture = new System.Globalization.CultureInfo("id-ID"); // decimal comma must not leak
+        try
+        {
+            var error = SurveyRules.NoOverlapError("EG", eg, "FG", fg);
+            Assert.NotNull(error);
+            Assert.Contains("'EG' (X -15.934..-5.934, Y 0..10)", error);
+            Assert.Contains("'FG' (X 0..10, Y 0..10)", error);
+            Assert.Contains("do not overlap", error);
+        }
+        finally
+        {
+            System.Globalization.CultureInfo.CurrentCulture = old;
+        }
+    }
+
+    [Theory]
+    [InlineData(0, 10, 0, 10, true)] // same square
+    [InlineData(5, 15, 5, 15, true)] // partial
+    [InlineData(10, 20, 0, 10, false)] // edges touch: no area
+    [InlineData(0, 10, 10.0000001, 20, false)] // gap
+    [InlineData(10 - 2e-7, 20, 0, 10, false)] // overlap below tolerance
+    public void Overlap_needs_shared_area(double minX, double maxX, double minY, double maxY, bool overlaps)
+    {
+        var a = new SurveyRules.PlanBox(0, 10, 0, 10);
+        var b = new SurveyRules.PlanBox(minX, maxX, minY, maxY);
+        Assert.Equal(overlaps, SurveyRules.NoOverlapError("A", a, "B", b) is null);
+        Assert.Equal(overlaps, SurveyRules.NoOverlapError("B", b, "A", a) is null); // symmetric
+    }
+
+    [Property]
+    public bool Box_overlaps_itself_when_it_has_area(int x, int y, byte w, byte h)
+    {
+        var box = new SurveyRules.PlanBox(x, x + w + 1, y, y + h + 1);
+        return SurveyRules.NoOverlapError("A", box, "B", box) is null;
+    }
+
     // --- definitions ---
     [Fact]
     public void Definitions_are_registered_with_snake_case_schema()

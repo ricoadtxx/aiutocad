@@ -142,6 +142,25 @@ public static class SurveyRules
     /// <summary>Volume unit symbol for a known length symbol (mm3, cm3, m3, km3); null when the length unit is not known.</summary>
     public static string? VolumeSymbol(string? lengthSymbol) => lengthSymbol is null ? null : lengthSymbol + "3";
 
+    /// <summary>Plan extent of a surface (drawing X/Y).</summary>
+    public readonly record struct PlanBox(double MinX, double MaxX, double MinY, double MaxY);
+
+    /// <summary>
+    /// Error when two surfaces cannot give a volume because their plan extents share no area (touching edges count as no area);
+    /// null when they may overlap. Civil 3D then builds an empty volume surface ("The surface has no point or triangle").
+    /// Boxes overlapping does not prove the triangles overlap, so the volume step still handles an empty result.
+    /// </summary>
+    public static string? NoOverlapError(string baseName, PlanBox a, string comparisonName, PlanBox b)
+    {
+        var dx = Math.Min(a.MaxX, b.MaxX) - Math.Max(a.MinX, b.MinX);
+        var dy = Math.Min(a.MaxY, b.MaxY) - Math.Max(a.MinY, b.MinY);
+        return dx > Tolerance.Length && dy > Tolerance.Length
+            ? null
+            : string.Create(
+                CultureInfo.InvariantCulture,
+                $"Surfaces '{baseName}' (X {a.MinX:0.###}..{a.MaxX:0.###}, Y {a.MinY:0.###}..{a.MaxY:0.###}) and '{comparisonName}' (X {b.MinX:0.###}..{b.MaxX:0.###}, Y {b.MinY:0.###}..{b.MaxY:0.###}) do not overlap in plan, so there is no volume between them. Nothing was created. Tell the user; a volume needs two surfaces over the same area.");
+    }
+
     public static ActionPlan VolumePlan(string baseSurface, string comparison, string name) => new(
         "compute_volume",
         1,

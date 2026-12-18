@@ -228,6 +228,7 @@ public static class SurveyRunner
         {
             return "base_surface and comparison_surface name the same surface; a volume needs two different surfaces.";
         }
+        var boxes = new List<(string Name, SurveyRules.PlanBox Box)>();
         foreach (var id in new[] { baseId, comparisonId })
         {
             var s = (Civil.Surface)tr.GetObject(id, OpenMode.ForRead);
@@ -235,6 +236,13 @@ public static class SurveyRunner
             {
                 return $"Surface '{s.Name}' is a {SurveyRules.SurfaceKind(s.GetType().Name)} surface; a volume needs TIN or grid surfaces.";
             }
+            var g = s.GetGeneralProperties();
+            boxes.Add((s.Name, new SurveyRules.PlanBox(g.MinimumCoordinateX, g.MaximumCoordinateX, g.MinimumCoordinateY, g.MaximumCoordinateY)));
+        }
+        var overlap = SurveyRules.NoOverlapError(boxes[0].Name, boxes[0].Box, boxes[1].Name, boxes[1].Box);
+        if (overlap is not null)
+        {
+            return overlap;
         }
         var names = new List<string>();
         foreach (ObjectId sid in civil.GetSurfaceIds())
@@ -256,7 +264,16 @@ public static class SurveyRunner
         }
         var vid = Civil.TinVolumeSurface.Create(p.Name, baseId, comparisonId);
         var v = (Civil.TinVolumeSurface)tr.GetObject(vid, OpenMode.ForRead);
-        var props = v.GetVolumeProperties();
+        Civil.VolumeSurfaceProperties props;
+        try
+        {
+            props = v.GetVolumeProperties();
+        }
+        catch (InvalidOperationException)
+        {
+            // Proven in Civil 3D 2025: surfaces with no shared area give an empty volume surface that throws "The surface has no point or triangle".
+            return Fail("$", $"Surfaces '{p.BaseSurface}' and '{p.ComparisonSurface}' share no area in plan, so there is no volume between them. Nothing was created. Tell the user; a volume needs two surfaces over the same area.");
+        }
         if (!double.IsFinite(props.UnadjustedCutVolume) || !double.IsFinite(props.UnadjustedFillVolume) || !double.IsFinite(props.UnadjustedNetVolume))
         {
             return Fail("$", "Civil 3D returned no valid volume for these surfaces (do they overlap?). Nothing was created.");
