@@ -32,15 +32,15 @@ Example requests: "berapa jumlah objek per layer?", "buat surface TIN bernama EG
 
 How well a local model picks the right tool and fills its parameters on its first answer, per plugin version. Each case runs 3 times, with the same system prompt, tools and `num_ctx` 8192 as the plugin. Machine: Windows 10, NVIDIA RTX 4090, both models fully on the GPU. Latency is the median (p50) after a warm-up. Details and raw reports: [docs/bench/README.md](docs/bench/README.md).
 
-| Plugin version | Suite | Model | Score | Indonesian | English | Latency p50 | Date |
-|---|---|---|---|---|---|---|---|
-| v0.1 / v0.1.1 | v01 (31 cases) | `qwen3:30b` | 100% (93/93) | 100% | 100% | 1.5 s | 2026-12-16 |
-| v0.1 / v0.1.1 | v01 (31 cases) | `qwen3:14b` | 96.8% (90/93) | 95.5% | 100% | 2.4 s | 2026-12-16 |
-| v0.2.0 | v02 (48 cases) | `qwen3:30b` | 97.9% (141/144) | 99.0% | 95.2% | 1.8 s | 2026-12-17 |
-| v0.2.0 | v02 (48 cases) | `qwen3:14b` | 97.2% (140/144) | 99.0% | 92.9% | 2.9 s | 2026-12-17 |
-| v0.2.1 | v02 (48 cases) | `qwen3:14b` | 97.2% (140/144) | 98.0% | 95.2% | 3.0 s | 2026-12-18 |
+| Plugin version | Model | Score | Indonesian | English | Latency p50 | Date |
+|---|---|---|---|---|---|---|
+| v0.1 / v0.1.1 | `qwen3:30b` | 100% (93/93) | 100% | 100% | 1.5 s | 2026-12-16 |
+| v0.1 / v0.1.1 | `qwen3:14b` | 96.8% (90/93) | 95.5% | 100% | 2.4 s | 2026-12-16 |
+| v0.2.0 | `qwen3:30b` | 97.9% (141/144) | 99.0% | 95.2% | 1.8 s | 2026-12-17 |
+| v0.2.0 | `qwen3:14b` | 97.2% (140/144) | 99.0% | 92.9% | 2.9 s | 2026-12-17 |
+| v0.2.1 | `qwen3:14b` | 97.2% (140/144) | 98.0% | 95.2% | 3.0 s | 2026-12-18 |
 
-Suite v02 adds survey tasks to v01. The v0.2.1 run checks that the changed system prompt does not lower accuracy; cases for `measure_area` and `compute_volume` are not in the suite yet. Results depend on the GPU: a smaller GPU will be slower, and `qwen3:30b` needs about 18 GB of GPU memory versus about 9.3 GB for `qwen3:14b`.
+From v0.2.0 the benchmark also covers the survey tools. The v0.2.1 run checks that the changed system prompt does not lower accuracy; `measure_area` and `compute_volume` are not benchmarked yet. Results depend on the GPU: a smaller GPU will be slower, and `qwen3:30b` needs about 18 GB of GPU memory versus about 9.3 GB for `qwen3:14b`.
 
 ## What it will do
 
