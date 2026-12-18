@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json.Nodes;
@@ -47,7 +48,7 @@ public sealed class AgentLoop(ILlmProvider llm, ToolRegistry tools, IToolExecuto
             var content = new StringBuilder();
             var calls = new List<LlmToolCall>();
             CompactHistory(history);
-            var request = new ChatRequest(options.Model, history, tools.All, options.Think);
+            var request = new ChatRequest(options.Model, WithLanguageReminder(history), tools.All, options.Think);
             var streamed = false;
             try
             {
@@ -186,6 +187,42 @@ public sealed class AgentLoop(ILlmProvider llm, ToolRegistry tools, IToolExecuto
     }
 
     /// <summary>Replaces the oldest tool results, never the most recent one, until the history fits. User and assistant text is never dropped.</summary>
+    /// <summary>Longest user text quoted in the language reminder.</summary>
+    public const int ReminderQuoteChars = 200;
+
+    /// <summary>A shorter latest message ("ok", "1") gives no language signal, so earlier user messages are quoted too.</summary>
+    private const int ReminderMinChars = 40;
+
+    // After tool results (English JSON) the model sometimes answers in English. Quoting the user's text right before the
+    // answer fixed it in a probe (qwen3:14b: 2/15 English replies without, 0/15 with). Sent only, never stored in history.
+    private static IReadOnlyList<ChatMessage> WithLanguageReminder(List<ChatMessage> history)
+    {
+        if (history.Count == 0 || history[^1].Role != ChatRole.Tool)
+        {
+            return history;
+        }
+        var text = "";
+        for (var i = history.Count - 1; i >= 0 && text.Length < ReminderMinChars; i--)
+        {
+            if (history[i].Role == ChatRole.User && !string.IsNullOrWhiteSpace(history[i].Content))
+            {
+                text = text.Length == 0 ? history[i].Content : history[i].Content + "\n" + text;
+            }
+        }
+        if (text.Length == 0)
+        {
+            return history;
+        }
+        // The end of the text: a pasted log or code usually comes first and the question last.
+        var start = Math.Max(0, text.Length - ReminderQuoteChars);
+        if (start > 0 && char.IsLowSurrogate(text[start]))
+        {
+            start++;
+        }
+        // JSON-encoded so quotes and newlines in the user's text stay data inside the quote.
+        var quote = JsonSerializer.Serialize(text[start..]);
+        return [.. history, new ChatMessage(ChatRole.System, $"Reply in the language of the user's last message: {quote}")];
+    }
     private static void CompactHistory(List<ChatMessage> history)
     {
         var total = history.Where(m => m.Role != ChatRole.System).Sum(m => m.Content.Length);

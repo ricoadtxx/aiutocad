@@ -3,6 +3,7 @@
 Perubahan yang terlihat pengguna dicatat di sini.
 
 ## [Unreleased]
+- AIUTOCAD kini menjawab dalam bahasa pesan Anda setelah membaca data dari drawing; sebelumnya kadang beralih ke bahasa Inggris.
 - Drawing dengan banyak layer (ratusan) tidak lagi membuat asisten kehilangan pertanyaan Anda; daftar layer kini lebih ringkas (detail hanya untuk layer yang mati, beku, terkunci, atau berisi objek), dan hasil tool yang terlalu besar tidak lagi dikirim ke model.
 - AIUTOCAD kini bisa mengukur luas dan keliling semua objek tertutup (polyline tertutup, lingkaran, elips, spline tertutup, hatch, region) pada satu layer, lengkap dengan total. Objek terbuka dilewati dan dihitung. Hanya baca, tidak mengubah drawing.
 - AIUTOCAD kini bisa menghitung galian dan timbunan antara dua surface (TIN atau grid) dengan membuat TIN volume surface baru; ada kartu konfirmasi dan bisa dibatalkan dengan satu `U`.

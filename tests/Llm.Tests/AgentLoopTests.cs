@@ -168,9 +168,44 @@ public sealed class AgentLoopTests
         Assert.Equal([ChatRole.User, ChatRole.Assistant, ChatRole.Tool, ChatRole.Assistant], h.Select(m => m.Role));
         Assert.Equal("draw_circle", h[2].ToolName);
         Assert.Equal(finished.Result.ToJson(), h[2].Content);
-        Assert.Equal(3, p.Requests[1].Count);
+        // Round 2 = history (3) + a language reminder quoting the user's text; the reminder is never stored in history.
+        Assert.Equal(4, p.Requests[1].Count);
+        Assert.Equal(ChatRole.System, p.Requests[1][^1].Role);
+        Assert.Contains("\"draw\"", p.Requests[1][^1].Content);
+        Assert.Equal(ChatRole.User, p.Requests[0][^1].Role); // no reminder before any tool result
     }
 
+    [Fact]
+    public async Task LanguageReminderQuotesLongUserTextTruncated()
+    {
+        var p = new ScriptedProvider(AgentTestKit.Calls(AgentTestKit.Valid()), AgentTestKit.Say("ok"));
+        var text = new string('a', AgentLoop.ReminderQuoteChars + 50);
+        await AgentTestKit.Collect(Loop(p, AlwaysOk()).RunAsync(new List<ChatMessage>(), text, TestContext.Current.CancellationToken));
+
+        var reminder = p.Requests[1][^1];
+        Assert.Equal(ChatRole.System, reminder.Role);
+        Assert.Contains("\"" + new string('a', AgentLoop.ReminderQuoteChars) + "\"", reminder.Content);
+        Assert.DoesNotContain(new string('a', AgentLoop.ReminderQuoteChars + 1), reminder.Content);
+    }
+    [Fact]
+    public async Task LanguageReminderQuotesTheEndAndEarlierTextForShortReplies()
+    {
+        // Long pasted English first, the Indonesian question last: the end is quoted.
+        var p = new ScriptedProvider(AgentTestKit.Calls(AgentTestKit.Valid()), AgentTestKit.Say("ok"));
+        var pasted = new string('e', 300) + "\nkenapa ini error?";
+        await AgentTestKit.Collect(Loop(p, AlwaysOk()).RunAsync(new List<ChatMessage>(), pasted, TestContext.Current.CancellationToken));
+        var reminder = p.Requests[1][^1].Content;
+        Assert.Contains("kenapa ini error?", reminder);
+        Assert.Contains("\\n", reminder); // newline escaped inside the JSON-encoded quote
+        Assert.DoesNotContain("\n", reminder);
+
+        // A short reply ("ok") also quotes the earlier user message, which carries the language.
+        var history = new List<ChatMessage> { new(ChatRole.User, "tolong ukur luas semua objek di layer UJI-LUAS"), new(ChatRole.Assistant, "Lanjutkan?") };
+        var q = new ScriptedProvider(AgentTestKit.Calls(AgentTestKit.Valid()), AgentTestKit.Say("ok"));
+        await AgentTestKit.Collect(Loop(q, AlwaysOk()).RunAsync(history, "ok", TestContext.Current.CancellationToken));
+        Assert.Contains("tolong ukur luas", q.Requests[1][^1].Content);
+        Assert.DoesNotContain(history, m => m.Content.StartsWith("Reply in the language", StringComparison.Ordinal));
+    }
     [Fact]
     public async Task HugeToolResultIsReplacedByFailureForModel()
     {
@@ -280,7 +315,7 @@ public sealed class AgentLoopTests
         Assert.Equal(new AgentFinished(AgentStopReason.Completed), ev[^1]);
         Assert.Single(e.Calls);
         // Error JSON went back to the model in round 2.
-        var toolMsg = p.Requests[1][^1];
+        var toolMsg = p.Requests[1][^2]; // [^1] is the language reminder
         Assert.Equal(ChatRole.Tool, toolMsg.Role);
         Assert.Equal("draw_circle", toolMsg.ToolName);
         Assert.Contains("\"ok\":false", toolMsg.Content);
