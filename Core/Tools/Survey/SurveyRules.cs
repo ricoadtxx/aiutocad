@@ -150,6 +150,9 @@ public static class SurveyRules
     /// null when they may overlap. Civil 3D then builds an empty volume surface ("The surface has no point or triangle").
     /// Boxes overlapping does not prove the triangles overlap, so the volume step still handles an empty result.
     /// </summary>
+    /// <summary>Why a surface can stay where it was: Civil 3D copies drawing-object data into the surface definition.</summary>
+    public const string KeepsData = "A surface keeps the data it was built from: moving, deleting or redrawing its drawing objects does not change it until the objects are added to its definition again and it is rebuilt.";
+
     public static string? NoOverlapError(string baseName, PlanBox a, string comparisonName, PlanBox b)
     {
         var dx = Math.Min(a.MaxX, b.MaxX) - Math.Max(a.MinX, b.MinX);
@@ -158,7 +161,7 @@ public static class SurveyRules
             ? null
             : string.Create(
                 CultureInfo.InvariantCulture,
-                $"Surfaces '{baseName}' (X {a.MinX:0.###}..{a.MaxX:0.###}, Y {a.MinY:0.###}..{a.MaxY:0.###}) and '{comparisonName}' (X {b.MinX:0.###}..{b.MaxX:0.###}, Y {b.MinY:0.###}..{b.MaxY:0.###}) do not overlap in plan, so there is no volume between them. Nothing was created. Tell the user; a volume needs two surfaces over the same area.");
+                $"Surfaces '{baseName}' (X {a.MinX:0.###}..{a.MaxX:0.###}, Y {a.MinY:0.###}..{a.MaxY:0.###}) and '{comparisonName}' (X {b.MinX:0.###}..{b.MaxX:0.###}, Y {b.MinY:0.###}..{b.MaxY:0.###}) do not overlap in plan, so there is no volume between them. Nothing was created. {KeepsData} Explain this to the user with these extents; do not ask for other surface names and do not retry.");
     }
 
     public static ActionPlan VolumePlan(string baseSurface, string comparison, string name) => new(

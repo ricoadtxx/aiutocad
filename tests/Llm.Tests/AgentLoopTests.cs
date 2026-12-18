@@ -204,7 +204,7 @@ public sealed class AgentLoopTests
         var q = new ScriptedProvider(AgentTestKit.Calls(AgentTestKit.Valid()), AgentTestKit.Say("ok"));
         await AgentTestKit.Collect(Loop(q, AlwaysOk()).RunAsync(history, "ok", TestContext.Current.CancellationToken));
         Assert.Contains("tolong ukur luas", q.Requests[1][^1].Content);
-        Assert.DoesNotContain(history, m => m.Content.StartsWith("Reply in the language", StringComparison.Ordinal));
+        Assert.DoesNotContain(history, m => m.Content.StartsWith("Tool results are in English", StringComparison.Ordinal));
     }
     [Fact]
     public async Task EarlierReadOnlyResultsAreRemovedOnANewTurn()

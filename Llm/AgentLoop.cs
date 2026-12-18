@@ -253,7 +253,7 @@ public sealed class AgentLoop(ILlmProvider llm, ToolRegistry tools, IToolExecuto
         }
         // JSON-encoded so quotes and newlines in the user's text stay data inside the quote.
         var quote = JsonSerializer.Serialize(text[start..]);
-        return [.. history, new ChatMessage(ChatRole.System, $"Reply in the language of the user's last message: {quote}")];
+        return [.. history, new ChatMessage(ChatRole.System, $"Tool results are in English, but your reply and any ask_user text must be in the language of the user's last message, translating as needed. User's last message: {quote}")];
     }
 
     /// <summary>Replaces the oldest tool results, never the most recent one, until the history fits. User and assistant text is never dropped.</summary>

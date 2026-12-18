@@ -272,7 +272,7 @@ public static class SurveyRunner
         catch (InvalidOperationException)
         {
             // Proven in Civil 3D 2025: surfaces with no shared area give an empty volume surface that throws "The surface has no point or triangle".
-            return Fail("$", $"Surfaces '{p.BaseSurface}' and '{p.ComparisonSurface}' share no area in plan, so there is no volume between them. Nothing was created. Tell the user; a volume needs two surfaces over the same area.");
+            return Fail("$", $"Surfaces '{p.BaseSurface}' and '{p.ComparisonSurface}' share no area in plan, so there is no volume between them. Nothing was created. {SurveyRules.KeepsData} Explain this to the user; do not ask for other surface names and do not retry.");
         }
         if (!double.IsFinite(props.UnadjustedCutVolume) || !double.IsFinite(props.UnadjustedFillVolume) || !double.IsFinite(props.UnadjustedNetVolume))
         {
