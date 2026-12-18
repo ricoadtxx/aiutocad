@@ -34,4 +34,5 @@ Padanan istilah untuk teks UI. Terjemahan en di `Ui/Resources/Strings.en.resx` m
 | titik | point | titik COGO |
 | interval kontur | contour interval | jarak elevasi antar garis kontur; minor = garis biasa, major = garis tebal |
 | gaya surface | surface style | style tampilan surface di Civil 3D |
+| surface volume | volume surface | surface TIN baru hasil selisih dua surface; dipakai untuk galian (cut) dan timbunan (fill) |
 | berkas | file | file CSV/TXT hasil ekspor |

@@ -194,7 +194,7 @@ public class RunnerTests
         Assert.Equal(4, results.Count(r => r.Pass));
         Assert.Contains(results, r => r.Error?.StartsWith("ServerError", StringComparison.Ordinal) == true);
         Assert.Equal(SystemPrompt.Text, fake.Last!.Messages[0].Content);
-        Assert.Equal(9, fake.Last.Tools.Count); // ask_user + 4 query + 4 survey, same as the Host registry
+        Assert.Equal(11, fake.Last.Tools.Count); // ask_user + 4 query + 6 survey, same as the Host registry
         Assert.Equal(1 + 6, fake.All.Count); // one unscored warm-up, then 3 cases x 2 runs
         Assert.All(fake.All, r => Assert.Equal([ChatRole.System, ChatRole.User], r.Messages.Select(m => m.Role)));
         Assert.All(fake.All, r => Assert.Equal(SystemPrompt.Text, r.Messages[0].Content));

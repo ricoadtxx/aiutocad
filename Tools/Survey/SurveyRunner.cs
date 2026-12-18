@@ -31,6 +31,8 @@ public static class SurveyRunner
 
     public static PreparedWrite PrepareSetContour(SetContourIntervalParams p) => GuardWrite(doc => PrepareContourCivil(doc, p));
 
+    public static PreparedWrite PrepareComputeVolume(ComputeVolumeParams p) => GuardWrite(doc => PrepareVolumeCivil(doc, p));
+
     public static PreparedExport PrepareExport(ExportPointsCsvParams p)
     {
         try
@@ -118,7 +120,8 @@ public static class SurveyRunner
             g.MeanElevation,
             t.SurfaceArea2D,
             t.SurfaceArea3D,
-            triangles);
+            triangles,
+            s.IsOutOfDate);
     }
 
     // Case-insensitive unique match over all surfaces of the active drawing.
@@ -193,6 +196,94 @@ public static class SurveyRunner
         s.PointGroupsDefinition.AddPointGroup(groupId);
         s.Rebuild();
         return SurveyRules.StatsResult(ReadStats(s), (int)doc.Database.Insunits);
+    }
+
+    // ---- compute_volume
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static PreparedWrite PrepareVolumeCivil(Document doc, ComputeVolumeParams p)
+    {
+        using var tr = doc.Database.TransactionManager.StartOpenCloseTransaction();
+        var check = CheckVolume(CivilDocument.GetCivilDocument(doc.Database), tr, p, out _, out _);
+        return check is not null
+            ? PrepFail("$", check)
+            : new PreparedWrite(null, SurveyRules.VolumePlan(p.BaseSurface, p.ComparisonSurface, p.Name), doc, t => ComputeVolume(doc, t, p));
+    }
+
+    // Shared by prepare and execute: both surfaces exist and are TIN or grid, the new name is free.
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static string? CheckVolume(CivilDocument civil, Transaction tr, ComputeVolumeParams p, out ObjectId baseId, out ObjectId comparisonId)
+    {
+        comparisonId = ObjectId.Null;
+        var error = FindSurface(civil, tr, p.BaseSurface, out baseId);
+        if (error is not null)
+        {
+            return error;
+        }
+        error = FindSurface(civil, tr, p.ComparisonSurface, out comparisonId);
+        if (error is not null)
+        {
+            return error;
+        }
+        if (baseId == comparisonId)
+        {
+            return "base_surface and comparison_surface name the same surface; a volume needs two different surfaces.";
+        }
+        var boxes = new List<(string Name, SurveyRules.PlanBox Box)>();
+        foreach (var id in new[] { baseId, comparisonId })
+        {
+            var s = (Civil.Surface)tr.GetObject(id, OpenMode.ForRead);
+            if (s is not (Civil.TinSurface or Civil.GridSurface))
+            {
+                return $"Surface '{s.Name}' is a {SurveyRules.SurfaceKind(s.GetType().Name)} surface; a volume needs TIN or grid surfaces.";
+            }
+            if (s.IsOutOfDate)
+            {
+                return SurveyRules.OutOfDateNote(s.Name); // a volume from stale data would be wrong
+            }
+            var g = s.GetGeneralProperties();
+            boxes.Add((s.Name, new SurveyRules.PlanBox(g.MinimumCoordinateX, g.MaximumCoordinateX, g.MinimumCoordinateY, g.MaximumCoordinateY)));
+        }
+        var overlap = SurveyRules.NoOverlapError(boxes[0].Name, boxes[0].Box, boxes[1].Name, boxes[1].Box);
+        if (overlap is not null)
+        {
+            return overlap;
+        }
+        var names = new List<string>();
+        foreach (ObjectId sid in civil.GetSurfaceIds())
+        {
+            names.Add(((Civil.Surface)tr.GetObject(sid, OpenMode.ForRead)).Name);
+        }
+        return SurveyRules.NameTaken(names, p.Name)
+            ? $"A surface named '{p.Name}' already exists. Ask the user for another name. Existing surfaces: {string.Join(", ", names.Take(20).Select(n => $"'{n}'"))}."
+            : null;
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static ToolResult ComputeVolume(Document doc, Transaction tr, ComputeVolumeParams p)
+    {
+        var check = CheckVolume(CivilDocument.GetCivilDocument(doc.Database), tr, p, out var baseId, out var comparisonId); // state may have changed since the preview
+        if (check is not null)
+        {
+            return Fail("$", check);
+        }
+        var vid = Civil.TinVolumeSurface.Create(p.Name, baseId, comparisonId);
+        var v = (Civil.TinVolumeSurface)tr.GetObject(vid, OpenMode.ForRead);
+        Civil.VolumeSurfaceProperties props;
+        try
+        {
+            props = v.GetVolumeProperties();
+        }
+        catch (InvalidOperationException)
+        {
+            // Proven in Civil 3D 2025: surfaces with no shared area give an empty volume surface that throws "The surface has no point or triangle".
+            return Fail("$", $"Surfaces '{p.BaseSurface}' and '{p.ComparisonSurface}' share no area in plan, so there is no volume between them. Nothing was created. {SurveyRules.KeepsData} Explain this to the user; do not ask for other surface names and do not retry.");
+        }
+        if (!double.IsFinite(props.UnadjustedCutVolume) || !double.IsFinite(props.UnadjustedFillVolume) || !double.IsFinite(props.UnadjustedNetVolume))
+        {
+            return Fail("$", "Civil 3D returned no valid volume for these surfaces (do they overlap?). Nothing was created.");
+        }
+        return SurveyRules.VolumeResult(p.Name, p.BaseSurface, p.ComparisonSurface, props.UnadjustedCutVolume, props.UnadjustedFillVolume, props.UnadjustedNetVolume, (int)doc.Database.Insunits);
     }
 
     // ---- set_contour_interval

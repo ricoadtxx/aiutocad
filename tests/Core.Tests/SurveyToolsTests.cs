@@ -18,15 +18,15 @@ public class SurveyToolsTests
     [Fact]
     public void Definitions_have_expected_names_categories_and_write_flags()
     {
-        Assert.Equal(["create_tin_surface", "get_surface_stats", "set_contour_interval", "export_points_csv"], SurveyTools.All.Select(t => t.Name).ToArray());
+        Assert.Equal(["create_tin_surface", "get_surface_stats", "set_contour_interval", "export_points_csv", "measure_area", "compute_volume"], SurveyTools.All.Select(t => t.Name).ToArray());
         Assert.All(SurveyTools.All, t => Assert.Equal(ToolCategory.Survey, t.Category));
-        Assert.Equal([true, false, true, false], SurveyTools.All.Select(t => t.Writes).ToArray());
+        Assert.Equal([true, false, true, false, false, true], SurveyTools.All.Select(t => t.Writes).ToArray());
         var reg = new ToolRegistry();
         foreach (var t in SurveyTools.All)
         {
             reg.Add(t);
         }
-        Assert.Equal(4, reg.InCategory(ToolCategory.Survey).Count());
+        Assert.Equal(6, reg.InCategory(ToolCategory.Survey).Count());
     }
 
     [Fact]
@@ -133,6 +133,21 @@ public class SurveyToolsTests
         var grid = (JsonObject)SurveyRules.StatsResult(Stats() with { Type = "grid", Triangles = null }, 6).Data!;
         Assert.Null(grid["triangle_count"]);
         Assert.Equal("grid", grid["type"]!.GetValue<string>());
+    }
+
+    [Fact]
+    public void Stats_result_flags_out_of_date_surface_with_rebuild_note()
+    {
+        var fresh = (JsonObject)SurveyRules.StatsResult(Stats(), 6).Data!;
+        Assert.False(fresh["out_of_date"]!.GetValue<bool>());
+        Assert.Null(fresh["note"]);
+
+        var stale = (JsonObject)SurveyRules.StatsResult(Stats() with { Name = "EG", OutOfDate = true }, 6).Data!;
+        Assert.True(stale["out_of_date"]!.GetValue<bool>());
+        var note = stale["note"]!.GetValue<string>();
+        Assert.Contains("'EG' is out of date", note);
+        Assert.Contains("Rebuild", note);
+        Assert.Contains("does not rebuild", note); // the tool never rebuilds on its own
     }
 
     [Theory]

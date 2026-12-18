@@ -14,6 +14,9 @@ public static class ActionPlanKeys
     public const string PointCount = "PlanPointCount";
     public const string StyleReused = "PlanStyleReused";
     public const string FileOverwrite = "PlanFileOverwrite";
+    public const string VolumeBase = "PlanVolumeBase";
+    public const string VolumeComparison = "PlanVolumeComparison";
+    public const string VolumeName = "PlanVolumeName";
 }
 
 /// <summary>One line of a plan. Key is a resource key (starts with "Plan"); Args are already formatted (invariant) strings.</summary>

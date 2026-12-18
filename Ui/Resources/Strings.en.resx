@@ -70,4 +70,7 @@
   <data name="PlanPointCount" xml:space="preserve"><value>Points: {0}</value></data>
   <data name="PlanFileOverwrite" xml:space="preserve"><value>The file {0} already exists and will be replaced. Its current content is lost.</value></data>
   <data name="PlanStyleReused" xml:space="preserve"><value>The existing style &quot;{0}&quot; is reused as it is, not changed.</value></data>
+  <data name="PlanVolumeBase" xml:space="preserve"><value>Base surface: {0}</value></data>
+  <data name="PlanVolumeComparison" xml:space="preserve"><value>Comparison surface: {0}</value></data>
+  <data name="PlanVolumeName" xml:space="preserve"><value>New volume surface: {0}</value></data>
 </root>
