@@ -207,6 +207,48 @@ public sealed class AgentLoopTests
         Assert.DoesNotContain(history, m => m.Content.StartsWith("Reply in the language", StringComparison.Ordinal));
     }
     [Fact]
+    public async Task EarlierReadOnlyResultsAreRemovedOnANewTurn()
+    {
+        var reg = new ToolRegistry();
+        reg.Add(ToolDefinition.Create<CircleParams>("draw_circle", "Draw a circle", ToolCategory.Draw2d, writes: true));
+        reg.Add(ToolDefinition.Create<CircleParams>("read_circle", "Read a circle", ToolCategory.Query, writes: false));
+        reg.Add(Aiutocad.Core.AskUser.AskUserTool.Definition);
+        LlmToolCall Call(string name) => new(name, AgentTestKit.Args("{}"));
+        var h = new List<ChatMessage>
+        {
+            new(ChatRole.User, "q1"),
+            new(ChatRole.Assistant, "", [Call("read_circle"), Call("draw_circle"), Call("ask_user")]),
+            new(ChatRole.Tool, "{\"area\":200}", ToolName: "read_circle"),
+            new(ChatRole.Tool, "{\"drawn\":1}", ToolName: "draw_circle"),
+            new(ChatRole.Tool, "{\"answer\":\"5 m\"}", ToolName: "ask_user"),
+            new(ChatRole.Assistant, "a1"),
+        };
+        var read = new LlmToolCall("read_circle", AgentTestKit.Args("""{"layer_name":"A","radius":5}"""));
+        var p = new ScriptedProvider(AgentTestKit.Calls(read), AgentTestKit.Say("ok"));
+        await AgentTestKit.Collect(new AgentLoop(p, reg, AlwaysOk(), Opts()).RunAsync(h, "q2", TestContext.Current.CancellationToken));
+
+        Assert.Equal(AgentLoop.StaleJson, h[2].Content); // drawing may have changed: read again
+        Assert.Equal("{\"drawn\":1}", h[3].Content); // what was written stays
+        Assert.Equal("{\"answer\":\"5 m\"}", h[4].Content); // what the user answered stays
+        Assert.Equal(new ChatMessage(ChatRole.System, AgentLoop.StaleReminder), p.Requests[0][^1]);
+        Assert.NotEqual(AgentLoop.StaleJson, h[^2].Content); // this turn's own result is kept
+        Assert.DoesNotContain(p.Requests[1], m => m.Content == AgentLoop.StaleReminder);
+        Assert.DoesNotContain(h, m => m.Content == AgentLoop.StaleReminder);
+        Assert.True(AgentTestKit.HistoryWellFormed(h));
+
+        // Next turn: this turn's result becomes stale too.
+        var p2 = new ScriptedProvider(AgentTestKit.Say("ok"));
+        await AgentTestKit.Collect(new AgentLoop(p2, reg, AlwaysOk(), Opts()).RunAsync(h, "q3", TestContext.Current.CancellationToken));
+        Assert.Equal(AgentLoop.StaleJson, h[^4].Content);
+        Assert.Equal(AgentLoop.StaleReminder, p2.Requests[0][^1].Content);
+
+        // Nothing new to remove (only stale, written and answered results left): no reminder.
+        var p3 = new ScriptedProvider(AgentTestKit.Say("ok"));
+        await AgentTestKit.Collect(new AgentLoop(p3, reg, AlwaysOk(), Opts()).RunAsync(h, "q4", TestContext.Current.CancellationToken));
+        Assert.Equal(ChatRole.User, p3.Requests[0][^1].Role);
+    }
+
+    [Fact]
     public async Task HugeToolResultIsReplacedByFailureForModel()
     {
         var huge = "\"" + new string('x', AgentLoop.MaxToolResultChars) + "\"";

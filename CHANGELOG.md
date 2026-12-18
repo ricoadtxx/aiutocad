@@ -3,6 +3,7 @@
 Perubahan yang terlihat pengguna dicatat di sini.
 
 ## [Unreleased]
+- Pertanyaan yang diulang (mis. "ukur luas layer UJI-LUAS" setelah Anda menambah atau menghapus objek) kini selalu membaca drawing lagi; sebelumnya asisten kadang mengulang hasil lama.
 - AIUTOCAD kini menjawab dalam bahasa pesan Anda setelah membaca data dari drawing; sebelumnya kadang beralih ke bahasa Inggris.
 - Drawing dengan banyak layer (ratusan) tidak lagi membuat asisten kehilangan pertanyaan Anda; daftar layer kini lebih ringkas (detail hanya untuk layer yang mati, beku, terkunci, atau berisi objek), dan hasil tool yang terlalu besar tidak lagi dikirim ke model.
 - AIUTOCAD kini bisa mengukur luas dan keliling semua objek tertutup (polyline tertutup, lingkaran, elips, spline tertutup, hatch, region) pada satu layer, lengkap dengan total. Objek terbuka dilewati dan dihitung. Hanya baca, tidak mengubah drawing.

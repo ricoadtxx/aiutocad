@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json.Nodes;
+using Aiutocad.Core.AskUser;
 using Aiutocad.Core.Tools;
 
 namespace Aiutocad.Llm;
@@ -41,6 +42,7 @@ public sealed class AgentLoop(ILlmProvider llm, ToolRegistry tools, IToolExecuto
         ArgumentNullException.ThrowIfNull(history);
         ArgumentNullException.ThrowIfNull(userText);
         history.Add(new ChatMessage(ChatRole.User, userText));
+        var staleRemoved = RemoveStaleResults(history);
 
         var invalidRounds = 0;
         for (var round = 1; ; round++)
@@ -48,7 +50,7 @@ public sealed class AgentLoop(ILlmProvider llm, ToolRegistry tools, IToolExecuto
             var content = new StringBuilder();
             var calls = new List<LlmToolCall>();
             CompactHistory(history);
-            var request = new ChatRequest(options.Model, WithLanguageReminder(history), tools.All, options.Think);
+            var request = new ChatRequest(options.Model, WithReminder(history, staleRemoved), tools.All, options.Think);
             var streamed = false;
             try
             {
@@ -186,7 +188,33 @@ public sealed class AgentLoop(ILlmProvider llm, ToolRegistry tools, IToolExecuto
                 + "Ask the user to narrow the request (for example one layer or one object type) or explain that the drawing has too many items for one answer.")]).ToJson();
     }
 
-    /// <summary>Replaces the oldest tool results, never the most recent one, until the history fits. User and assistant text is never dropped.</summary>
+    /// <summary>Replaces read-only tool results of earlier user turns: the user can change the drawing between messages.</summary>
+    public const string StaleJson = """{"ok":true,"omitted":"result of an earlier question removed: the drawing may have changed since. Call the tool again for current values."}""";
+
+    /// <summary>Sent with the first request of a turn when <see cref="StaleJson"/> replaced something.</summary>
+    public const string StaleReminder = "Earlier read-only tool results were removed because the user can change the drawing at any time. "
+        + "Call the read-only tool again for current values; do not repeat a writing tool unless the user asks.";
+
+    // The model answered a repeated question from its earlier result instead of calling the tool again (qwen3:14b probe: 4/9).
+    // Only the system prompt line, this removal and StaleReminder together fixed it (0/15). Writing-tool and ask_user results
+    // stay: they record what was done and what the user answered.
+    private bool RemoveStaleResults(List<ChatMessage> history)
+    {
+        var removed = false;
+        var lastUser = history.FindLastIndex(m => m.Role == ChatRole.User);
+        for (var i = 0; i < lastUser; i++)
+        {
+            var m = history[i];
+            if (m.Role == ChatRole.Tool && m.Content != StaleJson && m.ToolName is { } name
+                && name != AskUserTool.Definition.Name && tools.TryGet(name, out var def) && !def.Writes)
+            {
+                history[i] = m with { Content = StaleJson };
+                removed = true;
+            }
+        }
+        return removed;
+    }
+
     /// <summary>Longest user text quoted in the language reminder.</summary>
     public const int ReminderQuoteChars = 200;
 
@@ -195,8 +223,12 @@ public sealed class AgentLoop(ILlmProvider llm, ToolRegistry tools, IToolExecuto
 
     // After tool results (English JSON) the model sometimes answers in English. Quoting the user's text right before the
     // answer fixed it in a probe (qwen3:14b: 2/15 English replies without, 0/15 with). Sent only, never stored in history.
-    private static IReadOnlyList<ChatMessage> WithLanguageReminder(List<ChatMessage> history)
+    private static IReadOnlyList<ChatMessage> WithReminder(List<ChatMessage> history, bool staleRemoved)
     {
+        if (history.Count > 0 && history[^1].Role == ChatRole.User && staleRemoved)
+        {
+            return [.. history, new ChatMessage(ChatRole.System, StaleReminder)];
+        }
         if (history.Count == 0 || history[^1].Role != ChatRole.Tool)
         {
             return history;
@@ -223,6 +255,8 @@ public sealed class AgentLoop(ILlmProvider llm, ToolRegistry tools, IToolExecuto
         var quote = JsonSerializer.Serialize(text[start..]);
         return [.. history, new ChatMessage(ChatRole.System, $"Reply in the language of the user's last message: {quote}")];
     }
+
+    /// <summary>Replaces the oldest tool results, never the most recent one, until the history fits. User and assistant text is never dropped.</summary>
     private static void CompactHistory(List<ChatMessage> history)
     {
         var total = history.Where(m => m.Role != ChatRole.System).Sum(m => m.Content.Length);

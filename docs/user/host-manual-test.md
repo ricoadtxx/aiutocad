@@ -70,6 +70,7 @@ Host belum punya test otomatis di AutoCAD. Panel ini diuji lewat daftar langkah 
 | 57 | Di layer `UJI-LUAS` gambar polyline 10 x 10 yang titik terakhirnya di-snap ke titik pertama (tanpa opsi Close), lalu ukur lagi. | Polyline itu ikut diukur (luas 100, keliling 40), tidak masuk `skipped_open`. | Belum diuji |
 | 58 | Di drawing dengan 200+ layer, minta "ukur luas layer UJI-LUAS", lalu "layer mana saja yang warnanya 92?", lalu "tampilkan semua layer". | Jawaban berbahasa Indonesia, teks biasa, nilai benar (luas sesuai, daftar layer warna 92 lengkap). "Tampilkan semua layer" dijawab ringkas tanpa bertele-tele dan pertanyaan tidak hilang. | Lulus |
 | 59 | Tanyakan dalam bahasa Indonesia lima kali (boleh kalimat berbeda), mis. "ukur luas layer UJI-LUAS", "berapa luas total di layer UJI-LUAS?", "tampilkan daftar layer". Lalu sekali dalam bahasa Inggris: "How many layers are there?". | Semua jawaban bahasa Indonesia mengikuti bahasa Indonesia; jawaban pertanyaan Inggris dalam bahasa Inggris. | Belum diuji |
+| 60 | Layer `UJI-LUAS` berisi satu polyline tertutup. Minta "ukur luas layer UJI-LUAS". Tambahkan satu lingkaran di layer itu, lalu ketik permintaan yang sama persis. Hapus lingkaran itu, lalu tanyakan "berapa luas layer UJI-LUAS sekarang?". | Setiap jawaban mengikuti isi drawing saat itu: jumlah objek dan total luas naik setelah lingkaran ditambah, lalu kembali setelah dihapus. Tidak ada jawaban yang mengulang hasil lama. | Belum diuji |
 
 ## Catatan
 Catat versi Civil 3D, model Ollama, dan tanggal uji di bagian bawah file ini atau di log sesi.
