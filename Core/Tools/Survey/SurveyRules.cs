@@ -169,12 +169,15 @@ public static class SurveyRules
         return ToolResult.Success(o);
     }
 
-    /// <summary>Shaped answer of measure_area. Objects keep drawing order; only the first <see cref="Query.QueryShaping.MaxItems"/> are listed.</summary>
+    /// <summary>Objects listed by measure_area; smaller than the generic cap to keep the answer inside the model context.</summary>
+    public const int MaxAreaObjectsListed = 50;
+
+    /// <summary>Shaped answer of measure_area. Objects keep drawing order; only the first <see cref="MaxAreaObjectsListed"/> are listed.</summary>
     public static ToolResult AreaResult(string layer, IReadOnlyList<AreaObject> measured, int skippedOpen, int skippedError, int insunits)
     {
         var length = Units.LengthSymbolForInsunits(insunits);
         var listed = new JsonArray();
-        foreach (var m in measured.Take(Query.QueryShaping.MaxItems))
+        foreach (var m in measured.Take(MaxAreaObjectsListed))
         {
             listed.Add(new JsonObject
             {
@@ -191,11 +194,11 @@ public static class SurveyRules
             ["total_area"] = D(measured.Sum(m => m.Area)),
             ["total_perimeter"] = D(measured.Where(m => m.Perimeter is not null).Sum(m => m.Perimeter!.Value)),
             ["objects"] = listed,
-            ["truncated"] = measured.Count > Query.QueryShaping.MaxItems,
+            ["truncated"] = measured.Count > MaxAreaObjectsListed,
             ["skipped_open"] = skippedOpen,
             ["skipped_error"] = skippedError,
         };
-        if (measured.Count > Query.QueryShaping.MaxItems)
+        if (measured.Count > MaxAreaObjectsListed)
         {
             o["total_objects"] = measured.Count;
         }

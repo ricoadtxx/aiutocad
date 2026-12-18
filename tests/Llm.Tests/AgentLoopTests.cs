@@ -172,6 +172,73 @@ public sealed class AgentLoopTests
     }
 
     [Fact]
+    public async Task HugeToolResultIsReplacedByFailureForModel()
+    {
+        var huge = "\"" + new string('x', AgentLoop.MaxToolResultChars) + "\"";
+        var p = new ScriptedProvider(AgentTestKit.Calls(AgentTestKit.Valid()), AgentTestKit.Say("ok"));
+        var h = new List<ChatMessage>();
+        var ev = await AgentTestKit.Collect(Loop(p, new FakeExecutor((_, _, _) => AgentTestKit.Ok(huge))).RunAsync(h, "x", TestContext.Current.CancellationToken));
+
+        Assert.Equal(new AgentFinished(AgentStopReason.Completed), ev[^1]);
+        Assert.Equal([ChatRole.User, ChatRole.Assistant, ChatRole.Tool, ChatRole.Assistant], h.Select(m => m.Role));
+        Assert.True(h[2].Content.Length < AgentLoop.MaxToolResultChars);
+        Assert.Contains("\"ok\":false", h[2].Content);
+        Assert.Contains("too large to read", h[2].Content);
+        Assert.Contains("draw_circle", h[2].Content);
+        Assert.DoesNotContain("xxxx", h[2].Content);
+    }
+
+    [Fact]
+    public async Task ToolResultAtLimitPassesUnchanged()
+    {
+        var overhead = ToolResult.Success(System.Text.Json.Nodes.JsonNode.Parse("\"\"")).ToJson().Length;
+        var data = "\"" + new string('x', AgentLoop.MaxToolResultChars - overhead) + "\"";
+        var result = ToolResult.Success(System.Text.Json.Nodes.JsonNode.Parse(data));
+        Assert.Equal(AgentLoop.MaxToolResultChars, result.ToJson().Length);
+        var p = new ScriptedProvider(AgentTestKit.Calls(AgentTestKit.Valid()), AgentTestKit.Say("ok"));
+        var h = new List<ChatMessage>();
+        await AgentTestKit.Collect(Loop(p, new FakeExecutor((_, _, _) => AgentTestKit.Ok(data))).RunAsync(h, "x", TestContext.Current.CancellationToken));
+
+        Assert.Equal(result.ToJson(), h[2].Content);
+    }
+
+    [Fact]
+    public void LayerBudgetIsBelowToolResultGuard() =>
+        Assert.True(AgentLoop.MaxToolResultChars > Aiutocad.Core.Tools.Query.QueryShaping.MaxResultChars);
+
+    private static string Big(int n) => "\"" + new string('y', n) + "\"";
+
+    [Fact]
+    public async Task OlderToolResultCompactedWhenHistoryTooLarge()
+    {
+        var p = new ScriptedProvider(AgentTestKit.Calls(AgentTestKit.Valid("A")), AgentTestKit.Calls(AgentTestKit.Valid("B")), AgentTestKit.Say("ok"));
+        var h = new List<ChatMessage>();
+        await AgentTestKit.Collect(Loop(p, new FakeExecutor((_, _, _) => AgentTestKit.Ok(Big(5000)))).RunAsync(h, "x", TestContext.Current.CancellationToken));
+
+        var third = p.Requests[2].Where(m => m.Role == ChatRole.Tool).ToList();
+        Assert.Contains("omitted", third[0].Content);
+        Assert.Contains("yyyy", third[1].Content);
+        Assert.Equal(5000, third[1].Content.Count(c => c == 'y'));
+        Assert.True(AgentTestKit.HistoryWellFormed(h));
+    }
+
+    [Fact]
+    public async Task HistoryUnderBudgetIsUnchangedAndLastToolResultNeverReplaced()
+    {
+        var p = new ScriptedProvider(AgentTestKit.Calls(AgentTestKit.Valid("A")), AgentTestKit.Calls(AgentTestKit.Valid("B")), AgentTestKit.Say("ok"));
+        var h = new List<ChatMessage>();
+        await AgentTestKit.Collect(Loop(p, new FakeExecutor((_, _, _) => AgentTestKit.Ok(Big(1000)))).RunAsync(h, "x", TestContext.Current.CancellationToken));
+        Assert.DoesNotContain(p.Requests[2], m => m.Content.Contains("omitted"));
+
+        // Long user text pushes the history over budget: the only (last) tool result stays.
+        var p2 = new ScriptedProvider(AgentTestKit.Calls(AgentTestKit.Valid("A")), AgentTestKit.Say("ok"));
+        var h2 = new List<ChatMessage>();
+        await AgentTestKit.Collect(Loop(p2, new FakeExecutor((_, _, _) => AgentTestKit.Ok(Big(6000)))).RunAsync(h2, new string('u', 3000), TestContext.Current.CancellationToken));
+        Assert.DoesNotContain("omitted", p2.Requests[1].Single(m => m.Role == ChatRole.Tool).Content);
+        Assert.Equal(3000, p2.Requests[1][0].Content.Length);
+    }
+
+    [Fact]
     public async Task MultipleCallsSequentialAndChunksConcatenated()
     {
         var p = new ScriptedProvider(

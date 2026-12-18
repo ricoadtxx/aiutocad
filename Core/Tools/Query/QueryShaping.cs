@@ -5,7 +5,18 @@ namespace Aiutocad.Core.Tools.Query;
 
 public sealed record LayerInfo(string Name, string Color, bool IsOn, bool IsFrozen, bool IsLocked, int ObjectCount);
 
-public sealed record LayerList(IReadOnlyList<LayerInfo> Layers, int Total, bool Truncated);
+/// <summary>
+/// Compact layer answer. Layers: full detail for non-default layers (off, frozen, locked or with objects).
+/// DefaultByColor: names of default-state layers (on, thawed, unlocked, empty) grouped by color. NotListed: layers in neither part.
+/// </summary>
+public sealed record LayerList(
+    IReadOnlyList<LayerInfo> Layers,
+    IReadOnlyDictionary<string, IReadOnlyList<string>> DefaultByColor,
+    int Total,
+    int NotListed)
+{
+    public bool Truncated => NotListed > 0;
+}
 
 /// <summary>One model-space entity: DXF type name and layer name.</summary>
 public sealed record ObjectEntry(string Type, string Layer);
@@ -55,7 +66,11 @@ public sealed record CivilObjects(
 /// <summary>Pure shaping of drawing data into model-facing payloads. No Autodesk types.</summary>
 public static class QueryShaping
 {
-    public const int MaxLayers = 200;
+    /// <summary>Cap for layers listed with full detail by list_layers (most objects first).</summary>
+    public const int MaxDetailedLayers = 50;
+
+    /// <summary>Size budget (characters of the list_layers JSON). Must stay below AgentLoop.MaxToolResultChars, else the agent loop drops the whole answer.</summary>
+    public const int MaxResultChars = 6000;
 
     /// <summary>Cap for every other list in a tool result, so one answer cannot fill the model context.</summary>
     public const int MaxItems = 200;
@@ -93,8 +108,49 @@ public static class QueryShaping
 
     public static LayerList ShapeLayers(IEnumerable<LayerInfo> layers)
     {
-        var sorted = layers.OrderBy(l => l.Name, StringComparer.OrdinalIgnoreCase).ToList();
-        return new LayerList(sorted.Take(MaxLayers).ToList(), sorted.Count, sorted.Count > MaxLayers);
+        var all = layers.ToList();
+        var detailed = all.Where(l => !l.IsOn || l.IsFrozen || l.IsLocked || l.ObjectCount > 0)
+            .OrderByDescending(l => l.ObjectCount).ThenBy(l => l.Name, StringComparer.OrdinalIgnoreCase)
+            .Take(MaxDetailedLayers).ToList();
+        var byColor = new SortedDictionary<string, List<string>>(StringComparer.Ordinal);
+        var listedDefaults = 0;
+        foreach (var g in all.Where(l => l.IsOn && !l.IsFrozen && !l.IsLocked && l.ObjectCount == 0)
+                     .GroupBy(l => l.Color).OrderBy(g => g.Key, StringComparer.Ordinal))
+        {
+            var names = g.Select(l => l.Name).Order(StringComparer.OrdinalIgnoreCase).Take(MaxItems - listedDefaults).ToList();
+            if (names.Count > 0)
+            {
+                byColor[g.Key] = names;
+                listedDefaults += names.Count;
+            }
+        }
+
+        LayerList Build() => new(
+            detailed,
+            byColor.ToDictionary(kv => kv.Key, kv => (IReadOnlyList<string>)kv.Value),
+            all.Count,
+            all.Count - detailed.Count - byColor.Values.Sum(v => v.Count));
+
+        // Fit the size budget: drop default names from the end (last color backwards), then detailed layers from the end.
+        var result = Build();
+        while (LayersResult(result).ToJson().Length > MaxResultChars && (byColor.Count > 0 || detailed.Count > 0))
+        {
+            if (byColor.Count > 0)
+            {
+                var last = byColor.Keys.Last();
+                byColor[last].RemoveAt(byColor[last].Count - 1);
+                if (byColor[last].Count == 0)
+                {
+                    byColor.Remove(last);
+                }
+            }
+            else
+            {
+                detailed.RemoveAt(detailed.Count - 1);
+            }
+            result = Build();
+        }
+        return result;
     }
 
     /// <summary>Applies the case-insensitive filters, then groups by type and by layer.</summary>
@@ -119,7 +175,21 @@ public static class QueryShaping
         return new ObjectCounts(total, byType, top, byLayer.Count, byLayer.Count > MaxItems);
     }
 
-    public static ToolResult LayersResult(LayerList list) => Ok(list);
+    public static ToolResult LayersResult(LayerList list)
+    {
+        var o = new JsonObject
+        {
+            ["total"] = list.Total,
+            ["layers"] = JsonSerializer.SerializeToNode(list.Layers, ToolJson.Options),
+            ["default_layers_by_color"] = JsonSerializer.SerializeToNode(list.DefaultByColor, ToolJson.Options),
+            ["truncated"] = list.Truncated,
+        };
+        if (list.Truncated)
+        {
+            o["not_listed"] = list.NotListed;
+        }
+        return ToolResult.Success(o);
+    }
 
     public static ToolResult CountsResult(ObjectCounts counts) => Ok(counts);
 

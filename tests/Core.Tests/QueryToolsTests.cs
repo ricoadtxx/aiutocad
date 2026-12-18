@@ -91,35 +91,95 @@ public class QueryToolsTests
         Assert.Equal((name, symbol), QueryShaping.DescribeInsunits(code));
 
     [Fact]
-    public void Layers_sorted_ignoring_case()
+    public void Layers_default_state_grouped_by_color_and_sorted()
     {
-        var l = QueryShaping.ShapeLayers([Layer("b"), Layer("A"), Layer("c")]);
-        Assert.Equal(["A", "b", "c"], l.Layers.Select(x => x.Name).ToArray());
-        Assert.Equal(3, l.Total);
+        var l = QueryShaping.ShapeLayers([Layer("b"), Layer("A"), Layer("c"), new LayerInfo("x", "92", true, false, false, 0)]);
+        Assert.Empty(l.Layers);
+        Assert.Equal(["7", "92"], l.DefaultByColor.Keys.ToArray());
+        Assert.Equal(["A", "b", "c"], l.DefaultByColor["7"]);
+        Assert.Equal(["x"], l.DefaultByColor["92"]);
+        Assert.Equal(4, l.Total);
         Assert.False(l.Truncated);
     }
 
     [Fact]
-    public void Layers_truncate_at_200()
+    public void Layers_detail_only_for_non_default_ordered_by_objects_then_name()
     {
-        var l = QueryShaping.ShapeLayers(Enumerable.Range(0, 250).Select(i => Layer($"L{i:000}")));
-        Assert.Equal(200, l.Layers.Count);
-        Assert.Equal(250, l.Total);
+        var l = QueryShaping.ShapeLayers(
+        [
+            Layer("b", 2), Layer("a", 2), Layer("big", 9), Layer("plain"),
+            new LayerInfo("off", "7", false, false, false, 0),
+            new LayerInfo("frz", "7", true, true, false, 0),
+            new LayerInfo("lck", "7", true, false, true, 0),
+        ]);
+        Assert.Equal(["big", "a", "b", "frz", "lck", "off"], l.Layers.Select(x => x.Name).ToArray());
+        Assert.Equal(["plain"], l.DefaultByColor["7"]);
+        Assert.False(l.Truncated);
+    }
+
+    [Fact]
+    public void Layers_detail_capped_and_not_listed_counted()
+    {
+        var l = QueryShaping.ShapeLayers(Enumerable.Range(0, 300).Select(i => Layer($"L{i:000}", i + 1)));
+        Assert.Equal(QueryShaping.MaxDetailedLayers, l.Layers.Count);
+        Assert.Equal("L299", l.Layers[0].Name);
+        Assert.Empty(l.DefaultByColor);
+        Assert.Equal(300, l.Total);
+        Assert.Equal(250, l.NotListed);
+        var r = QueryShaping.LayersResult(l);
+        Assert.True(r.Data!["truncated"]!.GetValue<bool>());
+        Assert.Equal(250, r.Data["not_listed"]!.GetValue<int>());
+    }
+
+    [Fact]
+    public void Layers_default_names_capped_filling_colors_in_key_order()
+    {
+        var l = QueryShaping.ShapeLayers(
+            Enumerable.Range(0, 150).Select(i => new LayerInfo($"A{i:000}", "1", true, false, false, 0))
+                .Concat(Enumerable.Range(0, 150).Select(i => new LayerInfo($"B{i:000}", "2", true, false, false, 0))));
+        Assert.Equal(150, l.DefaultByColor["1"].Count);
+        Assert.Equal(50, l.DefaultByColor["2"].Count);
+        Assert.Equal(100, l.NotListed);
         Assert.True(l.Truncated);
-        Assert.Equal("L199", l.Layers[^1].Name);
+    }
+
+    [Fact]
+    public void Layers_realistic_218_layers_serialize_compactly()
+    {
+        var colors = new[] { "7", "92", "1", "3", "30" };
+        var layers = Enumerable.Range(0, 218)
+            .Select(i => new LayerInfo($"C-ROAD-PROF-LABL-{i:000}", colors[i % colors.Length], true, false, false, i == 5 ? 2 : 0));
+        var json = QueryShaping.LayersResult(QueryShaping.ShapeLayers(layers)).ToJson();
+        Assert.True(json.Length < 7000, $"length {json.Length}"); // AgentLoop.MaxToolResultChars (Llm is not referenced here)
+        Assert.Contains("\"92\"", json);
+    }
+
+    [Fact]
+    public void Layers_result_fits_char_budget_and_not_listed_is_exact()
+    {
+        var detailed = Enumerable.Range(0, 60).Select(i => new LayerInfo($"DETAILED-LAYER-NAME-{i:000}-LONG", "92", true, false, false, i + 1));
+        var defaults = Enumerable.Range(0, 300).Select(i => new LayerInfo($"DEFAULT-LAYER-NAME-{i:000}-LONG", i % 2 == 0 ? "7" : "3", true, false, false, 0));
+        var l = QueryShaping.ShapeLayers(detailed.Concat(defaults));
+        Assert.True(QueryShaping.LayersResult(l).ToJson().Length <= QueryShaping.MaxResultChars);
+        Assert.Equal(360, l.Total);
+        Assert.Equal(360 - l.Layers.Count - l.DefaultByColor.Values.Sum(v => v.Count), l.NotListed);
+        Assert.True(l.Truncated);
+        Assert.Equal("DETAILED-LAYER-NAME-059-LONG", l.Layers[0].Name); // detail kept before defaults are dropped
     }
 
     [Fact]
     public void Layers_result_json_is_snake_case()
     {
-        var r = QueryShaping.LayersResult(QueryShaping.ShapeLayers([new LayerInfo("0", "255,0,0", true, false, true, 3)]));
+        var r = QueryShaping.LayersResult(QueryShaping.ShapeLayers([new LayerInfo("0", "255,0,0", true, false, true, 3), Layer("D")]));
         var layer = r.Data!["layers"]![0]!;
         Assert.True(layer["is_on"]!.GetValue<bool>());
         Assert.True(layer["is_locked"]!.GetValue<bool>());
         Assert.Equal(3, layer["object_count"]!.GetValue<int>());
         Assert.Equal("255,0,0", layer["color"]!.GetValue<string>());
-        Assert.Equal(1, r.Data["total"]!.GetValue<int>());
+        Assert.Equal("D", r.Data["default_layers_by_color"]!["7"]![0]!.GetValue<string>());
+        Assert.Equal(2, r.Data["total"]!.GetValue<int>());
         Assert.False(r.Data["truncated"]!.GetValue<bool>());
+        Assert.Null(r.Data["not_listed"]);
     }
 
     private static readonly ObjectEntry[] Sample =
@@ -247,17 +307,17 @@ public class QueryToolsTests
 
     private static void Check(List<string> names)
     {
-        var l = QueryShaping.ShapeLayers(names.Select(n => Layer(n)));
+        // Alternate default and non-default layers so both parts are exercised.
+        var l = QueryShaping.ShapeLayers(names.Select((n, i) => new LayerInfo(n, "7", true, false, false, i % 3 == 0 ? 1 : 0)));
+        var defaults = l.DefaultByColor.Values.Sum(v => v.Count);
         Assert.Equal(names.Count, l.Total);
-        Assert.True(l.Layers.Count <= QueryShaping.MaxLayers);
-        Assert.Equal(names.Count > QueryShaping.MaxLayers, l.Truncated);
+        Assert.True(l.Layers.Count <= QueryShaping.MaxDetailedLayers);
+        Assert.True(defaults <= QueryShaping.MaxItems);
+        Assert.Equal(names.Count - l.Layers.Count - defaults, l.NotListed);
+        Assert.Equal(l.NotListed > 0, l.Truncated);
         for (var i = 1; i < l.Layers.Count; i++)
         {
-            Assert.True(StringComparer.OrdinalIgnoreCase.Compare(l.Layers[i - 1].Name, l.Layers[i].Name) <= 0);
-        }
-        if (names.Count <= QueryShaping.MaxLayers)
-        {
-            Assert.Equal(names.OrderBy(x => x, StringComparer.Ordinal), l.Layers.Select(x => x.Name).OrderBy(x => x, StringComparer.Ordinal));
+            Assert.True(l.Layers[i - 1].ObjectCount >= l.Layers[i].ObjectCount);
         }
     }
 }

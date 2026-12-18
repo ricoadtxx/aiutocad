@@ -68,6 +68,7 @@ Host belum punya test otomatis di AutoCAD. Panel ini diuji lewat daftar langkah 
 | 55 | Ketik `U` setelah baris 54. | Surface `VOL-UJI` hilang dalam satu langkah undo. | Belum diuji |
 | 56 | Ulangi permintaan baris 53 dengan nama `EG` (sudah dipakai), lalu dengan base dan pembanding sama (`EG` dan `EG`). | Keduanya ditolak dengan pesan jelas (nama sudah ada; base harus beda dengan pembanding). Tidak ada kartu konfirmasi dan drawing tidak berubah. | Belum diuji |
 | 57 | Di layer `UJI-LUAS` gambar polyline 10 x 10 yang titik terakhirnya di-snap ke titik pertama (tanpa opsi Close), lalu ukur lagi. | Polyline itu ikut diukur (luas 100, keliling 40), tidak masuk `skipped_open`. | Belum diuji |
+| 58 | Di drawing dengan 200+ layer, minta "ukur luas layer UJI-LUAS", lalu "layer mana saja yang warnanya 92?", lalu "tampilkan semua layer". | Jawaban berbahasa Indonesia, teks biasa, nilai benar (luas sesuai, daftar layer warna 92 lengkap). "Tampilkan semua layer" dijawab ringkas tanpa bertele-tele dan pertanyaan tidak hilang. | Belum diuji |
 
 ## Catatan
 Catat versi Civil 3D, model Ollama, dan tanggal uji di bagian bawah file ini atau di log sesi.

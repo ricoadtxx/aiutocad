@@ -11,6 +11,17 @@ namespace Aiutocad.Llm;
 /// </summary>
 public sealed class AgentLoop(ILlmProvider llm, ToolRegistry tools, IToolExecutor executor, AgentOptions options)
 {
+    /// <summary>Largest tool result JSON given to the model. Chosen for num_ctx 8192: measured with qwen3:14b, JSON is about 1.8 chars per token,
+    /// so 7,000 chars is about 3,900 tokens, leaving room for the system prompt + tool schemas (about 2,700 tokens) and the answer.
+    /// Ollama silently truncates an overflowing prompt, dropping the instructions and the question.</summary>
+    public const int MaxToolResultChars = 7000;
+
+    /// <summary>Budget for all non-system history content, in characters. JSON is about 1.8 chars/token (qwen3:14b), so
+    /// 8000 chars is about 4,400 tokens: 2,700 (system prompt + tool schemas) + 4,400 + 1,000 (answer) is under num_ctx 8192.
+    /// Older tool results are replaced by <see cref="OmittedJson"/> until the history fits.</summary>
+    public const int MaxHistoryChars = 8000;
+
+    private const string OmittedJson = """{"ok":true,"omitted":"older tool result removed to fit the model context"}""";
     private const string CancelledJson = """{"ok":false,"cancelled":true}""";
     private const string InternalJson = """{"ok":false,"error":"internal"}""";
     /// <summary>Appended to a reply cut off by Stop or an error, so the model does not continue it.</summary>
@@ -35,6 +46,7 @@ public sealed class AgentLoop(ILlmProvider llm, ToolRegistry tools, IToolExecuto
         {
             var content = new StringBuilder();
             var calls = new List<LlmToolCall>();
+            CompactHistory(history);
             var request = new ChatRequest(options.Model, history, tools.All, options.Think);
             var streamed = false;
             try
@@ -122,7 +134,7 @@ public sealed class AgentLoop(ILlmProvider llm, ToolRegistry tools, IToolExecuto
 
                     if (outcome is ToolOutcome.Completed done)
                     {
-                        history.Add(new ChatMessage(ChatRole.Tool, done.Result.ToJson(), ToolName: call.Name));
+                        history.Add(new ChatMessage(ChatRole.Tool, ModelFacingJson(call.Name, done.Result), ToolName: call.Name));
                         answered++;
                         failed = !done.Result.Ok;
                         yield return new ToolFinished(def!, done.Result);
@@ -160,6 +172,31 @@ public sealed class AgentLoop(ILlmProvider llm, ToolRegistry tools, IToolExecuto
             {
                 yield return new AgentFinished(AgentStopReason.RoundLimitReached);
                 yield break;
+            }
+        }
+    }
+
+    private static string ModelFacingJson(string tool, ToolResult result)
+    {
+        var json = result.ToJson();
+        return json.Length <= MaxToolResultChars
+            ? json
+            : ToolResult.Failure([new ToolError("$", $"The result of {tool} is too large to read ({json.Length} characters). Nothing is shown. "
+                + "Ask the user to narrow the request (for example one layer or one object type) or explain that the drawing has too many items for one answer.")]).ToJson();
+    }
+
+    /// <summary>Replaces the oldest tool results, never the most recent one, until the history fits. User and assistant text is never dropped.</summary>
+    private static void CompactHistory(List<ChatMessage> history)
+    {
+        var total = history.Where(m => m.Role != ChatRole.System).Sum(m => m.Content.Length);
+        var lastTool = history.FindLastIndex(m => m.Role == ChatRole.Tool);
+        for (var i = 0; i < lastTool && total > MaxHistoryChars; i++)
+        {
+            var m = history[i];
+            if (m.Role == ChatRole.Tool && m.Content.Length > OmittedJson.Length)
+            {
+                total -= m.Content.Length - OmittedJson.Length;
+                history[i] = m with { Content = OmittedJson };
             }
         }
     }

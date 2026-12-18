@@ -12,8 +12,10 @@ public static class QueryTools
 
     public static ToolDefinition ListLayers { get; } = ToolDefinition.Create<NoParams>(
         "list_layers",
-        "List layers (max 200, sorted by name) with color (ACI index or \"r,g,b\"), on/frozen/locked flags and model-space object count. "
-        + "The result has total and truncated.",
+        "Summarize layers. A default-state layer is on, thawed, unlocked and empty (no model-space objects). "
+        + "\"layers\": full detail (name, color as ACI index or \"r,g,b\", is_on, is_frozen, is_locked, object_count) only for non-default layers, "
+        + "most objects first, max 50. \"default_layers_by_color\": default-state layers as an object mapping color to layer names (max 200 names). "
+        + "\"total\" is the number of layers. When truncated is true, not_listed layers are in neither part.",
         ToolCategory.Query,
         writes: false);
 

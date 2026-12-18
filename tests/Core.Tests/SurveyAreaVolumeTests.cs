@@ -111,11 +111,18 @@ public class SurveyAreaVolumeTests
     }
 
     [Fact]
-    public void Area_list_is_capped_at_200_but_totals_cover_all()
+    public void Area_result_with_full_list_stays_within_layer_char_budget()
+    {
+        var list = Enumerable.Range(0, 80).Select(i => new AreaObject((0xABCDE0 + i).ToString("X"), "LWPOLYLINE", 123456789.123456 + i, 98765.4321)).ToList();
+        Assert.True(Area(list).ToJsonString().Length < Aiutocad.Core.Tools.Query.QueryShaping.MaxResultChars);
+    }
+
+    [Fact]
+    public void Area_list_is_capped_at_50_but_totals_cover_all()
     {
         var list = Enumerable.Range(0, 250).Select(i => new AreaObject(i.ToString("X"), "LWPOLYLINE", 1, 4)).ToList();
         var o = Area(list);
-        Assert.Equal(200, ((JsonArray)o["objects"]!).Count);
+        Assert.Equal(SurveyRules.MaxAreaObjectsListed, ((JsonArray)o["objects"]!).Count);
         Assert.True(o["truncated"]!.GetValue<bool>());
         Assert.Equal(250, o["total_objects"]!.GetValue<int>());
         Assert.Equal(250, o["object_count"]!.GetValue<int>());
