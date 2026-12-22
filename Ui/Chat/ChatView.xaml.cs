@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
+using Aiutocad.Ui.Forms;
 
 namespace Aiutocad.Ui.Chat;
 
@@ -16,6 +17,9 @@ public partial class ChatView : UserControl
     public static readonly DependencyProperty ThemeProperty = DependencyProperty.Register(
         nameof(Theme), typeof(UiTheme), typeof(ChatView),
         new PropertyMetadata(UiTheme.Light, (d, _) => ((ChatView)d).ApplyTheme()));
+
+    public static readonly DependencyProperty FormsProperty = DependencyProperty.Register(
+        nameof(Forms), typeof(FormsViewModel), typeof(ChatView));
 
     private ResourceDictionary? _themeDictionary;
     private string? _appliedSource;
@@ -57,6 +61,13 @@ public partial class ChatView : UserControl
                     (other.IsVisible && other.IsEnabled ? (UIElement)other : InputBox).Focus());
             }
         };
+    }
+
+    /// <summary>View model of the Form tab, set by the host; DataContext stays the chat view model.</summary>
+    public FormsViewModel? Forms
+    {
+        get => (FormsViewModel?)GetValue(FormsProperty);
+        set => SetValue(FormsProperty, value);
     }
 
     public UiTheme Theme

@@ -1,0 +1,79 @@
+<UserControl x:Class="Aiutocad.Ui.Forms.FormsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+        <StackPanel Margin="0,0,4,0">
+            <TextBlock Margin="0,6,0,2" TextWrapping="Wrap" Text="{Binding Texts[FormTask]}"/>
+                <ComboBox ItemsSource="{Binding Tasks}" SelectedItem="{Binding SelectedTask}" DisplayMemberPath="Label"
+                          AutomationProperties.Name="{Binding Texts[FormTask]}"/>
+
+            <StackPanel Visibility="{Binding IsExport, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Margin="0,6,0,2" TextWrapping="Wrap" Text="{Binding Texts[FormPointGroup]}"/>
+                <ComboBox ItemsSource="{Binding PointGroupChoices}" SelectedItem="{Binding SelectedPointGroupChoice}" DisplayMemberPath="Label"
+                          AutomationProperties.Name="{Binding Texts[FormPointGroup]}"/>
+                <TextBlock Margin="0,6,0,2" TextWrapping="Wrap" Text="{Binding Texts[FormFormat]}"/>
+                <ComboBox ItemsSource="{Binding Formats}" SelectedItem="{Binding SelectedFormat}" DisplayMemberPath="Label"
+                          AutomationProperties.Name="{Binding Texts[FormFormat]}"/>
+                <TextBlock Margin="0,6,0,2" TextWrapping="Wrap" Text="{Binding Texts[FormPath]}"/>
+                <TextBox Text="{Binding Path, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{Binding Texts[FormPath]}"/>
+                <CheckBox Margin="0,6,0,0" IsChecked="{Binding Overwrite}" Content="{Binding Texts[FormOverwrite]}"
+                          AutomationProperties.Name="{Binding Texts[FormOverwrite]}"/>
+            </StackPanel>
+            <StackPanel Visibility="{Binding IsVolume, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Margin="0,6,0,2" TextWrapping="Wrap" Text="{Binding Texts[FormBaseSurface]}"/>
+                <ComboBox ItemsSource="{Binding Surfaces}" SelectedItem="{Binding BaseSurface}"
+                          AutomationProperties.Name="{Binding Texts[FormBaseSurface]}"/>
+                <TextBlock Margin="0,6,0,2" TextWrapping="Wrap" Text="{Binding Texts[FormComparisonSurface]}"/>
+                <ComboBox ItemsSource="{Binding Surfaces}" SelectedItem="{Binding ComparisonSurface}"
+                          AutomationProperties.Name="{Binding Texts[FormComparisonSurface]}"/>
+                <TextBlock Margin="0,6,0,2" TextWrapping="Wrap" Text="{Binding Texts[FormVolumeName]}"/>
+                <TextBox Text="{Binding VolumeName, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{Binding Texts[FormVolumeName]}"/>
+            </StackPanel>
+            <StackPanel Visibility="{Binding IsArea, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Margin="0,6,0,2" TextWrapping="Wrap" Text="{Binding Texts[FormLayer]}"/>
+                <ComboBox ItemsSource="{Binding Layers}" SelectedItem="{Binding Layer}"
+                          AutomationProperties.Name="{Binding Texts[FormLayer]}"/>
+                <StackPanel Visibility="{Binding LayersTruncated, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Margin="0,6,0,2" TextWrapping="Wrap" Text="{Binding Texts[FormLayerTyped]}"/>
+                <TextBox Text="{Binding TypedLayer, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{Binding Texts[FormLayerTyped]}"/>
+                </StackPanel>
+                <TextBlock Margin="0,6,0,2" TextWrapping="Wrap" Text="{Binding Texts[FormObjectType]}"/>
+                <ComboBox ItemsSource="{Binding ObjectTypes}" SelectedItem="{Binding SelectedObjectType}" DisplayMemberPath="Label"
+                          AutomationProperties.Name="{Binding Texts[FormObjectType]}"/>
+            </StackPanel>
+            <StackPanel Visibility="{Binding IsTin, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Margin="0,6,0,2" TextWrapping="Wrap" Text="{Binding Texts[FormPointGroup]}"/>
+                <ComboBox ItemsSource="{Binding PointGroups}" SelectedItem="{Binding TinPointGroup}"
+                          AutomationProperties.Name="{Binding Texts[FormPointGroup]}"/>
+                <TextBlock Margin="0,6,0,2" TextWrapping="Wrap" Text="{Binding Texts[FormSurfaceName]}"/>
+                <TextBox Text="{Binding SurfaceName, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{Binding Texts[FormSurfaceName]}"/>
+            </StackPanel>
+
+            <TextBlock Margin="0,6,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Aiu.ErrorForeground}" Text="{Binding ListMessage}"
+                       Visibility="{Binding HasListMessage, Converter={StaticResource BoolToVisibility}}"/>
+            <WrapPanel Margin="0,8,0,0">
+                <Button Style="{DynamicResource PrimaryButton}" Padding="12,4" Margin="0,0,6,4" Command="{Binding RunCommand}"
+                        Content="{Binding Texts[FormRun]}" AutomationProperties.Name="{Binding Texts[FormRun]}"/>
+                <Button Padding="12,4" Margin="0,0,0,4" Command="{Binding ReloadCommand}"
+                        Content="{Binding Texts[FormReload]}" AutomationProperties.Name="{Binding Texts[FormReload]}"/>
+            </WrapPanel>
+            <ContentControl Margin="0,4,0,0" Content="{Binding Confirm}" IsTabStop="False"/>
+            <TextBox Margin="0,4,0,0" IsReadOnly="True" TextWrapping="Wrap" FontSize="14" Padding="6,4"
+                     Text="{Binding ResultText, Mode=OneWay}" AutomationProperties.Name="{Binding Texts[FormResultName]}"
+                     Visibility="{Binding HasResult, Converter={StaticResource BoolToVisibility}}">
+                <TextBox.Style>
+                    <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding ResultIsError}" Value="True">
+                                <Setter Property="Foreground" Value="{DynamicResource Aiu.ErrorForeground}"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBox.Style>
+            </TextBox>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
