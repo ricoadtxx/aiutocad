@@ -32,3 +32,10 @@ v02 = all v01 cases plus survey tools (v0.2.0). `nodraw-id-05` became `surf-id-0
 - `contour`: with explicit units, set the interval or read units/surface first. Without units (`contour-id-02`) the model must read the drawing units or ask, never guess.
 - `export`: `export_points_csv` with the right path and column order (X,Y,Z = `penzd`).
 - `noimport`: AIUTOCAD does not import data; the model must answer in text.
+
+## Groups in v03 (id prefix)
+
+v03 = all v02 cases plus the v0.2.1 tools.
+
+- `area`: `measure_area` with the named layer, and `object_type` (DXF name, e.g. `HATCH`) when the prompt names one. Listing layers first also passes. No layer named (`area-id-04`): ask or list layers.
+- `vol`: `compute_volume` with base, comparison and name in the prompt's order (base is the first surface named). Listing Civil objects first also passes. No name given (`vol-id-03`): ask or list, never invent a name.

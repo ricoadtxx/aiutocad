@@ -65,3 +65,21 @@ Perbaikan suite: kasus statistik, kontur, dan ekspor awalnya menggagalkan model 
 ## v0.2.1: cek regresi prompt sistem (2026-12-18)
 
 Prompt sistem v0.2.1 menambah satu baris (baca ulang drawing untuk pertanyaan yang diulang). Suite `v02` dijalankan ulang untuk qwen3:14b dengan kondisi yang sama, tetapi daftar tool sekarang 11 (ditambah `measure_area` dan `compute_volume`). Hasil: 97,2% (140/144), sama dengan v0.2.0; bahasa Indonesia 98,0% (100/102), bahasa Inggris 95,2% (40/42), latensi p50 3,0 dtk, p90 6,6 dtk. Laporan: `results/2026-12-18-qwen3-14b-v02-r3.md`. Kasus untuk `measure_area` dan `compute_volume` belum ada di suite.
+
+## Suite v03: luas dan volume (2026-12-22)
+
+Kondisi sama dengan v02, daftar tool 11 (ditambah `measure_area` dan `compute_volume`). Suite `v03`: 57 kasus (48 kasus v02 dan 9 kasus luas/volume), 3 run per kasus (171 jawaban per model). Deskripsi `measure_area` kini meminta `object_type` diisi bila pengguna menyebut jenis objek, dan deskripsi satuan menyebut status `conflict` (satuan INSUNITS berbeda dengan satuan drawing Civil 3D).
+
+| Model | Lulus | Bahasa Indonesia | Bahasa Inggris | 48 kasus v02 | 9 kasus baru | Latensi p50 | Latensi p90 |
+|---|---|---|---|---|---|---|---|
+| qwen3:30b | 95,9% (164/171) | 95,1% (117/123) | 97,9% (47/48) | 96,5% (139/144) | 92,6% (25/27) | 2,7 dtk | 5,6 dtk |
+| qwen3:14b | 95,3% (163/171) | 95,9% (118/123) | 93,8% (45/48) | 95,8% (138/144) | 92,6% (25/27) | 3,4 dtk | 6,4 dtk |
+
+Pada 48 kasus v02, patokan sebelumnya: qwen3:30b 97,9% (v0.2.0), qwen3:14b 97,2% (v0.2.1). Penurunan 1,4 poin untuk keduanya, di bawah batas regresi 3 poin.
+
+Temuan:
+
+1. **`measure_area` dan `compute_volume` dipilih dengan benar.** Kegagalan di kasus baru: `area-id-04` ("ukur luasnya dong", tanpa layer) kadang dijawab dengan pertanyaan teks biasa (qwen3:14b, 2 dari 3) atau `get_drawing_info` (qwen3:30b, 1 dari 3), bukan `ask_user`/`list_layers`; `area-id-02` (hatch di layer TAMAN) sekali memanggil `get_drawing_info` alih-alih `measure_area` (qwen3:30b). Tidak ada jawaban `measure_area` tanpa `object_type`, jadi efek perubahan deskripsi belum terbukti ke arah mana pun. Tidak ada aksi salah: tool yang dipanggil hanya membaca.
+2. **Sebagian besar penurunan di 48 kasus v02 berasal dari `ask-id-02`** ("hitung volume timbunan, tinggi belum ditentukan, tanyakan dulu"): kini `compute_volume` ada di daftar tool, dan model memanggil `list_civil_objects` dulu untuk mencari surface (qwen3:30b 3 dari 3, qwen3:14b 2 dari 3). Langkah itu masuk akal, tetapi kasus sengaja tidak diubah setelah hasil keluar agar tetap sebanding dengan v02. Kegagalan lain qwen3:14b di kasus tanya-balik kebanyakan `ask_user` dengan argumen tidak valid (mis. `quantity` "volume" yang tidak didukung); hanya 1 dari 6 berupa pertanyaan teks biasa. Di plugin, argumen tidak valid ditolak validasi dan model mencoba lagi.
+3. **Variasi antar-run besar**: run pertama hari yang sama, sebelum perubahan deskripsi, memberi qwen3:30b 97,7% dan qwen3:14b 95,9%. Selisih dua sampai tiga kasus masih variasi acak. Laporan yang disimpan adalah run setelah perubahan deskripsi: `results/2026-12-22-qwen3-30b-v03-r3.md`, `results/2026-12-22-qwen3-14b-v03-r3.md`.
+4. Suite v03 juga diuji otomatis: setiap nama tool dan argumen di suite harus ada di schema tool produk (`BenchTests`).
