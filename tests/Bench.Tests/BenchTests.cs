@@ -124,6 +124,26 @@ public class SuiteTests
         Assert.All(cases, c => Assert.Contains(c.Lang, new[] { "id", "en" }));
     }
 
+    [Theory]
+    [InlineData("v02")]
+    [InlineData("v03")]
+    public void Suite_names_only_product_tools_and_args_they_accept(string name)
+    {
+        var cases = Suite.Load(Path.Combine(AppContext.BaseDirectory, "suites", name + ".json"));
+        var tools = Runner.ProductRegistry().All.ToDictionary(t => t.Name);
+        foreach (var c in cases)
+        {
+            Assert.All(c.Expect.Tools ?? [], t => Assert.True(tools.ContainsKey(t), $"{c.Id}: unknown tool {t}"));
+            if (c.Expect.Args is { } args)
+            {
+                // args are checked against tools[0]; a misspelled key would make the case impossible to pass
+                var props = tools[c.Expect.Tools![0]].ParametersSchema["properties"]!.AsObject();
+                Assert.All(args.EnumerateObject().Select(a => a.Name), k => Assert.True(props.ContainsKey(k), $"{c.Id}: {k} is not a parameter"));
+            }
+        }
+        Assert.Equal(cases.Count, cases.Select(c => c.Id).Distinct().Count());
+    }
+
     [Fact]
     public void Duplicate_id_and_bad_lang_are_rejected()
     {

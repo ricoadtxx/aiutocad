@@ -15,7 +15,7 @@ A chat assistant inside AutoCAD and Civil 3D that runs on a local AI model. You 
   - `get_surface_stats` (v0.2): elevation min/max/mean, 2D and 3D area, point and triangle count of a surface, and whether it is out of date (needs a rebuild in Civil 3D).
   - `measure_area` (v0.2.1): area and perimeter of every closed object on one layer (closed polylines, also ones closed by snapping, circles, ellipses, closed splines, hatches, regions), with totals. Open objects are skipped and counted. Works in plain AutoCAD too.
 
-  Long lists are capped at 200 items; the assistant then says how many there are in total.
+  Long lists are shortened so the local model can read them: at most 50 layers in detail (most objects first; empty layers grouped by color; the rest only counted), 50 objects per area measurement, and 200 items in other lists. Totals always cover everything, and the assistant says how many items exist.
 - **Survey tools (v0.2).** AIUTOCAD works on drawings that already exist; it does not import data.
   - `create_tin_surface`: a new TIN surface from an existing point group (at least 3 points). The surface name must be new.
   - `set_contour_interval`: minor and major contour interval of a surface. The unit is required and must be the drawing's unit; nothing is converted. Major must be a whole multiple of minor. AIUTOCAD creates a new surface style named `AIUTOCAD <surface> <minor>-<major> <unit>` from the current style and assigns it; your existing styles are never edited.
@@ -41,8 +41,10 @@ How well a local model picks the right tool and fills its parameters on its firs
 | v0.2.0 | `qwen3:30b` | 97.9% (141/144) | 99.0% | 95.2% | 1.8 s | 2026-12-17 |
 | v0.2.0 | `qwen3:14b` | 97.2% (140/144) | 99.0% | 92.9% | 2.9 s | 2026-12-17 |
 | v0.2.1 | `qwen3:14b` | 97.2% (140/144) | 98.0% | 95.2% | 3.0 s | 2026-12-18 |
+| v0.2.2 | `qwen3:30b` | 95.9% (164/171) | 95.1% | 97.9% | 2.7 s | 2026-12-22 |
+| v0.2.2 | `qwen3:14b` | 95.3% (163/171) | 95.9% | 93.8% | 3.4 s | 2026-12-22 |
 
-From v0.2.0 the benchmark also covers the survey tools. The v0.2.1 run checks that the changed system prompt does not lower accuracy; `measure_area` and `compute_volume` are not benchmarked yet. Results depend on the GPU: a smaller GPU will be slower, and `qwen3:30b` needs about 18 GB of GPU memory versus about 9.3 GB for `qwen3:14b`.
+From v0.2.0 the benchmark also covers the survey tools. The v0.2.1 run checks that the changed system prompt does not lower accuracy. From v0.2.2 the benchmark also covers `measure_area` and `compute_volume` (more and harder cases, so the totals are not directly comparable with earlier rows). Results depend on the GPU: a smaller GPU will be slower, and `qwen3:30b` needs about 18 GB of GPU memory versus about 9.3 GB for `qwen3:14b`.
 
 ## What it will do
 

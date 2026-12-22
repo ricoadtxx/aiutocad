@@ -14,7 +14,7 @@ public static class SurveyTools
         "get_surface_stats",
         "Read statistics of a TIN or grid surface: point count, minimum/maximum/mean elevation, 2D and 3D area, triangle count (TIN only, else null). "
         + "Elevations are in the drawing's length unit and areas in its square unit; \"units\" is null with units_status \"unknown\" when the drawing unit "
-        + "is not mm, cm, m or km. Read-only.",
+        + "is not mm, cm, m or km, or \"conflict\" when it disagrees with the Civil 3D drawing unit. Read-only.",
         ToolCategory.Survey,
         writes: false);
 
@@ -36,8 +36,9 @@ public static class SurveyTools
     public static ToolDefinition MeasureArea { get; } = ToolDefinition.Create<MeasureAreaParams>(
         "measure_area",
         "Measure the area and perimeter of the closed objects on ONE layer: closed polylines (LWPOLYLINE, POLYLINE), CIRCLE, ELLIPSE, closed SPLINE, HATCH and REGION. "
-        + "Areas are in the drawing's square unit and perimeters in its length unit (\"units\" is null with units_status \"unknown\" when the unit is not mm, cm, m or km). "
+        + "Areas are in the drawing's square unit and perimeters in its length unit (\"units\" is null when the unit is unknown or conflicts with the Civil 3D drawing unit; see units_status). "
         + "Open curves are skipped and counted; overlapping objects are summed as they are (no union); a hatch has no perimeter. "
+        + "When the user names an object type (for example hatch, circle or polyline), set object_type to its DXF name. "
         + "Use list_layers first when unsure of the layer name. Read-only.",
         ToolCategory.Survey,
         writes: false);
