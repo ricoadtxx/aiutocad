@@ -73,4 +73,42 @@
   <data name="PlanVolumeBase" xml:space="preserve"><value>Base surface: {0}</value></data>
   <data name="PlanVolumeComparison" xml:space="preserve"><value>Comparison surface: {0}</value></data>
   <data name="PlanVolumeName" xml:space="preserve"><value>New volume surface: {0}</value></data>
+  <data name="TabChat" xml:space="preserve"><value>Chat</value></data>
+  <data name="TabForm" xml:space="preserve"><value>Form</value></data>
+  <data name="FormTask" xml:space="preserve"><value>Task</value></data>
+  <data name="FormTaskExport" xml:space="preserve"><value>Export points to CSV</value></data>
+  <data name="FormTaskVolume" xml:space="preserve"><value>Compute volume</value></data>
+  <data name="FormTaskArea" xml:space="preserve"><value>Measure area by layer</value></data>
+  <data name="FormTaskTin" xml:space="preserve"><value>Create TIN surface</value></data>
+  <data name="FormPointGroup" xml:space="preserve"><value>Point group</value></data>
+  <data name="FormAllPoints" xml:space="preserve"><value>All points</value></data>
+  <data name="FormFormat" xml:space="preserve"><value>Column order</value></data>
+  <data name="FormPath" xml:space="preserve"><value>File path (.csv or .txt)</value></data>
+  <data name="FormOverwrite" xml:space="preserve"><value>Replace an existing file</value></data>
+  <data name="FormBaseSurface" xml:space="preserve"><value>Base surface</value></data>
+  <data name="FormComparisonSurface" xml:space="preserve"><value>Comparison surface</value></data>
+  <data name="FormVolumeName" xml:space="preserve"><value>New volume surface name</value></data>
+  <data name="FormLayer" xml:space="preserve"><value>Layer</value></data>
+  <data name="FormLayerTyped" xml:space="preserve"><value>The layer list is incomplete. Type the layer name if it is not listed</value></data>
+  <data name="FormObjectType" xml:space="preserve"><value>Object type</value></data>
+  <data name="FormAllTypes" xml:space="preserve"><value>All types</value></data>
+  <data name="FormSurfaceName" xml:space="preserve"><value>New surface name</value></data>
+  <data name="FormRun" xml:space="preserve"><value>Run</value></data>
+  <data name="FormReload" xml:space="preserve"><value>Reload lists</value></data>
+  <data name="FormDrawingChanged" xml:space="preserve"><value>The active drawing changed. Press Reload lists.</value></data>
+  <data name="FormToolRefused" xml:space="preserve"><value>The tool refused:</value></data>
+  <data name="FormCivilTruncated" xml:space="preserve"><value>The drawing has more than {0} surfaces or point groups; only the first {0} are listed.</value></data>
+  <data name="FormCancelled" xml:space="preserve"><value>Cancelled.</value></data>
+  <data name="FormFieldError" xml:space="preserve"><value>Invalid field, {0}: {1}</value></data>
+  <data name="FormResultName" xml:space="preserve"><value>Result</value></data>
+  <data name="FormResultExport" xml:space="preserve"><value>{0} points written to {1}</value></data>
+  <data name="FormResultArea" xml:space="preserve"><value>Layer {0}: {1} objects, total area {2}, total perimeter {3}.</value></data>
+  <data name="FormResultAreaNone" xml:space="preserve"><value>No closed object was measured on this layer. Check the layer and object type.</value></data>
+  <data name="FormResultSkipped" xml:space="preserve"><value>Skipped: {0} open objects, {1} unreadable objects.</value></data>
+  <data name="FormResultVolume" xml:space="preserve"><value>Volume surface {0}: cut {1}, fill {2}, net (fill - cut) {3}.</value></data>
+  <data name="FormResultSurface" xml:space="preserve"><value>Surface {0}: {1} points, {2} triangles.</value></data>
+  <data name="FormResultElevation" xml:space="preserve"><value>Elevation: minimum {0}, maximum {1}, mean {2}.</value></data>
+  <data name="FormResultSurfaceArea" xml:space="preserve"><value>2D area {0}, 3D area {1}.</value></data>
+  <data name="FormResultOutOfDate" xml:space="preserve"><value>The surface is out of date: its source data changed. Rebuild it in Civil 3D.</value></data>
+  <data name="FormUnitsUnknown" xml:space="preserve"><value>The unit is unknown; values are not converted.</value></data>
 </root>

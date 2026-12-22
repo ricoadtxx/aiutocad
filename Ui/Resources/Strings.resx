@@ -73,4 +73,42 @@
   <data name="PlanVolumeBase" xml:space="preserve"><value>Surface dasar: {0}</value></data>
   <data name="PlanVolumeComparison" xml:space="preserve"><value>Surface pembanding: {0}</value></data>
   <data name="PlanVolumeName" xml:space="preserve"><value>Surface volume baru: {0}</value></data>
+  <data name="TabChat" xml:space="preserve"><value>Chat</value></data>
+  <data name="TabForm" xml:space="preserve"><value>Form</value></data>
+  <data name="FormTask" xml:space="preserve"><value>Tugas</value></data>
+  <data name="FormTaskExport" xml:space="preserve"><value>Ekspor titik CSV</value></data>
+  <data name="FormTaskVolume" xml:space="preserve"><value>Hitung volume</value></data>
+  <data name="FormTaskArea" xml:space="preserve"><value>Ukur luas per layer</value></data>
+  <data name="FormTaskTin" xml:space="preserve"><value>Buat TIN surface</value></data>
+  <data name="FormPointGroup" xml:space="preserve"><value>Point group</value></data>
+  <data name="FormAllPoints" xml:space="preserve"><value>Semua titik</value></data>
+  <data name="FormFormat" xml:space="preserve"><value>Urutan kolom</value></data>
+  <data name="FormPath" xml:space="preserve"><value>Path berkas (.csv atau .txt)</value></data>
+  <data name="FormOverwrite" xml:space="preserve"><value>Timpa berkas yang sudah ada</value></data>
+  <data name="FormBaseSurface" xml:space="preserve"><value>Surface dasar</value></data>
+  <data name="FormComparisonSurface" xml:space="preserve"><value>Surface pembanding</value></data>
+  <data name="FormVolumeName" xml:space="preserve"><value>Nama volume surface baru</value></data>
+  <data name="FormLayer" xml:space="preserve"><value>Layer</value></data>
+  <data name="FormLayerTyped" xml:space="preserve"><value>Daftar layer tidak lengkap. Ketik nama layer bila tidak ada di daftar</value></data>
+  <data name="FormObjectType" xml:space="preserve"><value>Jenis objek</value></data>
+  <data name="FormAllTypes" xml:space="preserve"><value>Semua jenis</value></data>
+  <data name="FormSurfaceName" xml:space="preserve"><value>Nama surface baru</value></data>
+  <data name="FormRun" xml:space="preserve"><value>Jalankan</value></data>
+  <data name="FormReload" xml:space="preserve"><value>Muat ulang daftar</value></data>
+  <data name="FormDrawingChanged" xml:space="preserve"><value>Drawing aktif berganti. Tekan Muat ulang daftar.</value></data>
+  <data name="FormToolRefused" xml:space="preserve"><value>Tool menolak:</value></data>
+  <data name="FormCivilTruncated" xml:space="preserve"><value>Drawing berisi lebih dari {0} surface atau point group; hanya {0} pertama yang tercantum.</value></data>
+  <data name="FormCancelled" xml:space="preserve"><value>Dibatalkan.</value></data>
+  <data name="FormFieldError" xml:space="preserve"><value>Isian tidak valid, {0}: {1}</value></data>
+  <data name="FormResultName" xml:space="preserve"><value>Hasil</value></data>
+  <data name="FormResultExport" xml:space="preserve"><value>{0} titik ditulis ke {1}</value></data>
+  <data name="FormResultArea" xml:space="preserve"><value>Layer {0}: {1} objek, total luas {2}, total keliling {3}.</value></data>
+  <data name="FormResultAreaNone" xml:space="preserve"><value>Tidak ada objek tertutup yang terukur di layer ini. Periksa layer dan jenis objek.</value></data>
+  <data name="FormResultSkipped" xml:space="preserve"><value>Dilewati: {0} objek terbuka, {1} objek gagal dibaca.</value></data>
+  <data name="FormResultVolume" xml:space="preserve"><value>Volume surface {0}: galian (cut) {1}, timbunan (fill) {2}, netto (fill - cut) {3}.</value></data>
+  <data name="FormResultSurface" xml:space="preserve"><value>Surface {0}: {1} titik, {2} segitiga.</value></data>
+  <data name="FormResultElevation" xml:space="preserve"><value>Elevasi: minimum {0}, maksimum {1}, rata-rata {2}.</value></data>
+  <data name="FormResultSurfaceArea" xml:space="preserve"><value>Luas 2D {0}, luas 3D {1}.</value></data>
+  <data name="FormResultOutOfDate" xml:space="preserve"><value>Surface out of date: data sumbernya berubah. Rebuild surface di Civil 3D.</value></data>
+  <data name="FormUnitsUnknown" xml:space="preserve"><value>Satuan tidak diketahui; angka tidak dikonversi.</value></data>
 </root>

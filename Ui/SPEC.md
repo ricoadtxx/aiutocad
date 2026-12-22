@@ -21,6 +21,10 @@ Namespace `Aiutocad.Ui`.
   - Bilah atas dan input (v0.1.1): baris status berisi titik 10 px (`Aiu.StatusOk` saat Siap, `Aiu.StatusBusy` saat Memeriksa atau Sibuk, `Aiu.ErrorForeground` untuk Ollama tidak terhubung atau tanpa model beralat; hiasan saja, teks status tetap tampil) dan tombol muat ulang berikon saja (E72C, 28 px, tooltip dan nama otomasi dari `ButtonRefresh`). Di bawahnya pilihan model dan bahasa dengan label masing-masing. Satu area aksi di baris input: Kirim (gaya utama, ikon E724 plus teks) tampil bila tidak Sibuk, Stop (tombol biasa, ikon E71A plus teks) tampil saat `Status` = Busy, keduanya lewat `DataTrigger` XAML tanpa logika baru di view model. Enter kirim dan Shift+Enter baris baru tidak berubah.
   - Kunci warna tambahan (tiga kamus): `Aiu.CardBackground`, `Aiu.StatusOk`, `Aiu.StatusBusy`. Kontras diuji: teks pada `Aiu.CardBackground` >= 4,5:1; garis, tanda radio/centang, dan titik status >= 3:1.
   - `Chat.IconGlyph` (turunan `TextBlock`): glyph font ikon (Segoe MDL2 Assets) yang hanya hiasan; peer otomasinya tidak masuk tampilan kontrol/konten, jadi pembaca layar tidak membacakan karakter ikon. Dipakai untuk ikon status kartu, Muat ulang, Kirim, dan Stop; nama tombol tetap dari resource. Saat tombol Kirim atau Stop yang sedang fokus menyusut (status Sibuk/Siap), `ChatView` memindahkan fokus ke tombol lainnya, atau ke kotak input bila tombol itu nonaktif, supaya fokus tidak lepas ke AutoCAD. Fokus keyboard RadioButton/CheckBox digambar dengan cincin terpisah (ukuran kotak tetap).
+- Tab Form (rencana `docs/plan/v0.2x-form.md`). `ChatView` berisi dua tab, "Chat" dan "Form"; `DataContext` tetap `ChatViewModel`, sedangkan tab Form memakai properti `ChatView.Forms` yang diisi `Host`.
+  - `Forms.FormsViewModel(IToolExecutor, BusyState, Texts)`: pilihan tugas (`FormTask`: ExportPoints, ComputeVolume, MeasureArea, CreateTin), isian tiap tugas, `RunCommand`/`RunAsync()`, `ReloadCommand`/`ReloadAsync()`, `EnsureLoadedAsync()` (dipanggil view saat tab pertama tampil), `Stop()`, `Reset()` (drawing aktif berganti), `Confirm` (kartu konfirmasi), `ResultText`, `ListMessage`. Mengimplementasi `IUserConfirmation`.
+  - `Forms.FormsView`: tampilan form, memakai kamus tema dan `ConfirmCard.xaml` dari `ChatView`.
+- `BusyState` (`TryEnter`, `Exit`, `IsBusy`, `Changed`): dibagi chat dan form agar tidak berjalan bersamaan. `ChatViewModel` menerimanya sebagai argumen opsional terakhir.
 - `Resources.Texts(CultureInfo)`: indeks `Texts["Kunci"]` dan `Format(kunci, args)`; budaya dipegang objek ini, bukan budaya thread AutoCAD. XAML mengikat `Texts[Kunci]`.
 - `Settings.AppSettings(Language, Model)`, `Settings.SettingsStore(path)` (`Load`, `Save`, `DefaultPath`, `DefaultLanguage`), `Settings.OllamaDefaults` (`NumCtx` 8192, `KeepAlive` "30m"; sementara sampai benchmark, ADR-003).
 
@@ -40,6 +44,12 @@ Namespace `Aiutocad.Ui`.
 - Riwayat percakapan diawali tepat satu pesan `System` berisi `SystemPrompt.Text`, sehingga tiap request mengirimnya lebih dulu. Tidak ada reset riwayat.
 - Selalu kembali ke status non-sibuk setelah `SendAsync`, juga saat error atau Hentikan.
 
+- Form: parameter dibentuk sebagai record tool yang sama dengan chat dan `Validate()` dijalankan dulu; bila ada error, executor tidak dipanggil. Penulisan tetap lewat executor (kartu konfirmasi, satu transaksi). Form tidak membutuhkan Ollama.
+- Form: selama form berjalan tombol Kirim chat nonaktif, dan selama chat sibuk tombol Jalankan serta Muat ulang daftar nonaktif.
+- Form: daftar layer, surface, dan point group hanya dari `list_layers` dan `list_civil_objects`. Pilihan yang hilang dari daftar tidak pernah diganti diam-diam: surface dan layer dikosongkan, point group ekspor tetap terpilih (ditolak tool) agar tidak berubah menjadi "Semua titik". Bila daftar layer terpotong, nama layer bisa diketik. `Reset()` mengosongkan semua pilihan dari drawing lama.
+- Form: hasil berupa ringkasan dari resource. Satuan hanya dari `units` pada hasil tool; bila null ditulis tidak diketahui beserta `units_note`; angka tidak pernah dikonversi. Pesan error tool dan validasi ditampilkan apa adanya (bahasa Inggris, sebagian ditujukan ke model); kegagalan tool diawali baris terlokalisasi `FormToolRefused`. Bila `list_civil_objects` terpotong, `ListMessage` menyebutnya. Bila tab dibuka saat chat sibuk, daftar dimuat otomatis begitu chat selesai. Perintah form tidak pernah melempar dan selalu kembali non-sibuk.
+
 ## Non-goals
+- Form: preset, riwayat, interval kontur, dan pilih objek di drawing.
 - API AutoCAD/Civil 3D, PaletteSet, perintah, executor (Host, 5c).
 - Pencatatan log, tampilan thinking.

@@ -6,7 +6,9 @@ using Aiutocad.Core.Tools.Query;
 using Aiutocad.Core.Tools.Survey;
 using Aiutocad.Host;
 using Aiutocad.Llm;
+using Aiutocad.Ui;
 using Aiutocad.Ui.Chat;
+using Aiutocad.Ui.Forms;
 using Aiutocad.Ui.Resources;
 using Aiutocad.Ui.Settings;
 using Autodesk.AutoCAD.ApplicationServices;
@@ -23,6 +25,7 @@ public sealed class Commands
     private static readonly Guid PaletteId = new("19467305-d893-42de-bae0-f10b49c393f6");
     private static PaletteSet? _palette;
     private static ChatViewModel? _vm;
+    private static FormsViewModel? _forms;
     private static Document? _active;
     private static bool _sizeChecked;
     private static readonly System.Drawing.Size InitialSize = new(440, 680);
@@ -73,14 +76,19 @@ public sealed class Commands
             tools.Add(t);
         }
         var executor = new HostToolExecutor();
-        var vm = new ChatViewModel(llm, tools, executor, new SettingsStore(SettingsStore.DefaultPath), TimeProvider.System);
+        var busy = new BusyState();
+        var vm = new ChatViewModel(llm, tools, executor, new SettingsStore(SettingsStore.DefaultPath), TimeProvider.System, busy);
         executor.Confirmation = vm;
+        // The form has its own executor so its confirmation card appears in the Form tab.
+        var formExecutor = new HostToolExecutor();
+        var forms = new FormsViewModel(formExecutor, busy, vm.Texts);
+        formExecutor.Confirmation = forms;
         var palette = new PaletteSet(vm.Texts["PanelTitle"], RestoreCommand, PaletteId)
         {
             MinimumSize = new System.Drawing.Size(360, 500),
             Size = InitialSize,
         };
-        var view = new ChatView { DataContext = vm, Theme = ReadTheme() };
+        var view = new ChatView { DataContext = vm, Forms = forms, Theme = ReadTheme() };
         palette.AddVisual(vm.Texts["PanelTitle"], view);
         palette.StateChanged += (_, e) =>
         {
@@ -97,6 +105,7 @@ public sealed class Commands
             {
                 _active = e.Document;
                 StopTurn();
+                forms.Reset();
             }
         };
         // Subscribed last, so a failed Create() (retried on the next Open) never leaves a handler behind.
@@ -118,6 +127,7 @@ public sealed class Commands
             }
         };
         _vm = vm;
+        _forms = forms;
         _palette = palette;
         _ = vm.RefreshModelsAsync();
     }
@@ -157,5 +167,6 @@ public sealed class Commands
         {
             stop.Execute(null);
         }
+        _forms?.Stop();
     }
 }

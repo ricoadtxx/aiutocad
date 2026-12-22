@@ -23,6 +23,7 @@ public sealed class ChatViewModel : INotifyPropertyChanged, IUserConfirmation
     private readonly IToolExecutor _executor;
     private readonly SettingsStore _store;
     private readonly TimeProvider _time;
+    private readonly BusyState _busy;
     private readonly List<ChatMessage> _history = [new(ChatRole.System, SystemPrompt.Text)];
     private AppSettings _settings;
     private ChatStatus _status = ChatStatus.Checking;
@@ -36,17 +37,19 @@ public sealed class ChatViewModel : INotifyPropertyChanged, IUserConfirmation
     private ChatItem? _assistant;
     private long _lastFlush;
 
-    public ChatViewModel(ILlmProvider llm, ToolRegistry tools, IToolExecutor executor, SettingsStore store, TimeProvider time)
+    public ChatViewModel(ILlmProvider llm, ToolRegistry tools, IToolExecutor executor, SettingsStore store, TimeProvider time, BusyState? busy = null)
     {
         _llm = llm;
         _tools = tools;
         _executor = new AskUserExecutor(this, executor);
         _store = store;
         _time = time;
+        _busy = busy ?? new BusyState();
         _settings = store.Load();
         Texts = new Texts(CultureInfo.GetCultureInfo(_settings.Language));
         LanguageOptions = [new("id", Texts["LanguageId"]), new("en", Texts["LanguageEn"])];
-        SendCommand = new RelayCommand(SendAsync, () => Status == ChatStatus.Ready && !string.IsNullOrWhiteSpace(Input));
+        SendCommand = new RelayCommand(SendAsync, () => Status == ChatStatus.Ready && !_busy.IsBusy && !string.IsNullOrWhiteSpace(Input));
+        _busy.Changed += (_, _) => SendCommand.Raise();
         StopCommand = new RelayCommand(() => { _cts?.Cancel(); return Task.CompletedTask; }, () => Status == ChatStatus.Busy);
         RefreshCommand = new RelayCommand(RefreshModelsAsync, () => Status != ChatStatus.Busy && !_refreshing);
     }
@@ -193,18 +196,19 @@ public sealed class ChatViewModel : INotifyPropertyChanged, IUserConfirmation
     public async Task SendAsync()
     {
         var text = Input.Trim();
-        if (text.Length == 0 || Status != ChatStatus.Ready || _selectedModel is null)
+        if (text.Length == 0 || Status != ChatStatus.Ready || _selectedModel is null || !_busy.TryEnter())
         {
             return;
         }
-        Input = "";
-        Status = ChatStatus.Busy;
-        AddItem(MessageKind.User, text);
-        _assistant = null;
-        _lastFlush = _time.GetTimestamp();
         using var cts = _cts = new CancellationTokenSource();
         try
         {
+            // Inside the try, so the finally always releases busy.
+            Input = "";
+            Status = ChatStatus.Busy;
+            AddItem(MessageKind.User, text);
+            _assistant = null;
+            _lastFlush = _time.GetTimestamp();
             try
             {
                 var loop = new AgentLoop(_llm, _tools, _executor, new AgentOptions(_selectedModel.Name));
@@ -234,6 +238,7 @@ public sealed class ChatViewModel : INotifyPropertyChanged, IUserConfirmation
         {
             _cts = null;
             _assistant = null;
+            _busy.Exit();
             Status = ChatStatus.Ready;
         }
     }

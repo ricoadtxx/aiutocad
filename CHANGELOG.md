@@ -3,6 +3,7 @@
 Perubahan yang terlihat pengguna dicatat di sini.
 
 ## [Unreleased]
+- Panel AIUTOCAD kini punya tab Form untuk mengekspor titik CSV, menghitung volume, mengukur luas per layer, dan membuat TIN surface: isi kolom lalu tekan Jalankan, dengan kartu konfirmasi dan undo yang sama seperti di chat. Form tetap jalan walau Ollama mati.
 - Di Civil 3D, bila satuan INSUNITS AutoCAD berbeda dengan satuan drawing Civil 3D (Drawing Settings, Units and Zone), hasil survei kini menyatakan satuan tidak diketahui dan meminta Anda menyamakannya, bukan menebak; interval kontur ditolak sampai keduanya sama. Info drawing kini juga menampilkan satuan drawing Civil 3D.
 - Jawaban asisten tidak lagi menampilkan tanda bintang `**` dari format tebal.
 

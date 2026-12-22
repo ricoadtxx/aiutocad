@@ -36,3 +36,7 @@ Padanan istilah untuk teks UI. Terjemahan en di `Ui/Resources/Strings.en.resx` m
 | gaya surface | surface style | style tampilan surface di Civil 3D |
 | surface volume | volume surface | surface TIN baru hasil selisih dua surface; dipakai untuk galian (cut) dan timbunan (fill) |
 | berkas | file | file CSV/TXT hasil ekspor |
+| Form | Form | tab untuk menjalankan tugas survei tanpa model |
+| Muat ulang daftar | Reload lists | tombol Form; membaca ulang layer, surface, dan point group |
+| luas | area | luas objek tertutup atau surface |
+| galian / timbunan | cut / fill | netto = timbunan dikurangi galian |
