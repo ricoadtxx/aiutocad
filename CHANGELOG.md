@@ -3,6 +3,8 @@
 Perubahan yang terlihat pengguna dicatat di sini.
 
 ## [Unreleased]
+
+## [0.2.1]
 - Pertanyaan yang diulang (mis. "ukur luas layer UJI-LUAS" setelah Anda menambah atau menghapus objek) kini selalu membaca drawing lagi; sebelumnya asisten kadang mengulang hasil lama.
 - AIUTOCAD kini menjawab dalam bahasa pesan Anda setelah membaca data dari drawing; sebelumnya kadang beralih ke bahasa Inggris.
 - Drawing dengan banyak layer (ratusan) tidak lagi membuat asisten kehilangan pertanyaan Anda; daftar layer kini lebih ringkas (detail hanya untuk layer yang mati, beku, terkunci, atau berisi objek), dan hasil tool yang terlalu besar tidak lagi dikirim ke model.
