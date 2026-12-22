@@ -2,7 +2,7 @@
 
 A chat assistant inside AutoCAD and Civil 3D that runs on a local AI model. You describe what you want in plain language; the plugin picks a safe, predefined tool, asks you about anything unclear, shows a preview, and only then changes your drawing.
 
-> **Status: v0.2.0 is in beta (private release candidate).** It reads your drawing, and since v0.2 it can build TIN surfaces, set contour intervals and export points, always after you confirm. See the [roadmap](ROADMAP.md).
+> **Status: v0.2.1 is in beta (private release candidate).** It reads your drawing, and since v0.2 it can build TIN surfaces, set contour intervals, export points, measure areas and calculate volumes. Every change to the drawing waits for your confirmation. See the [roadmap](ROADMAP.md).
 
 ## What it can do
 
@@ -12,21 +12,23 @@ A chat assistant inside AutoCAD and Civil 3D that runs on a local AI model. You 
   - `list_layers`: layers with color, on/off, frozen, locked, and object count.
   - `count_objects`: object counts per type or per layer.
   - `list_civil_objects`: Civil 3D surfaces, alignments and point groups.
-  - `get_surface_stats` (v0.2): elevation min/max/mean, 2D and 3D area, point and triangle count of a surface.
+  - `get_surface_stats` (v0.2): elevation min/max/mean, 2D and 3D area, point and triangle count of a surface, and whether it is out of date (needs a rebuild in Civil 3D).
+  - `measure_area` (v0.2.1): area and perimeter of every closed object on one layer (closed polylines, also ones closed by snapping, circles, ellipses, closed splines, hatches, regions), with totals. Open objects are skipped and counted. Works in plain AutoCAD too.
 
   Long lists are capped at 200 items; the assistant then says how many there are in total.
 - **Survey tools (v0.2).** AIUTOCAD works on drawings that already exist; it does not import data.
   - `create_tin_surface`: a new TIN surface from an existing point group (at least 3 points). The surface name must be new.
   - `set_contour_interval`: minor and major contour interval of a surface. The unit is required and must be the drawing's unit; nothing is converted. Major must be a whole multiple of minor. AIUTOCAD creates a new surface style named `AIUTOCAD <surface> <minor>-<major> <unit>` from the current style and assigns it; your existing styles are never edited.
   - `export_points_csv`: COGO points (all, or one point group) to a `.csv` or `.txt` file, in PNEZD or PENZD order. Every line starts with the point number; PENZD gives X, Y, Z order. The drawing is not changed. An existing file is replaced only if you say so.
+  - `compute_volume` (v0.2.1): cut, fill and net volume between a base and a comparison surface, through a new TIN volume surface (net = fill - cut, as Civil 3D reports it). It is refused before the confirmation card when the two surfaces do not overlap in plan (the message shows their extents) or when a surface is out of date. AIUTOCAD never rebuilds your surfaces; note that a surface keeps the data it was built from, so moving or redrawing its source objects does not change it until you add them again and rebuild.
 - **Confirm before change.** Every action that changes the drawing, or replaces a file, first shows a confirmation card: what will happen, how many objects, and any warnings. Nothing changes until you press **Run**; **Cancel** stops it. A drawing change is one step, so one `U` undoes it.
 - **Questions back to you.** When a request is unclear, the assistant shows a question card instead of guessing: single choice, multiple choice, a number (metric units, comma or dot as the decimal separator), free text, or yes/no. At most 4 questions per card. You can always type your own answer or cancel.
 - **Install as a bundle.** A zip with `install.ps1` / `uninstall.ps1` puts the plugin in the `ApplicationPlugins` folder so Civil 3D 2025 / 2026 loads it at startup. See [docs/user/INSTALL.md](docs/user/INSTALL.md).
 - **Beta kit.** [docs/user/BETA-TEST.md](docs/user/BETA-TEST.md) lists the test scenarios and a feedback template. `hw-report.ps1` measures your hardware and model speed locally, without reading any drawing.
 
-Example requests: "berapa jumlah objek per layer?", "buat surface TIN bernama EG dari point group TOPO", "set the contour interval of surface EG to 1 m minor and 5 m major", "ekspor semua titik ke C:\data\titik.csv dengan urutan x,y,z".
+Example requests: "berapa jumlah objek per layer?", "buat surface TIN bernama EG dari point group TOPO", "set the contour interval of surface EG to 1 m minor and 5 m major", "ekspor semua titik ke C:\data\titik.csv dengan urutan x,y,z", "ukur luas layer KAVLING", "hitung volume antara EG dan FG, simpan sebagai VOL-1".
 
-**Not yet:** drawing or editing objects, area and volume calculation (planned for v0.2.1), importing data, a graphic preview, and picking objects in the drawing from a question card.
+**Not yet:** drawing or editing objects, importing data, a graphic preview, and picking objects in the drawing from a question card.
 
 ## Model benchmark
 
