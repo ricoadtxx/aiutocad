@@ -215,6 +215,30 @@ public sealed class ChatViewModelTests : IDisposable
     }
 
     [Fact]
+    public async Task Tanda_tebal_markdown_dibuang_walau_terbelah_antar_potongan()
+    {
+        var vm = await Ready();
+        var seen = new List<string?>();
+        string? Shown() => vm.Messages.FirstOrDefault(m => m.Kind == MessageKind.Assistant)?.Text;
+        _llm.Chat = (_, _) => Stream();
+        async IAsyncEnumerable<ChatEvent> Stream()
+        {
+            await Task.Yield();
+            yield return new ContentDelta("Luas **200");
+            _time.Advance(TimeSpan.FromMilliseconds(75));
+            yield return new ContentDelta("*"); // flushed: the closing "**" is split, one "*" is shown for now
+            seen.Add(Shown());
+            _time.Advance(TimeSpan.FromMilliseconds(75));
+            yield return new ContentDelta("* m2, layer *A*");
+            seen.Add(Shown());
+        }
+        vm.Input = "ukur";
+        await vm.SendAsync();
+        Assert.Equal(["Luas 200*", "Luas 200 m2, layer *A*"], seen);
+        Assert.Equal("Luas 200 m2, layer *A*", Shown());
+    }
+
+    [Fact]
     public async Task Update_streaming_dibatch_75_ms()
     {
         var vm = await Ready();

@@ -3,6 +3,7 @@
 Perubahan yang terlihat pengguna dicatat di sini.
 
 ## [Unreleased]
+- Jawaban asisten tidak lagi menampilkan tanda bintang `**` dari format tebal.
 
 ## [0.2.1]
 - Pertanyaan yang diulang (mis. "ukur luas layer UJI-LUAS" setelah Anda menambah atau menghapus objek) kini selalu membaca drawing lagi; sebelumnya asisten kadang mengulang hasil lama.

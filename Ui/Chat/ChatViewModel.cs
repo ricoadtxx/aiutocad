@@ -291,7 +291,9 @@ public sealed class ChatViewModel : INotifyPropertyChanged, IUserConfirmation
         {
             _assistant = AddItem(MessageKind.Assistant, "");
         }
-        _assistant.Text += _pending.ToString();
+        // The panel shows plain text, but models still emit Markdown bold despite the system prompt. Stripping the whole
+        // text each time also catches a "**" split across chunks. History keeps the raw reply.
+        _assistant.Text = (_assistant.Text + _pending).Replace("**", "", StringComparison.Ordinal);
         _pending.Clear();
     }
 
