@@ -13,11 +13,11 @@ AIUTOCAD adalah panel obrolan AI di Civil 3D. Model bahasa berjalan lokal lewat 
 2. Hitung hash zip di PowerShell, lalu cocokkan dengan isi berkas `.sha256`:
 
 ```powershell
-(Get-FileHash -Algorithm SHA256 .\aiutocad-0.2.0.zip).Hash.ToLower()
-Get-Content .\aiutocad-0.2.0.zip.sha256
+(Get-FileHash -Algorithm SHA256 .\aiutocad-0.2.1.zip).Hash.ToLower()
+Get-Content .\aiutocad-0.2.1.zip.sha256
 ```
 
-Jika Windows menandai zip sebagai hasil unduhan dan skrip diblokir, jalankan `Unblock-File .\aiutocad-0.2.0.zip` sebelum mengekstrak.
+Jika Windows menandai zip sebagai hasil unduhan dan skrip diblokir, jalankan `Unblock-File .\aiutocad-0.2.1.zip` sebelum mengekstrak.
 
 ## Pasang
 1. Ekstrak zip ke folder biasa (misalnya di Downloads).
