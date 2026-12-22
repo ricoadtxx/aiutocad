@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Aiutocad.Core.AskUser;
 using Aiutocad.Core.Survey;
 using Aiutocad.Core.Tools;
 using Aiutocad.Core.Tools.Survey;
@@ -133,6 +134,37 @@ public class SurveyToolsTests
         var grid = (JsonObject)SurveyRules.StatsResult(Stats() with { Type = "grid", Triangles = null }, 6).Data!;
         Assert.Null(grid["triangle_count"]);
         Assert.Equal("grid", grid["type"]!.GetValue<string>());
+    }
+
+    [Theory]
+    [InlineData(6, null, 6)] // plain AutoCAD: INSUNITS as is
+    [InlineData(4, null, 4)]
+    [InlineData(6, "m", 6)] // Civil 3D agrees
+    [InlineData(2, "ft", 2)]
+    [InlineData(4, "m", Units.InsunitsConflict)] // INSUNITS mm, Civil 3D meters
+    [InlineData(6, "ft", Units.InsunitsConflict)]
+    [InlineData(0, "m", Units.InsunitsConflict)]
+    [InlineData(6, "unreadable", Units.InsunitsConflict)]
+    public void Effective_insunits_needs_Civil_3D_to_agree(int insunits, string? civil, int expected) =>
+        Assert.Equal(expected, Units.EffectiveInsunits(insunits, civil));
+
+    [Fact]
+    public void Unit_conflict_reports_no_unit_and_a_note_in_every_survey_result()
+    {
+        var results = new[]
+        {
+            (JsonObject)SurveyRules.StatsResult(Stats(), Units.InsunitsConflict).Data!,
+            (JsonObject)SurveyRules.AreaResult("L", [new AreaObject("1", "CIRCLE", 1, 1)], 0, 0, Units.InsunitsConflict).Data!,
+            (JsonObject)SurveyRules.VolumeResult("V", "A", "B", 0, 1, 1, Units.InsunitsConflict).Data!,
+            (JsonObject)SurveyRules.ExportResult("C:\\t\\p.csv", 3, PointCsvFormat.Pnezd, Units.InsunitsConflict).Data!,
+        };
+        Assert.All(results, o =>
+        {
+            Assert.Null(o["units"]);
+            Assert.Equal("conflict", o["units_status"]!.GetValue<string>());
+            Assert.Contains("do not convert or guess", o["units_note"]!.GetValue<string>());
+        });
+        Assert.Null(((JsonObject)SurveyRules.StatsResult(Stats(), 6).Data!)["units_note"]);
     }
 
     [Fact]

@@ -5,6 +5,7 @@ Implementasi tool yang memanggil API AutoCAD dan Civil 3D (query, gambar 2D/3D, 
 
 ## API publik
 Namespace `Aiutocad.Tools.Query`: `QueryRunner` (static) membaca drawing aktif untuk empat tool query dan mengembalikan `ToolResult`:
+- `DrawingUnits.Insunits(db)` / `CivilUnit(db)`: satuan untuk hasil tool. `CivilUnit` membaca `CivilDocument.GetCivilDocument(db).Settings.DrawingSettings.UnitZoneSettings.DrawingUnits` ("m", "ft"; null di AutoCAD biasa; "unreadable" bila gagal dibaca), lewat method `NoInlining` agar AutoCAD biasa tetap bisa memuat kelasnya. Semua hasil survei dan pemeriksaan satuan interval kontur memakai `Insunits(db)`; konflik menolak interval kontur.
 - `GetDrawingInfo()`: nama file, `Insunits`, extents model space (gabungan `GeometricExtents` entity, null bila kosong; objek yang kotak batasnya gagal dibaca dihitung terpisah), jumlah objek, status dan kode CRS Civil 3D (status `not_civil3d`, `not_set`, `unreadable`, atau `set` beserta kodenya).
 - `ListLayers()`: nama, warna (indeks ACI atau "r,g,b"), on/frozen/locked, jumlah objek model space.
 - `CountObjects(CountObjectsParams)`: hitung model space per tipe DXF dan layer.

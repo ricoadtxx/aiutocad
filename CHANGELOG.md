@@ -3,6 +3,7 @@
 Perubahan yang terlihat pengguna dicatat di sini.
 
 ## [Unreleased]
+- Di Civil 3D, bila satuan INSUNITS AutoCAD berbeda dengan satuan drawing Civil 3D (Drawing Settings, Units and Zone), hasil survei kini menyatakan satuan tidak diketahui dan meminta Anda menyamakannya, bukan menebak; interval kontur ditolak sampai keduanya sama. Info drawing kini juga menampilkan satuan drawing Civil 3D.
 - Jawaban asisten tidak lagi menampilkan tanda bintang `**` dari format tebal.
 
 ## [0.2.1]

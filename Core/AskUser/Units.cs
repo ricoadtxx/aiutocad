@@ -67,6 +67,25 @@ public static class Units
         _ => null,
     };
 
+    /// <summary>Effective INSUNITS when AutoCAD INSUNITS and the Civil 3D drawing unit disagree (or the Civil unit is unreadable): no length unit is known.</summary>
+    public const int InsunitsConflict = -1;
+
+    /// <summary>Note for the model when <see cref="InsunitsConflict"/> applies.</summary>
+    public const string ConflictNote = "AutoCAD INSUNITS and the Civil 3D drawing unit (Drawing Settings, Units and Zone) differ or could not be read, so the length unit is unknown. "
+        + "Values are in drawing units; do not convert or guess. Tell the user to make the two settings match.";
+
+    /// <summary>
+    /// INSUNITS to use for units: <paramref name="insunits"/> in plain AutoCAD (<paramref name="civilUnit"/> null); in Civil 3D the same
+    /// value only when the Civil 3D drawing unit ("m" or "ft") matches it (6 m, 2 ft), otherwise <see cref="InsunitsConflict"/>. Nothing is converted.
+    /// </summary>
+    public static int EffectiveInsunits(int insunits, string? civilUnit) => civilUnit switch
+    {
+        null => insunits,
+        "m" when insunits == 6 => 6,
+        "ft" when insunits == 2 => 2,
+        _ => InsunitsConflict,
+    };
+
     public static bool IsImperial(string? text) => text is not null && Imperial.Contains(text.Trim());
 
     /// <summary>

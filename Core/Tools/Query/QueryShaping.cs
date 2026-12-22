@@ -1,3 +1,4 @@
+using Aiutocad.Core.AskUser;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
@@ -43,7 +44,8 @@ public sealed record DrawingInfo(
     int ExtentsSkippedObjects,
     int ObjectCount,
     CrsStatus CrsStatus,
-    string? CoordinateSystemCode);
+    string? CoordinateSystemCode,
+    string? CivilDrawingUnits = null);
 
 /// <summary>Why a CRS code is or is not present, so the model never treats "unknown" as "none".</summary>
 public enum CrsStatus
@@ -224,7 +226,12 @@ public static class QueryShaping
                 _ => "unreadable",
             },
             ["coordinate_system_code"] = info.CrsStatus == CrsStatus.Set ? info.CoordinateSystemCode : null,
+            ["civil_drawing_units"] = info.CivilDrawingUnits,
         };
+        if (Units.EffectiveInsunits(info.InsunitsCode, info.CivilDrawingUnits) == Units.InsunitsConflict)
+        {
+            o["units_note"] = Units.ConflictNote;
+        }
         return ToolResult.Success(o);
     }
 
