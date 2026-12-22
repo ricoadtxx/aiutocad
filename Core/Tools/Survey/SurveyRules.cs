@@ -192,7 +192,7 @@ public static class SurveyRules
             ["fill_volume"] = D(fill),
             ["net_volume"] = D(net),
         };
-        AddUnits(o, length);
+        AddUnits(o, length, insunits);
         o["volume_units"] = VolumeSymbol(length);
         return ToolResult.Success(o);
     }
@@ -234,7 +234,7 @@ public static class SurveyRules
         {
             o["note"] = "No closed object was measured on this layer (matching type filter, if any). Open curves and unsupported types are not measured; check the layer and object_type.";
         }
-        AddUnits(o, length);
+        AddUnits(o, length, insunits);
         o["area_units"] = AreaSymbol(length);
         return ToolResult.Success(o);
     }
@@ -301,7 +301,7 @@ public static class SurveyRules
         {
             o["note"] = OutOfDateNote(s.Name);
         }
-        AddUnits(o, length);
+        AddUnits(o, length, insunits);
         o["area_units"] = AreaSymbol(length);
         return ToolResult.Success(o);
     }
@@ -323,13 +323,17 @@ public static class SurveyRules
             ["point_count"] = count,
             ["format"] = JsonSerializer.SerializeToNode(format, ToolJson.Options),
         };
-        AddUnits(o, Units.LengthSymbolForInsunits(insunits));
+        AddUnits(o, Units.LengthSymbolForInsunits(insunits), insunits);
         return ToolResult.Success(o);
     }
 
-    private static void AddUnits(JsonObject o, string? length)
+    private static void AddUnits(JsonObject o, string? length, int insunits)
     {
         o["units"] = length;
-        o["units_status"] = length is null ? "unknown" : "known";
+        o["units_status"] = insunits == Units.InsunitsConflict ? "conflict" : length is null ? "unknown" : "known";
+        if (insunits == Units.InsunitsConflict)
+        {
+            o["units_note"] = Units.ConflictNote;
+        }
     }
 }

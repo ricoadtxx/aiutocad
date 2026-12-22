@@ -101,7 +101,7 @@ public static class SurveyRunner
         }
         var s = (Civil.Surface)tr.GetObject(id, OpenMode.ForRead);
         return s is Civil.TinSurface or Civil.GridSurface
-            ? SurveyRules.StatsResult(ReadStats(s), (int)db.Insunits)
+            ? SurveyRules.StatsResult(ReadStats(s), DrawingUnits.Insunits(db))
             : Fail("$.surface", $"Surface '{s.Name}' is a {SurveyRules.SurfaceKind(s.GetType().Name)} surface; statistics are supported for TIN and grid surfaces only.");
     }
 
@@ -195,7 +195,7 @@ public static class SurveyRunner
         var s = (Civil.TinSurface)tr.GetObject(sid, OpenMode.ForWrite);
         s.PointGroupsDefinition.AddPointGroup(groupId);
         s.Rebuild();
-        return SurveyRules.StatsResult(ReadStats(s), (int)doc.Database.Insunits);
+        return SurveyRules.StatsResult(ReadStats(s), DrawingUnits.Insunits(doc.Database));
     }
 
     // ---- compute_volume
@@ -283,7 +283,7 @@ public static class SurveyRunner
         {
             return Fail("$", "Civil 3D returned no valid volume for these surfaces (do they overlap?). Nothing was created.");
         }
-        return SurveyRules.VolumeResult(p.Name, p.BaseSurface, p.ComparisonSurface, props.UnadjustedCutVolume, props.UnadjustedFillVolume, props.UnadjustedNetVolume, (int)doc.Database.Insunits);
+        return SurveyRules.VolumeResult(p.Name, p.BaseSurface, p.ComparisonSurface, props.UnadjustedCutVolume, props.UnadjustedFillVolume, props.UnadjustedNetVolume, DrawingUnits.Insunits(doc.Database));
     }
 
     // ---- set_contour_interval
@@ -328,7 +328,12 @@ public static class SurveyRunner
     // The drawing's length unit must be known and equal to the requested one: nothing is converted.
     private static string? UnitError(Document doc, string? units)
     {
-        var drawing = Aiutocad.Core.AskUser.Units.LengthSymbolForInsunits((int)doc.Database.Insunits);
+        var insunits = DrawingUnits.Insunits(doc.Database);
+        if (insunits == Aiutocad.Core.AskUser.Units.InsunitsConflict)
+        {
+            return Aiutocad.Core.AskUser.Units.ConflictNote + " The contour interval cannot be checked until they match.";
+        }
+        var drawing = Aiutocad.Core.AskUser.Units.LengthSymbolForInsunits(insunits);
         if (units is null || drawing is null || drawing != units)
         {
             return drawing is null
@@ -456,7 +461,7 @@ public static class SurveyRunner
         {
             return new PreparedExport(Fail("$", "There are no points to export."), null, null);
         }
-        var insunits = (int)doc.Database.Insunits;
+        var insunits = DrawingUnits.Insunits(doc.Database);
         var text = PointCsv.Write(points, p.Format);
         return new PreparedExport(
             null,

@@ -86,6 +86,6 @@ public static class AreaRunner
                 failed++; // AutoCAD and Civil 3D entities can throw for some hatches, self-intersecting, non-planar or custom shapes
             }
         }
-        return SurveyRules.AreaResult(layer!, measured, open, failed, (int)db.Insunits);
+        return SurveyRules.AreaResult(layer!, measured, open, failed, DrawingUnits.Insunits(db));
     }
 }

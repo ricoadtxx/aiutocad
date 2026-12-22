@@ -26,7 +26,8 @@ public static class QueryRunner
             skipped,
             entries.Count,
             crsStatus,
-            crs);
+            crs,
+            DrawingUnits.CivilUnit(db));
         return QueryShaping.DrawingInfoResult(info);
     });
 

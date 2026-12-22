@@ -258,6 +258,19 @@ public class QueryToolsTests
     }
 
     [Fact]
+    public void Drawing_info_shows_Civil_unit_and_notes_a_conflict()
+    {
+        var agree = (JsonObject)QueryShaping.DrawingInfoResult(new DrawingInfo("a.dwg", 6, null, 0, 0, CrsStatus.NotSet, null, "m")).Data!;
+        Assert.Equal("m", agree["civil_drawing_units"]!.GetValue<string>());
+        Assert.Null(agree["units_note"]);
+        var plain = (JsonObject)QueryShaping.DrawingInfoResult(new DrawingInfo("a.dwg", 4, null, 0, 0, CrsStatus.NotCivil3d, null)).Data!;
+        Assert.Null(plain["civil_drawing_units"]);
+        Assert.Null(plain["units_note"]);
+        var conflict = (JsonObject)QueryShaping.DrawingInfoResult(new DrawingInfo("a.dwg", 4, null, 0, 0, CrsStatus.NotSet, null, "m")).Data!;
+        Assert.Contains("differ", conflict["units_note"]!.GetValue<string>());
+    }
+
+    [Fact]
     public void Count_by_layer_keeps_largest_and_flags_truncation()
     {
         var entries = Enumerable.Range(0, QueryShaping.MaxItems + 5)
