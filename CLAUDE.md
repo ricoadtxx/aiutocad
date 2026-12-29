@@ -15,6 +15,6 @@ Semua aturan proyek ada di AGENTS.md (diimpor di atas). File ini hanya berisi ta
 - Delegasi coding: `Agent` dengan `model: "sonnet"`, `effort: "medium"`, brief lengkap (SPEC, berkas, test, definisi selesai), larang tulis git. Opus membaca diff, menjalankan gerbang (AGENTS.md §9), commit, dan membuka PR.
 - Review silang per PR dijalankan Claude sendiri lewat Gemini (CLI `agy`, read-only). Prompt diawali "Do not run any command or tool" lalu diff atau berkasnya. Rekonsiliasi temuan terhadap kode; Claude yang memutuskan.
   - Sebelum review, cek kuota: `agy usage`. Model: `agy models` (mis. `gemini-4-hydrogen-high`).
-  - Bila kuota Gemini habis (`Weekly Limit Remaining 0%`) atau agy gagal: review silang memakai subagen `Agent` dengan `model: "opus"`, `effort: "medium"`, read-only, fokus kebenaran (waktu, frame, tanda sudut, satuan, presisi). Catat di log sesi bahwa fallback dipakai.
+  - Bila kuota Gemini habis (`Weekly Limit Remaining 0%`) atau agy gagal: review silang memakai subagen `Agent` dengan `model: "opus"`, `effort: "low"`, read-only, fokus kebenaran (waktu, frame, tanda sudut, satuan, presisi). Catat di log sesi bahwa fallback dipakai.
 - CI: jangan polling. Cek sekali dengan `gh pr view <n> --json statusCheckRollup`; bila belum selesai, laporkan dan tunggu pemilik.
 - Uji di AutoCAD/Civil 3D asli (Windows): pakai salinan drawing uji dan bundle uji di scratchpad, bukan drawing atau folder pemilik. Jangan sentuh dialog Open/Save OS.
