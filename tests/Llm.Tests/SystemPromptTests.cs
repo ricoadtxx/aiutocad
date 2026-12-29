@@ -17,5 +17,6 @@ public sealed class SystemPromptTests
         Assert.Contains("confirmation card", SystemPrompt.Text);
         Assert.Contains("do not retry the same write", SystemPrompt.Text);
         Assert.Contains("never from a guess", SystemPrompt.Text);
+        Assert.Contains("500 mm stays 500 with units mm", SystemPrompt.Text); // the model passed 0.5 m in a Civil 3D test
     }
 }

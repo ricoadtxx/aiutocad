@@ -7,7 +7,7 @@ namespace Aiutocad.Core.Tools.Draw;
 
 [Description("Draw one 2D polyline. The user sees a confirmation card first.")]
 public sealed record DrawPolylineParams(
-    [property: Description("2 to 1000 points, each [x, y] in drawing units, in drawing order. Consecutive points must differ. Do not repeat the first point to close; set closed instead.")] IReadOnlyList<double[]> Points,
+    [property: Description("2 to 1000 points, each [x, y] in the unit given by units, in drawing order. Consecutive points must differ. Do not repeat the first point to close; set closed instead.")] IReadOnlyList<double[]> Points,
     [property: Description(DrawChecks.UnitsText)] string Units,
     [property: Description("Connect the last point back to the first. Default false; needs at least 3 points.")] bool Closed = false,
     [property: Description(DrawChecks.LayerText)] string? Layer = null) : IToolParameters
@@ -50,8 +50,8 @@ public sealed record DrawPolylineParams(
 
 [Description("Draw one circle. The user sees a confirmation card first.")]
 public sealed record DrawCircleParams(
-    [property: Description("Center [x, y] in drawing units.")] double[] Center,
-    [property: Description("Radius (not diameter), greater than 0, in drawing units.")] double Radius,
+    [property: Description("Center [x, y] in the unit given by units.")] double[] Center,
+    [property: Description("Radius (not diameter), greater than 0, in the unit given by units.")] double Radius,
     [property: Description(DrawChecks.UnitsText)] string Units,
     [property: Description(DrawChecks.LayerText)] string? Layer = null) : IToolParameters
 {
@@ -73,9 +73,9 @@ public sealed record DrawCircleParams(
 
 [Description("Add one single-line text. The user sees a confirmation card first.")]
 public sealed record AddTextParams(
-    [property: Description("Insertion point [x, y] (left end of the baseline) in drawing units.")] double[] Position,
+    [property: Description("Insertion point [x, y] (left end of the baseline) in the unit given by units.")] double[] Position,
     [property: Description("The text, 1 to 500 characters on one line.")] string Text,
-    [property: Description("Text height in drawing units, greater than 0 and at most 100000.")] double Height,
+    [property: Description("Text height in the unit given by units, greater than 0 and at most 100000.")] double Height,
     [property: Description(DrawChecks.UnitsText)] string Units,
     [property: Description("Rotation in degrees, counterclockwise from the X axis, -360 to 360. Default 0.")] double RotationDeg = 0,
     [property: Description(DrawChecks.LayerText)] string? Layer = null) : IToolParameters
@@ -110,9 +110,9 @@ public sealed record AddTextParams(
 
 [Description("Draw a rectangular grid of lines. The user sees a confirmation card first.")]
 public sealed record DrawGridParams(
-    [property: Description("Lower-left corner [x, y] in drawing units.")] double[] Origin,
-    [property: Description("Cell width (X direction), greater than 0, in drawing units.")] double SpacingX,
-    [property: Description("Cell height (Y direction), greater than 0, in drawing units.")] double SpacingY,
+    [property: Description("Lower-left corner [x, y] in the unit given by units.")] double[] Origin,
+    [property: Description("Cell width (X direction), greater than 0, in the unit given by units.")] double SpacingX,
+    [property: Description("Cell height (Y direction), greater than 0, in the unit given by units.")] double SpacingY,
     [property: Description("Number of cells in X, 1 to 200.")] int CountX,
     [property: Description("Number of cells in Y, 1 to 200.")] int CountY,
     [property: Description(DrawChecks.UnitsText)] string Units,
@@ -148,7 +148,7 @@ public sealed record DrawGridParams(
 
 [Description("Add one aligned dimension. The user sees a confirmation card first.")]
 public sealed record AddDimensionParams(
-    [property: Description("First measured point [x, y] in drawing units.")] double[] Start,
+    [property: Description("First measured point [x, y] in the unit given by units.")] double[] Start,
     [property: Description("Second measured point [x, y]; must differ from start.")] double[] End,
     [property: Description("Distance of the dimension line from the measured points, not 0. Positive = left of start to end, negative = right.")] double Offset,
     [property: Description(DrawChecks.UnitsText)] string Units,
@@ -190,7 +190,7 @@ public sealed record AddDimensionParams(
 /// <summary>Validation shared by the draw parameter records.</summary>
 internal static class DrawChecks
 {
-    public const string UnitsText = "Length unit of all coordinates and sizes: mm, cm, m or km. Required; must equal the drawing's unit. Never guess it: read it from get_drawing_info or ask the user.";
+    public const string UnitsText = "Length unit of all coordinates and sizes, exactly as the user wrote it: mm, cm, m or km. Required. Never convert values to another unit: if the user said 500 mm, pass 500 with mm. The tool refuses a unit that differs from the drawing's unit; then ask the user for values in the drawing's unit. Never guess it: read it from get_drawing_info or ask the user.";
 
     public const string LayerText = "Optional layer name. Omit or leave empty for the current layer; a missing layer is created.";
 

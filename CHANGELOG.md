@@ -3,6 +3,7 @@
 Perubahan yang terlihat pengguna dicatat di sini.
 
 ## [Unreleased]
+- Permintaan gambar dengan satuan berbeda dari satuan drawing (mis. "radius 500 mm" di drawing meter) kini diteruskan apa adanya dan ditolak dengan permintaan nilai dalam satuan drawing; sebelumnya model kadang mengonversinya sendiri.
 
 ## [0.3.0]
 - Saat AIUTOCAD butuh lokasi, kartu pertanyaan kini punya tombol "Pilih di drawing": klik titik di drawing (koordinat WCS, mengikuti UCS yang sedang aktif) atau ketik sendiri `x, y`. Esc membatalkan pemilihan tanpa menutup kartu.
