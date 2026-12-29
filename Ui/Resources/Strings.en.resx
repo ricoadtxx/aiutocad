@@ -73,6 +73,19 @@
   <data name="PlanVolumeBase" xml:space="preserve"><value>Base surface: {0}</value></data>
   <data name="PlanVolumeComparison" xml:space="preserve"><value>Comparison surface: {0}</value></data>
   <data name="PlanVolumeName" xml:space="preserve"><value>New volume surface: {0}</value></data>
+  <data name="PlanPolyline" xml:space="preserve"><value>Polyline: {0} points, length {1} {2}</value></data>
+  <data name="PlanPolylinePoints" xml:space="preserve"><value>Points: {0}</value></data>
+  <data name="PlanPolylineArea" xml:space="preserve"><value>Closed, area {0} {1}</value></data>
+  <data name="PlanCircle" xml:space="preserve"><value>Circle: center ({0}; {1}), radius {2} {3}</value></data>
+  <data name="PlanText" xml:space="preserve"><value>Text: &quot;{0}&quot;</value></data>
+  <data name="PlanTextPlacement" xml:space="preserve"><value>Position ({0}; {1}), height {2} {3}, rotation {4} degrees</value></data>
+  <data name="PlanGridSize" xml:space="preserve"><value>Grid: {0} x {1} cells, cell size {2} x {3} {4}</value></data>
+  <data name="PlanGridOrigin" xml:space="preserve"><value>Origin (lower left): ({0}; {1})</value></data>
+  <data name="PlanGridLines" xml:space="preserve"><value>Lines: {0}</value></data>
+  <data name="PlanDimension" xml:space="preserve"><value>Dimension: length {0} {2}, offset {1} {2}</value></data>
+  <data name="PlanDimensionPoints" xml:space="preserve"><value>From ({0}; {1}) to ({2}; {3})</value></data>
+  <data name="PlanLayer" xml:space="preserve"><value>Layer: {0}</value></data>
+  <data name="PlanNewLayer" xml:space="preserve"><value>The layer &quot;{0}&quot; does not exist yet and will be created.</value></data>
   <data name="TabChat" xml:space="preserve"><value>Chat</value></data>
   <data name="TabForm" xml:space="preserve"><value>Form</value></data>
   <data name="FormTask" xml:space="preserve"><value>Task</value></data>

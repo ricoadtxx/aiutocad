@@ -327,7 +327,7 @@ public static class SurveyRules
         return ToolResult.Success(o);
     }
 
-    private static void AddUnits(JsonObject o, string? length, int insunits)
+    internal static void AddUnits(JsonObject o, string? length, int insunits)
     {
         o["units"] = length;
         o["units_status"] = insunits == Units.InsunitsConflict ? "conflict" : length is null ? "unknown" : "known";

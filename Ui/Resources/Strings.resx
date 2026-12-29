@@ -73,6 +73,19 @@
   <data name="PlanVolumeBase" xml:space="preserve"><value>Surface dasar: {0}</value></data>
   <data name="PlanVolumeComparison" xml:space="preserve"><value>Surface pembanding: {0}</value></data>
   <data name="PlanVolumeName" xml:space="preserve"><value>Surface volume baru: {0}</value></data>
+  <data name="PlanPolyline" xml:space="preserve"><value>Polyline: {0} titik, panjang {1} {2}</value></data>
+  <data name="PlanPolylinePoints" xml:space="preserve"><value>Titik: {0}</value></data>
+  <data name="PlanPolylineArea" xml:space="preserve"><value>Tertutup, luas {0} {1}</value></data>
+  <data name="PlanCircle" xml:space="preserve"><value>Lingkaran: pusat ({0}; {1}), radius {2} {3}</value></data>
+  <data name="PlanText" xml:space="preserve"><value>Teks: &quot;{0}&quot;</value></data>
+  <data name="PlanTextPlacement" xml:space="preserve"><value>Posisi ({0}; {1}), tinggi {2} {3}, rotasi {4} derajat</value></data>
+  <data name="PlanGridSize" xml:space="preserve"><value>Grid: {0} x {1} sel, ukuran sel {2} x {3} {4}</value></data>
+  <data name="PlanGridOrigin" xml:space="preserve"><value>Titik asal (kiri bawah): ({0}; {1})</value></data>
+  <data name="PlanGridLines" xml:space="preserve"><value>Jumlah garis: {0}</value></data>
+  <data name="PlanDimension" xml:space="preserve"><value>Dimensi: panjang {0} {2}, offset {1} {2}</value></data>
+  <data name="PlanDimensionPoints" xml:space="preserve"><value>Dari ({0}; {1}) ke ({2}; {3})</value></data>
+  <data name="PlanLayer" xml:space="preserve"><value>Layer: {0}</value></data>
+  <data name="PlanNewLayer" xml:space="preserve"><value>Layer &quot;{0}&quot; belum ada dan akan dibuat.</value></data>
   <data name="TabChat" xml:space="preserve"><value>Chat</value></data>
   <data name="TabForm" xml:space="preserve"><value>Form</value></data>
   <data name="FormTask" xml:space="preserve"><value>Tugas</value></data>

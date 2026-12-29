@@ -17,6 +17,19 @@ public static class ActionPlanKeys
     public const string VolumeBase = "PlanVolumeBase";
     public const string VolumeComparison = "PlanVolumeComparison";
     public const string VolumeName = "PlanVolumeName";
+    public const string Polyline = "PlanPolyline";
+    public const string PolylinePoints = "PlanPolylinePoints";
+    public const string PolylineArea = "PlanPolylineArea";
+    public const string Circle = "PlanCircle";
+    public const string Text = "PlanText";
+    public const string TextPlacement = "PlanTextPlacement";
+    public const string GridSize = "PlanGridSize";
+    public const string GridOrigin = "PlanGridOrigin";
+    public const string GridLines = "PlanGridLines";
+    public const string Dimension = "PlanDimension";
+    public const string DimensionPoints = "PlanDimensionPoints";
+    public const string Layer = "PlanLayer";
+    public const string NewLayer = "PlanNewLayer";
 }
 
 /// <summary>One line of a plan. Key is a resource key (starts with "Plan"); Args are already formatted (invariant) strings.</summary>
