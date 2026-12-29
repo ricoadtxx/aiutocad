@@ -127,6 +127,7 @@ public class SuiteTests
     [Theory]
     [InlineData("v02")]
     [InlineData("v03")]
+    [InlineData("v04")]
     public void Suite_names_only_product_tools_and_args_they_accept(string name)
     {
         var cases = Suite.Load(Path.Combine(AppContext.BaseDirectory, "suites", name + ".json"));
@@ -214,7 +215,7 @@ public class RunnerTests
         Assert.Equal(4, results.Count(r => r.Pass));
         Assert.Contains(results, r => r.Error?.StartsWith("ServerError", StringComparison.Ordinal) == true);
         Assert.Equal(SystemPrompt.Text, fake.Last!.Messages[0].Content);
-        Assert.Equal(11, fake.Last.Tools.Count); // ask_user + 4 query + 6 survey, same as the Host registry
+        Assert.Equal(16, fake.Last.Tools.Count); // ask_user + 4 query + 6 survey + 5 draw, same as the Host registry
         Assert.Equal(1 + 6, fake.All.Count); // one unscored warm-up, then 3 cases x 2 runs
         Assert.All(fake.All, r => Assert.Equal([ChatRole.System, ChatRole.User], r.Messages.Select(m => m.Role)));
         Assert.All(fake.All, r => Assert.Equal(SystemPrompt.Text, r.Messages[0].Content));

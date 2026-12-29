@@ -49,6 +49,26 @@ Temuan:
 5. Selisih satu kasus sekitar 0,7 poin dari total (1,1 poin di subset v01), jadi perbedaan kecil antar-run masih bisa karena variasi acak model.
 Perbaikan suite: kasus statistik, kontur, dan ekspor awalnya menggagalkan model yang membaca drawing dulu, padahal prompt sistem memintanya. Sekarang `args` hanya dinilai bila panggilan pertama adalah tool tujuan (`tools[0]`); tool baca lain yang terdaftar lulus tanpa cek `args`.
 
+## Suite v04: gambar 2D (2026-12-29)
+
+Kondisi sama dengan v03, daftar tool 16 (ditambah `draw_polyline`, `draw_circle`, `add_text`, `draw_grid`, `add_dimension`). Suite `v04`: 70 kasus (54 kasus v03 yang tidak berubah, 3 kasus `nodraw` yang menjadi kasus gambar, dan 13 kasus gambar/pick baru), 3 run per kasus (210 jawaban per model). Kasus dengan satuan tidak disebut hanya lulus bila model membaca satuan atau bertanya dulu.
+
+| Model | Lulus | Bahasa Indonesia | Bahasa Inggris | 54 kasus v03 yang tetap | 16 kasus gambar/pick | Latensi p50 | Latensi p90 |
+|---|---|---|---|---|---|---|---|
+| qwen3:30b | 97,1% (204/210) | 96,0% (144/150) | 100% (60/60) | 96,3% (156/162) | 100% (48/48) | 2,7 dtk | 4,9 dtk |
+| qwen3:14b | 96,2% (202/210) | 96,0% (144/150) | 96,7% (58/60) | 95,1% (154/162) | 100% (48/48) | 3,5 dtk | 11,8 dtk |
+
+Patokan regresi (AGENTS.md §10): angka 54 kasus tetap dibandingkan dengan kasus yang sama di laporan v03 (`results/2026-12-22-*-v03-r3.md`). Turun lebih dari 3 poin berarti router tool dimajukan ke v0.3 (`docs/plan/v0.3-gambar-2d.md`).
+
+Pada 54 kasus yang sama, laporan v03 memberi qwen3:30b 95,7% (155/162) dan qwen3:14b 95,1% (154/162); ketiga kasus `nodraw` yang diubah lulus semua di v03. Selisih v04: +0,6 poin dan 0 poin, jauh di bawah batas regresi 3 poin, jadi router tool tidak dimajukan.
+
+Temuan:
+
+1. **Kelima tool gambar dan `pick_in_drawing` dipilih dengan benar di semua run.** Argumen yang diperiksa (satuan, layer, radius, tinggi teks, jumlah dan jarak grid, `offset` positif untuk "di atas") cocok. Kasus tanpa satuan selalu dijawab dengan membaca satuan atau bertanya dulu; tidak ada model yang menebak satuan.
+2. **Semua kegagalan ada di kasus lama** dengan pola yang sama seperti v03: `ask-*` dan `area-id-04` dijawab dengan teks biasa atau `get_drawing_info`, `area-id-02` tanpa `object_type`, dan `vol-id-01/02` membaca drawing dulu (qwen3:30b). qwen3:14b sekali memanggil `create_tin_surface` langsung dengan nama surface sama dengan point group (`surf-id-03`); kartu konfirmasi tetap muncul sebelum ada yang ditulis.
+3. **Latensi p90 qwen3:14b naik** dari 6,4 dtk (v03) ke 11,8 dtk; kasus gambar sering 10-20 dtk. qwen3:30b tidak berubah berarti (p90 5,6 ke 4,9 dtk). Kemungkinan karena daftar tool lebih panjang (16) dan argumen gambar lebih banyak (asumsi, belum diukur terpisah). Dipantau di uji beta.
+4. Laporan: `results/2026-12-29-qwen3-30b-v04-r3.md`, `results/2026-12-29-qwen3-14b-v04-r3.md`.
+
 ## Keterbatasan
 
 - Hanya jawaban pertama yang dinilai. Percakapan berlangkah banyak (membaca hasil tool lalu menjawab) belum diukur.
