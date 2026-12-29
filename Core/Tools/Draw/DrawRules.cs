@@ -34,6 +34,18 @@ public static class DrawRules
             : $"The drawing's length unit is '{drawing}', not '{canonicalUnits}'. Nothing is converted: ask the user for coordinates in '{drawing}'.";
     }
 
+    /// <summary>Null when objects may be drawn on the layer; otherwise the message for the model.</summary>
+    public static string? LayerError(string name, bool locked, bool frozen, bool isCurrent)
+    {
+        if (!locked && !frozen)
+        {
+            return null;
+        }
+        var state = locked && frozen ? "locked and frozen" : locked ? "locked" : "frozen";
+        return $"{(isCurrent ? "The current layer" : "Layer")} '{name}' is {state}, so nothing was drawn. "
+            + "Ask the user whether to use another layer or to unlock/thaw it themselves.";
+    }
+
     public static ActionPlan PolylinePlan(DrawPolylineParams p, string units, string layer, bool newLayer)
     {
         var vertices = string.Join(", ", p.Points.Take(MaxPlanPoints).Select(v => $"({Num(v[0])}; {Num(v[1])})"));

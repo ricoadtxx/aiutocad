@@ -82,6 +82,16 @@ Host belum punya test otomatis di AutoCAD. Panel ini diuji lewat daftar langkah 
 | 69 | Di AutoCAD biasa (tanpa Civil 3D), buka tab Form dan coba "Ekspor titik CSV" serta "Ukur luas per layer". | Pesan bahwa Civil 3D tidak tersedia tampil; ukur luas tetap berjalan; tidak ada crash. | Belum diuji |
 | 70 | Kirim pesan panjang di Chat lalu pindah ke tab Form. Setelah selesai, jalankan tugas Form yang menampilkan kartu, lalu pindah ke tab Chat sebelum menjawab kartu. | Selama chat menjawab, Jalankan dan Muat ulang daftar nonaktif. Selama kartu form terbuka, tombol Kirim nonaktif. Keduanya aktif lagi setelah selesai. | Lulus |
 | 71 | Buka tab Form, lalu pindah ke drawing kedua (juga sekali saat kartu form masih terbuka). | Kartu terbuka ditutup tanpa menulis apa pun. Pilihan dikosongkan dan ada pesan untuk menekan Muat ulang daftar; daftar kemudian berisi data drawing kedua. | Lulus |
+| 72 | Di drawing bersatuan m, layer aktif `0`. Minta: "gambar polyline tertutup lewat (0,0), (10,0), (10,5), (0,5) satuan m". Tekan Jalankan. | Kartu menyebut 4 titik, panjang 30 m, luas 50 m2, layer `0`. Polyline tertutup muncul di koordinat itu. | Belum diuji |
+| 73 | Minta: "gambar lingkaran pusat (20,0) radius 3 m", lalu "tulis teks UJI di (0,8) tinggi 1 m rotasi 30". Tekan Jalankan pada tiap kartu. | Lingkaran radius 3 dan teks `UJI` miring 30 derajat (text style aktif) muncul di posisi yang diminta. | Belum diuji |
+| 74 | Minta: "gambar grid mulai (30,0), sel 5 x 2 m, 4 x 3 sel". Tekan Jalankan. | Kartu menyebut 9 garis. 5 garis vertikal dan 4 horizontal, dari (30,0) sampai (50,6). | Belum diuji |
+| 75 | Minta: "beri dimensi dari (0,0) ke (10,0), offset -2 m". Tekan Jalankan. | Dimensi aligned bernilai 10 di bawah garis ukur (kanan arah start ke end), dimension style aktif. | Belum diuji |
+| 76 | Minta: "gambar lingkaran pusat (0,0) radius 1 m di layer UJI-BARU". Tekan Jalankan, lalu ketik `U` sekali. | Kartu memperingatkan layer `UJI-BARU` akan dibuat. Layer dan lingkaran muncul; satu `U` menghapus keduanya. | Belum diuji |
+| 77 | Kunci layer `UJI-LUAS`, lalu minta menggambar di layer itu. Ulangi dengan layer itu sebagai layer aktif tanpa menyebut layer. Ulangi dengan layer beku. | Ditolak sebelum kartu konfirmasi dengan pesan layer terkunci/beku. Drawing tidak berubah. | Belum diuji |
+| 78 | Di drawing bersatuan m, minta: "gambar lingkaran pusat (0,0) radius 500 mm". | Ditolak sebelum kartu dengan penjelasan satuan drawing m; tidak ada konversi. Bila asisten bertanya ulang dalam m, itu benar. | Belum diuji |
+| 79 | Minta menggambar apa saja, lalu tekan Batal pada kartu. | Drawing tidak berubah, tidak ada layer baru, dan asisten tidak mengulang penulisan. | Belum diuji |
+| 80 | Minta grid, tekan Jalankan, lalu ketik `U` sekali. | Semua garis grid hilang dalam satu langkah undo. | Belum diuji |
+| 81 | Minta menggambar di layer baru; saat kartu terbuka buat layer itu secara manual lalu kunci. Tekan Jalankan. | Gagal dengan pesan layer terkunci; tidak ada objek yang ditulis. | Belum diuji |
 
 ## Catatan
 Catat versi Civil 3D, model Ollama, dan tanggal uji di bagian bawah file ini atau di log sesi.

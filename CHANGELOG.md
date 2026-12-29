@@ -3,6 +3,7 @@
 Perubahan yang terlihat pengguna dicatat di sini.
 
 ## [Unreleased]
+- AIUTOCAD kini bisa menggambar 2D: polyline, lingkaran, teks satu baris, grid garis, dan dimensi aligned. Koordinat memakai satuan drawing (satuan yang berbeda ditolak, tanpa konversi); layer yang belum ada dibuat, layer terkunci atau beku ditolak. Setiap gambar didahului kartu konfirmasi dan bisa dibatalkan dengan satu `U`. Preview grafis di drawing menyusul.
 
 ## [0.2.2]
 - Panel AIUTOCAD kini punya tab Form untuk mengekspor titik CSV, menghitung volume, mengukur luas per layer, dan membuat TIN surface: isi kolom lalu tekan Jalankan, dengan kartu konfirmasi dan undo yang sama seperti di chat. Form tetap jalan walau Ollama mati.

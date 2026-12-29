@@ -11,8 +11,8 @@ using CivilStyles = Autodesk.Civil.DatabaseServices.Styles;
 
 namespace Aiutocad.Tools.Survey;
 
-/// <summary>A writing tool after validation against the drawing: either a failure for the model, or the plan to confirm and the body to run in one transaction.</summary>
-public sealed record PreparedWrite(ToolResult? Failure, ActionPlan? Plan, Document? Doc, Func<Transaction, ToolResult>? Body);
+/// <summary>A writing tool after validation against the drawing: either a failure for the model, or the plan to confirm and the body to run in one transaction. Preview builds entities that are in no database; the caller disposes them.</summary>
+public sealed record PreparedWrite(ToolResult? Failure, ActionPlan? Plan, Document? Doc, Func<Transaction, ToolResult>? Body, Func<IReadOnlyList<Entity>>? Preview = null);
 
 /// <summary>Export: ConfirmPlan is set only when an existing file would be replaced. Write needs no drawing lock (it writes a file, not the drawing).</summary>
 public sealed record PreparedExport(ToolResult? Failure, ActionPlan? ConfirmPlan, Func<ToolResult>? Write);
