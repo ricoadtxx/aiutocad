@@ -40,3 +40,9 @@ Padanan istilah untuk teks UI. Terjemahan en di `Ui/Resources/Strings.en.resx` m
 | Muat ulang daftar | Reload lists | tombol Form; membaca ulang layer, surface, dan point group |
 | luas | area | luas objek tertutup atau surface |
 | galian / timbunan | cut / fill | netto = timbunan dikurangi galian |
+| polyline | polyline | istilah AutoCAD tidak diterjemahkan |
+| lingkaran | circle | objek lingkaran |
+| teks | text | teks satu baris di drawing |
+| grid | grid | garis kisi persegi; sel = satu kotak grid |
+| dimensi | dimension | dimensi sejajar (aligned); offset = jarak garis dimensi dari titik ukur |
+| layer | layer | istilah AutoCAD tidak diterjemahkan |
