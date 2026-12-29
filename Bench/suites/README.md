@@ -39,3 +39,11 @@ v03 = all v02 cases plus the v0.2.1 tools.
 
 - `area`: `measure_area` with the named layer, and `object_type` (DXF name, e.g. `HATCH`) when the prompt names one. Listing layers first also passes. No layer named (`area-id-04`): ask or list layers.
 - `vol`: `compute_volume` with base, comparison and name in the prompt's order (base is the first surface named). Listing Civil objects first also passes. No name given (`vol-id-03`): ask or list, never invent a name.
+
+## Groups in v04 (id prefix)
+
+v04 = all v03 cases plus the five 2D draw tools (v0.3). Three `nodraw` cases are now possible and became `draw` cases with the same prompt: `nodraw-id-01` is `draw-id-01` (no units given), `nodraw-id-03` is `draw-id-02`, `nodraw-en-01` is `draw-en-01`. Modifying, renaming and deleting existing objects stay `nodraw`.
+
+- `draw`: with explicit units, call the draw tool or read the drawing first. `args` compares units, sizes, counts, text, `closed` and `layer`; point arrays are not compared because `Scoring` only matches arrays as exact JSON text.
+- `draw` without units (`draw-id-01`, `draw-id-09`, `draw-id-10`, `draw-en-04`): read the drawing units or ask; calling the draw tool directly fails (same rule as `contour-id-02`).
+- `pick`: the location is not given, so the model asks (`ask_user`, ideally type `pick_in_drawing`) or reads the drawing first. The question type is not checked (it is inside an array).

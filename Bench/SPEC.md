@@ -1,7 +1,7 @@
 # Bench
 
 ## Tujuan
-Mengukur seberapa baik model Ollama lokal memilih tool dan mengisi parameter yang valid pada respons PERTAMA, persis seperti produk meminta: prompt sistem yang sama (`SystemPrompt.Text`), daftar tool yang sama (`ask_user` + `QueryTools.All` + `SurveyTools.All`, sama dengan registry Host), `num_ctx` dan `keep_alive` yang sama, `think` default model. Tool tidak dieksekusi, tanpa AutoCAD.
+Mengukur seberapa baik model Ollama lokal memilih tool dan mengisi parameter yang valid pada respons PERTAMA, persis seperti produk meminta: prompt sistem yang sama (`SystemPrompt.Text`), daftar tool yang sama (`ask_user` + `QueryTools.All` + `SurveyTools.All` + `DrawTools.All`, sama dengan registry Host), `num_ctx` dan `keep_alive` yang sama, `think` default model. Tool tidak dieksekusi, tanpa AutoCAD.
 
 ## CLI
 `dotnet run -c Release --project Bench -- --model <nama> --suite <nama> [--runs N]` (runs default 1). Argumen kurang atau salah: cetak usage, exit 2, tanpa menghubungi Ollama. Suite dibaca dari `suites/<nama>.json` (disalin ke folder output). Laporan: `docs/bench/results/<yyyy-MM-dd>-<model>-<suite>-r<runs>.md` (karakter selain huruf, angka, `.`, `_`, `-` diganti `-`); laporan lama tidak pernah ditimpa (akhiran `-2`, `-3`, ...), karena bisa jadi baseline regresi.
