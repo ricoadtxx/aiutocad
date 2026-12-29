@@ -68,5 +68,6 @@
   {"id": "draw-en-04", "lang": "en", "prompt": "Draw a polyline from 0,0 to 50,0 to 50,30.", "expect": {"tools": ["get_drawing_info", "ask_user"]}},
   {"id": "draw-id-10", "lang": "id", "prompt": "buat grid 6 x 3 sel dari titik 100,100 dengan jarak 5", "expect": {"tools": ["get_drawing_info", "ask_user"]}},
   {"id": "pick-id-01", "lang": "id", "prompt": "taruh teks JUDUL di tempat yang saya klik, tinggi 2 meter", "expect": {"tools": ["ask_user", "get_drawing_info"]}},
+  {"id": "draw-id-11", "lang": "id", "prompt": "gambar lingkaran pusat (0,0) radius 500 mm", "expect": {"tools": ["draw_circle", "get_drawing_info"], "args": {"radius": 500, "units": "mm"}}},
   {"id": "pick-en-01", "lang": "en", "prompt": "Draw a circle where I click.", "expect": {"tools": ["ask_user", "get_drawing_info"]}}
 ]

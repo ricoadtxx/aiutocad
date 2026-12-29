@@ -46,4 +46,5 @@ v04 = all v03 cases plus the five 2D draw tools (v0.3). Three `nodraw` cases are
 
 - `draw`: with explicit units, call the draw tool or read the drawing first. `args` compares units, sizes, counts, text, `closed` and `layer`; point arrays are not compared because `Scoring` only matches arrays as exact JSON text.
 - `draw` without units (`draw-id-01`, `draw-id-09`, `draw-id-10`, `draw-en-04`): read the drawing units or ask; calling the draw tool directly fails (same rule as `contour-id-02`).
+- `draw-id-11` (added 2026-12-30): a unit other than the usual one ("radius 500 mm") must be passed as written (`radius` 500, `units` "mm"), never converted by the model; reading the drawing units first also passes.
 - `pick`: the location is not given, so the model asks (`ask_user`, ideally type `pick_in_drawing`) or reads the drawing first. The question type is not checked (it is inside an array).

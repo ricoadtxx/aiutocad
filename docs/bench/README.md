@@ -69,6 +69,17 @@ Temuan:
 3. **Latensi p90 qwen3:14b naik** dari 6,4 dtk (v03) ke 11,8 dtk; kasus gambar sering 10-20 dtk. qwen3:30b tidak berubah berarti (p90 5,6 ke 4,9 dtk). Kemungkinan karena daftar tool lebih panjang (16) dan argumen gambar lebih banyak (asumsi, belum diukur terpisah). Dipantau di uji beta.
 4. Laporan: `results/2026-12-29-qwen3-30b-v04-r3.md`, `results/2026-12-29-qwen3-14b-v04-r3.md`.
 
+### Cek ulang setelah perbaikan satuan (2026-12-30)
+
+Uji manual baris 78 di Civil 3D menemukan model mengubah sendiri "radius 500 mm" menjadi 0,5 m di drawing meter. Deskripsi `units` dan parameter tool gambar kini meminta nilai diteruskan dengan satuan yang ditulis pengguna (tool yang menolak bila beda), dan prompt sistem memberi contoh "500 mm stays 500 with units mm". Kasus baru `draw-id-11` menguji hal itu; suite jadi 71 kasus (213 jawaban per model).
+
+| Model | Lulus | 54 kasus v03 yang tetap | 17 kasus gambar/pick | `draw-id-11` | Latensi p50 | Latensi p90 |
+|---|---|---|---|---|---|---|
+| qwen3:30b | 98,1% (209/213) | 97,5% (158/162) | 100% (51/51) | 3/3 | 2,5 dtk | 4,9 dtk |
+| qwen3:14b | 94,8% (202/213) | 95,1% (154/162) | 94,1% (48/51) | 3/3 | 3,5 dtk | 9,6 dtk |
+
+Kasus lama tidak turun (qwen3:30b +1,8 poin dari v03, qwen3:14b sama). Tiga kegagalan baru qwen3:14b di kasus gambar semuanya berhati-hati soal satuan: `ask_user` dengan argumen tidak valid, jawaban teks, dan konfirmasi satuan yang sebenarnya sudah disebut; tidak ada yang menulis atau menebak. Laporan: `results/2026-12-30-qwen3-30b-v04-r3.md`, `results/2026-12-30-qwen3-14b-v04-r3.md`.
+
 ## Keterbatasan
 
 - Hanya jawaban pertama yang dinilai. Percakapan berlangkah banyak (membaca hasil tool lalu menjawab) belum diukur.

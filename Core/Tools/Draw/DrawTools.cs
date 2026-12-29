@@ -3,8 +3,8 @@ namespace Aiutocad.Core.Tools.Draw;
 public static class DrawTools
 {
     private const string Common =
-        " Coordinates and sizes are in the drawing's length unit. \"units\" is required and must equal the drawing unit: nothing is converted, "
-        + "so call get_drawing_info and ask the user when unsure. \"layer\" is optional (empty = current layer; a missing layer is created). "
+        " Coordinates and sizes keep the unit the user wrote, given in \"units\" (required). Never convert values yourself: "
+        + "the tool refuses a unit that differs from the drawing unit, and then you ask the user. Call get_drawing_info and ask the user when the unit is unknown. \"layer\" is optional (empty = current layer; a missing layer is created). "
         + "This writes to the drawing: the user sees a confirmation card with a preview and may cancel. Never invent coordinates or sizes the user did not give; ask instead.";
 
     public static ToolDefinition DrawPolyline { get; } = ToolDefinition.Create<DrawPolylineParams>(
