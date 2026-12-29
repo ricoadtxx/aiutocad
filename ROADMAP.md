@@ -8,7 +8,8 @@ AIUTOCAD is built in milestones. A milestone is done when its exit criteria are 
 - **v0.1 and v0.1.1: built and released as private release candidates.** Still open: the beta tester run and the measured hardware minimum.
 - **v0.2.0: built, private release candidate `v0.2.0-rc.2` (2026-12-17).**
 - **v0.2.1: built, private release candidate `v0.2.1-rc.1` (2026-12-18).**
-- **v0.2.2: plain forms (Form tab) and the Civil 3D unit check, tested in Civil 3D 2025 (2026-12-29).** Next: v0.3.
+- **v0.2.2: plain forms (Form tab) and the Civil 3D unit check, tested in Civil 3D 2025 (2026-12-29).**
+- **v0.3.0: 2D drawing with preview and point picking, built (2026-12-29); manual test in Civil 3D pending.** Next: v0.4.
 - The LLM is a translator of intent, not a calculator. It picks a tool and fills its parameters. Our code validates, computes geometry, asks for confirmation, and writes inside one undoable transaction.
 - Open before any public release: write the AGPL section 7 permission text and check the Civil 3D EULA (ADR-005).
 
@@ -66,10 +67,11 @@ Exit criteria:
 ### v0.3 — 2D drawing with preview and confirmation
 Polyline, circle, text, grid and dimension tools. Every write tool shows a preview (transient graphics), asks for confirmation, runs on the main thread under a `DocumentLock`, and undoes in one step. `pick_in_drawing` lets the user choose points or objects instead of typing coordinates.
 
-To do:
-- [ ] Drawing tools: polyline, circle, text, grid, dimension.
-- [ ] Graphic preview in the drawing before the confirmation card.
-- [ ] `pick_in_drawing`: pick points or objects in the drawing from the question card.
+Delivered in v0.3.0:
+- [x] Drawing tools: polyline, circle, text, grid, dimension (coordinates in the drawing unit, nothing converted).
+- [x] Graphic preview in the drawing while the confirmation card is open.
+- [x] `pick_in_drawing`: pick a point in the drawing from the question card. Picking objects is moved to a later version.
+- [x] Benchmark v04: no regression on the earlier cases, so the router stays in v0.4.
 
 Exit criteria:
 - Every write tool has tests for parameter validation, preview, cancel and single-step undo.

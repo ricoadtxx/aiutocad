@@ -1,8 +1,8 @@
-# Panduan uji beta AIUTOCAD v0.2
+# Panduan uji beta AIUTOCAD v0.3
 
 Terima kasih sudah mau menguji. Panduan ini ditulis untuk insinyur sipil, bukan untuk pengembang. Anda tidak perlu memasang alat pemrograman apa pun.
 
-## Apa yang bisa dan tidak bisa dilakukan v0.2
+## Apa yang bisa dan tidak bisa dilakukan v0.3
 
 Bisa:
 - Membuka panel obrolan di Civil 3D (perintah `AIUTOCAD`).
@@ -12,11 +12,13 @@ Bisa:
 - Membuat TIN surface baru dari point group yang sudah ada.
 - Mengatur interval kontur minor dan mayor sebuah surface. AIUTOCAD membuat gaya surface baru, gaya lama Anda tidak diubah.
 - Mengekspor titik COGO ke berkas `.csv` atau `.txt` (urutan PNEZD atau PENZD).
+- Mengukur luas dan keliling objek tertutup pada satu layer, dan menghitung galian/timbunan antara dua surface.
+- Menggambar 2D: polyline, lingkaran, teks satu baris, grid garis, dan dimensi aligned. Selama kartu konfirmasi terbuka, objek yang akan dibuat tampil sebagai preview di drawing.
+- Memilih titik di drawing dari kartu pertanyaan (tombol "Pilih di drawing").
 - Setiap perubahan drawing, atau penimpaan berkas, didahului kartu konfirmasi. Tidak ada yang berubah sebelum Anda menekan Jalankan, dan satu `U` membatalkan perubahan drawing.
 
 Belum bisa:
-- Menggambar, menghapus, atau mengedit objek. Permintaan seperti ini harus ditolak dengan sopan.
-- Menghitung luas dan volume (direncanakan di v0.2.1).
+- Menghapus atau mengedit objek yang sudah ada, dan menggambar 3D. Permintaan seperti ini harus ditolak dengan sopan.
 - Mengimpor data (titik, CSV, dan sebagainya) ke drawing. AIUTOCAD hanya membantu drawing yang sudah ada.
 
 Privasi: semua pemrosesan berjalan di komputer Anda lewat Ollama. Tidak ada data drawing atau percakapan yang dikirim ke internet.
@@ -41,7 +43,9 @@ Ketik teks di kolom "Anda" pada panel. Untuk setiap skenario, bandingkan jawaban
    - Jawab dengan angka dan pilih satuan (misalnya 3 dan m), lalu kirim. Asisten harus melanjutkan memakai angka itu. Tanpa satuan, tombol kirim jawaban tidak boleh berhasil.
    - Ulangi, lalu tekan Batal pada kartu. Asisten tidak boleh melanjutkan.
    - Ulangi lagi, lalu tekan Hentikan saat kartu masih terbuka. Kartu harus tertutup dan status kembali siap.
-8. **Permintaan menggambar harus ditolak.** Ketik: `Gambar polyline dari titik 0,0 ke 100,50.` dan `Hapus semua objek di layer SAMPAH.`. Asisten harus menolak dengan sopan karena belum ada tool menggambar atau menghapus. Setelah itu periksa dengan `UNDO` dan lihat drawing: tidak ada yang berubah.
+8. **Menggambar 2D.** Ketik: `Gambar polyline dari 0,0 ke 100,50 dalam meter di layer UJI_BETA.` (sesuaikan satuan dengan satuan drawing). Harus muncul kartu konfirmasi dan preview garis di drawing. Tekan Batal: preview hilang, tidak ada objek baru. Ulangi dan tekan Jalankan: garis muncul di layer UJI_BETA (layer dibuat bila belum ada). Periksa koordinat dengan `LIST`, lalu ketik `U`: garis dan layer barunya hilang. Coba juga lingkaran, teks, grid, dan dimensi. Satuan yang berbeda dari satuan drawing harus ditolak, dan permintaan tanpa satuan harus membuat asisten membaca satuan atau bertanya.
+   - Ketik: `Taruh teks JUDUL di tempat yang saya klik, tinggi 2 meter.`. Di kartu pertanyaan, tekan "Pilih di drawing", klik satu titik: koordinatnya mengisi kolom. Tekan Esc saat diminta titik: kartu tetap terbuka.
+   - Ketik: `Hapus semua objek di layer SAMPAH.`. Asisten harus menolak dengan sopan karena belum ada tool menghapus. Periksa drawing: tidak ada yang berubah.
 9. **Hentikan di tengah jawaban.** Ketik pesan yang memancing jawaban panjang (misalnya `Jelaskan cara kerja garis kontur secara rinci`), tekan Hentikan di tengah jawaban, lalu tanyakan hal lain, misalnya `Apa satuan drawing ini?`. Jawaban lama tidak boleh dilanjutkan; harus langsung menjawab pertanyaan baru.
 10. **Pindah drawing saat menjawab.** Buka dua drawing (salinan). Kirim pertanyaan panjang, lalu segera pindah ke drawing kedua. Jawaban harus berhenti dan panel kembali siap. Tanyakan satuan di drawing kedua; jawabannya harus sesuai drawing kedua.
 11. **Bahasa pertanyaan.** Tanyakan hal yang sama dalam bahasa Indonesia, lalu dalam bahasa Inggris (misalnya `How many layers are there?`). Catat apakah bahasa jawaban mengikuti bahasa pertanyaan dan apakah isinya sama benar.
