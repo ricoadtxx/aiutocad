@@ -15,6 +15,17 @@ public class ActionPlanTests
         Assert.Empty(plan.Warnings);
     }
 
+    [Fact]
+    public void WithWarning_menambah_di_akhir_tanpa_mengubah_asal()
+    {
+        var plan = new ActionPlan("t", 2, [new PlanItem(ActionPlanKeys.FileName, ["a.csv"])], [new PlanItem(ActionPlanKeys.NewLayer, ["X"])]);
+        var warned = plan.WithWarning(new PlanItem(ActionPlanKeys.PreviewUnavailable, []));
+        Assert.Equal([ActionPlanKeys.NewLayer, ActionPlanKeys.PreviewUnavailable], warned.Warnings.Select(w => w.Key).ToArray());
+        Assert.Equal(("t", 2), (warned.Tool, warned.ObjectCount));
+        Assert.Same(plan.Facts, warned.Facts);
+        Assert.Single(plan.Warnings);
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("Plan")]

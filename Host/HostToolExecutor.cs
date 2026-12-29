@@ -92,7 +92,7 @@ internal sealed class HostToolExecutor : IToolExecutor
     private Task<ToolOutcome> Write(PreparedWrite prep, CancellationToken ct) =>
         prep.Failure is not null
             ? Task.FromResult<ToolOutcome>(new ToolOutcome.Completed(prep.Failure))
-            : RunWriteAsync(prep.Plan!, prep.Doc!, prep.Body!, ct);
+            : RunWriteAsync(prep, ct);
 
     // A file export touches no drawing object, so it takes no DocumentLock; the card appears only when an existing file would be replaced.
     private Task<ToolOutcome> Export(PreparedExport prep, CancellationToken ct) =>
@@ -102,19 +102,33 @@ internal sealed class HostToolExecutor : IToolExecutor
                 ? Task.FromResult<ToolOutcome>(new ToolOutcome.Completed(prep.Write!()))
                 : ConfirmThenAsync(prep.ConfirmPlan, prep.Write!, ct);
 
-    private Task<ToolOutcome> RunWriteAsync(ActionPlan plan, Document planned, Func<Transaction, ToolResult> body, CancellationToken ct) =>
-        ConfirmThenAsync(plan, () => WriteExecutor.Run(planned, body), ct);
-
-    private async Task<ToolOutcome> ConfirmThenAsync(ActionPlan plan, Func<ToolResult> run, CancellationToken ct)
+    private Task<ToolOutcome> RunWriteAsync(PreparedWrite prep, CancellationToken ct)
     {
-        if (Confirmation is null)
+        var plan = prep.Plan!;
+        DrawPreview? preview = null;
+        if (prep.Preview is not null)
         {
-            return new ToolOutcome.Completed(ToolResult.Failure([new ToolError("$", "Confirmation is not available; nothing was written. Tell the user.")]));
+            preview = DrawPreview.TryShow(prep.Doc!, prep.Preview);
+            if (preview is null)
+            {
+                plan = plan.WithWarning(new PlanItem(ActionPlanKeys.PreviewUnavailable, []));
+            }
         }
-        if (!await Confirmation.ConfirmAsync(plan, ct))
+        return ConfirmThenAsync(plan, () => WriteExecutor.Run(prep.Doc!, prep.Body!), ct, preview);
+    }
+
+    // The preview is removed on every way out of the card, and before run() so it never overlaps the real objects.
+    private async Task<ToolOutcome> ConfirmThenAsync(ActionPlan plan, Func<ToolResult> run, CancellationToken ct, IDisposable? preview = null)
+    {
+        bool confirmed;
+        using (preview)
         {
-            return new ToolOutcome.UserCancelled();
+            if (Confirmation is null)
+            {
+                return new ToolOutcome.Completed(ToolResult.Failure([new ToolError("$", "Confirmation is not available; nothing was written. Tell the user.")]));
+            }
+            confirmed = await Confirmation.ConfirmAsync(plan, ct);
         }
-        return new ToolOutcome.Completed(run());
+        return confirmed ? new ToolOutcome.Completed(run()) : new ToolOutcome.UserCancelled();
     }
 }

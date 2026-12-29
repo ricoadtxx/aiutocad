@@ -46,3 +46,4 @@ Padanan istilah untuk teks UI. Terjemahan en di `Ui/Resources/Strings.en.resx` m
 | grid | grid | garis kisi persegi; sel = satu kotak grid |
 | dimensi | dimension | dimensi sejajar (aligned); offset = jarak garis dimensi dari titik ukur |
 | layer | layer | istilah AutoCAD tidak diterjemahkan |
+| preview | preview | gambar sementara di drawing selama kartu konfirmasi terbuka; belum menjadi objek |

@@ -30,6 +30,7 @@ public static class ActionPlanKeys
     public const string DimensionPoints = "PlanDimensionPoints";
     public const string Layer = "PlanLayer";
     public const string NewLayer = "PlanNewLayer";
+    public const string PreviewUnavailable = "PlanPreviewUnavailable";
 }
 
 /// <summary>One line of a plan. Key is a resource key (starts with "Plan"); Args are already formatted (invariant) strings.</summary>
@@ -78,4 +79,7 @@ public sealed record ActionPlan
     public IReadOnlyList<PlanItem> Facts { get; }
 
     public IReadOnlyList<PlanItem> Warnings { get; }
+
+    /// <summary>A copy with one more warning, for what is only known after the tool prepared the plan.</summary>
+    public ActionPlan WithWarning(PlanItem warning) => new(Tool, ObjectCount, Facts, [.. Warnings, warning]);
 }
