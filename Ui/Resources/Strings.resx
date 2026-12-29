@@ -86,6 +86,7 @@
   <data name="PlanDimensionPoints" xml:space="preserve"><value>Dari ({0}; {1}) ke ({2}; {3})</value></data>
   <data name="PlanLayer" xml:space="preserve"><value>Layer: {0}</value></data>
   <data name="PlanNewLayer" xml:space="preserve"><value>Layer &quot;{0}&quot; belum ada dan akan dibuat.</value></data>
+  <data name="PlanPreviewUnavailable" xml:space="preserve"><value>Preview di drawing tidak tersedia. Periksa koordinat di kartu sebelum menjalankan.</value></data>
   <data name="TabChat" xml:space="preserve"><value>Chat</value></data>
   <data name="TabForm" xml:space="preserve"><value>Form</value></data>
   <data name="FormTask" xml:space="preserve"><value>Tugas</value></data>

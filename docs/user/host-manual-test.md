@@ -92,6 +92,11 @@ Host belum punya test otomatis di AutoCAD. Panel ini diuji lewat daftar langkah 
 | 79 | Minta menggambar apa saja, lalu tekan Batal pada kartu. | Drawing tidak berubah, tidak ada layer baru, dan asisten tidak mengulang penulisan. | Belum diuji |
 | 80 | Minta grid, tekan Jalankan, lalu ketik `U` sekali. | Semua garis grid hilang dalam satu langkah undo. | Belum diuji |
 | 81 | Minta menggambar di layer baru; saat kartu terbuka buat layer itu secara manual lalu kunci. Tekan Jalankan. | Gagal dengan pesan layer terkunci; tidak ada objek yang ditulis. | Belum diuji |
+| 82 | Minta berturut-turut: polyline, lingkaran, teks, grid, dan dimensi. Perhatikan drawing selama tiap kartu terbuka, lalu tekan Batal. | Preview tiap objek tampil di posisi yang sesuai kartu (termasuk teks dan dimensi) dan hilang setelah Batal. Drawing tidak berubah; `REGEN` tidak memunculkannya lagi. | Belum diuji |
+| 83 | Minta lingkaran, lihat preview, tekan Jalankan, lalu ketik `U` sekali. | Preview hilang, objek asli muncul di tempat yang sama. Setelah `U` tidak ada sisa gambar. | Belum diuji |
+| 84 | Saat kartu gambar terbuka, pindah ke drawing kedua, kembali ke drawing pertama, lalu jalankan `REGEN`. Ulangi beberapa kali. | Preview hilang, tidak ada sisa di kedua drawing, `REGEN` selesai dan Civil 3D tidak macet. Tidak ada yang ditulis. | Belum diuji |
+| 85 | Saat kartu gambar terbuka, tutup drawing itu (juga sekali saat hanya satu drawing terbuka). Lalu jalankan `REGEN` di drawing lain. | Drawing tertutup tanpa crash atau macet. Tidak ada sisa preview. | Belum diuji |
+| 86 | Saat kartu gambar terbuka, tekan Hentikan. Ulangi dengan menutup palet. | Preview hilang, drawing tidak berubah, `REGEN` aman. | Belum diuji |
 
 ## Catatan
 Catat versi Civil 3D, model Ollama, dan tanggal uji di bagian bawah file ini atau di log sesi.

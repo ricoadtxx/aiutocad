@@ -86,6 +86,7 @@
   <data name="PlanDimensionPoints" xml:space="preserve"><value>From ({0}; {1}) to ({2}; {3})</value></data>
   <data name="PlanLayer" xml:space="preserve"><value>Layer: {0}</value></data>
   <data name="PlanNewLayer" xml:space="preserve"><value>The layer &quot;{0}&quot; does not exist yet and will be created.</value></data>
+  <data name="PlanPreviewUnavailable" xml:space="preserve"><value>The preview in the drawing is not available. Check the coordinates on this card before running.</value></data>
   <data name="TabChat" xml:space="preserve"><value>Chat</value></data>
   <data name="TabForm" xml:space="preserve"><value>Form</value></data>
   <data name="FormTask" xml:space="preserve"><value>Task</value></data>
