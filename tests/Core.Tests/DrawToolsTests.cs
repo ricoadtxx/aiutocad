@@ -330,6 +330,25 @@ public class DrawToolsTests
         Assert.Equal(Math.Sign(offset), Math.Sign(cross));
     }
 
+    [Theory]
+    [InlineData(false, false, false, null)]
+    [InlineData(true, false, false, "Layer 'A' is locked,")]
+    [InlineData(false, true, false, "Layer 'A' is frozen,")]
+    [InlineData(true, true, false, "Layer 'A' is locked and frozen,")]
+    [InlineData(true, false, true, "The current layer 'A' is locked,")]
+    public void Layer_error_refuses_locked_or_frozen(bool locked, bool frozen, bool current, string? start)
+    {
+        var error = DrawRules.LayerError("A", locked, frozen, current);
+        if (start is null)
+        {
+            Assert.Null(error);
+        }
+        else
+        {
+            Assert.StartsWith(start, error);
+        }
+    }
+
     [Property]
     public void Results_never_contain_NaN_for_finite_input(double a, double b, double c)
     {

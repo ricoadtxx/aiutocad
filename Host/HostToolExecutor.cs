@@ -1,7 +1,9 @@
 using Aiutocad.Core.Tools;
+using Aiutocad.Core.Tools.Draw;
 using Aiutocad.Core.Tools.Query;
 using Aiutocad.Core.Tools.Survey;
 using Aiutocad.Llm;
+using Aiutocad.Tools.Draw;
 using Aiutocad.Tools.Query;
 using Aiutocad.Tools.Survey;
 using Autodesk.AutoCAD.ApplicationServices;
@@ -33,6 +35,26 @@ internal sealed class HostToolExecutor : IToolExecutor
         if (tool == SurveyTools.ExportPointsCsv && parameters is ExportPointsCsvParams export)
         {
             return Export(SurveyRunner.PrepareExport(export), ct);
+        }
+        if (tool == DrawTools.DrawPolyline && parameters is DrawPolylineParams polyline)
+        {
+            return Write(DrawRunner.PreparePolyline(polyline), ct);
+        }
+        if (tool == DrawTools.DrawCircle && parameters is DrawCircleParams circle)
+        {
+            return Write(DrawRunner.PrepareCircle(circle), ct);
+        }
+        if (tool == DrawTools.AddText && parameters is AddTextParams text)
+        {
+            return Write(DrawRunner.PrepareText(text), ct);
+        }
+        if (tool == DrawTools.DrawGrid && parameters is DrawGridParams grid)
+        {
+            return Write(DrawRunner.PrepareGrid(grid), ct);
+        }
+        if (tool == DrawTools.AddDimension && parameters is AddDimensionParams dimension)
+        {
+            return Write(DrawRunner.PrepareDimension(dimension), ct);
         }
         ToolResult result;
         if (tool == QueryTools.GetDrawingInfo)

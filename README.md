@@ -21,6 +21,7 @@ A chat assistant inside AutoCAD and Civil 3D that runs on a local AI model. You 
   - `set_contour_interval`: minor and major contour interval of a surface. The unit is required and must be the drawing's unit; nothing is converted. Major must be a whole multiple of minor. AIUTOCAD creates a new surface style named `AIUTOCAD <surface> <minor>-<major> <unit>` from the current style and assigns it; your existing styles are never edited.
   - `export_points_csv`: COGO points (all, or one point group) to a `.csv` or `.txt` file, in PNEZD or PENZD order. Every line starts with the point number; PENZD gives X, Y, Z order. The drawing is not changed. An existing file is replaced only if you say so.
   - `compute_volume` (v0.2.1): cut, fill and net volume between a base and a comparison surface, through a new TIN volume surface (net = fill - cut, as Civil 3D reports it). It is refused before the confirmation card when the two surfaces do not overlap in plan (the message shows their extents) or when a surface is out of date. AIUTOCAD never rebuilds your surfaces; note that a surface keeps the data it was built from, so moving or redrawing its source objects does not change it until you add them again and rebuild.
+- **2D drawing (v0.3, not released yet).** `draw_polyline`, `draw_circle`, `add_text`, `draw_grid` and `add_dimension`, with coordinates in the drawing's unit (nothing is converted). A missing layer is created; a locked or frozen layer is refused.
 - **Confirm before change.** Every action that changes the drawing, or replaces a file, first shows a confirmation card: what will happen, how many objects, and any warnings. Nothing changes until you press **Run**; **Cancel** stops it. A drawing change is one step, so one `U` undoes it.
 - **Questions back to you.** When a request is unclear, the assistant shows a question card instead of guessing: single choice, multiple choice, a number (metric units, comma or dot as the decimal separator), free text, or yes/no. At most 4 questions per card. You can always type your own answer or cancel.
 - **Install as a bundle.** A zip with `install.ps1` / `uninstall.ps1` puts the plugin in the `ApplicationPlugins` folder so Civil 3D 2025 / 2026 loads it at startup. See [docs/user/INSTALL.md](docs/user/INSTALL.md).
@@ -28,7 +29,7 @@ A chat assistant inside AutoCAD and Civil 3D that runs on a local AI model. You 
 
 Example requests: "berapa jumlah objek per layer?", "buat surface TIN bernama EG dari point group TOPO", "set the contour interval of surface EG to 1 m minor and 5 m major", "ekspor semua titik ke C:\data\titik.csv dengan urutan x,y,z", "ukur luas layer KAVLING", "hitung volume antara EG dan FG, simpan sebagai VOL-1".
 
-**Not yet:** drawing or editing objects, importing data, a graphic preview, and picking objects in the drawing from a question card.
+**Not yet:** editing or deleting existing objects, importing data, a graphic preview, and picking objects in the drawing from a question card.
 
 ## Model benchmark
 
