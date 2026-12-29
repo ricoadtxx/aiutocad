@@ -2,7 +2,7 @@
 
 A chat assistant inside AutoCAD and Civil 3D that runs on a local AI model. You describe what you want in plain language; the plugin picks a safe, predefined tool, asks you about anything unclear, shows a preview, and only then changes your drawing.
 
-> **Status: v0.2.1 is in beta (private release candidate).** It reads your drawing, and since v0.2 it can build TIN surfaces, set contour intervals, export points, measure areas and calculate volumes. Every change to the drawing waits for your confirmation. See the [roadmap](ROADMAP.md).
+> **Status: v0.2.2 is in beta (private release candidate).** It reads your drawing, and since v0.2 it can build TIN surfaces, set contour intervals, export points, measure areas and calculate volumes, from the chat or from plain forms. Every change to the drawing waits for your confirmation. See the [roadmap](ROADMAP.md).
 
 ## What it can do
 
