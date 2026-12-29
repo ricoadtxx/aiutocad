@@ -24,11 +24,14 @@ public sealed class AskUserCardViewModel : INotifyPropertyChanged
     private AskCardState _state = AskCardState.Open;
     private string _errorText = "";
 
-    public AskUserCardViewModel(AskUserParams parameters, Texts texts)
+    // Never disposed: no timer or wait handle is used, and a late pick may still hold the token.
+    private readonly CancellationTokenSource _closed = new();
+
+    public AskUserCardViewModel(AskUserParams parameters, Texts texts, IPointPicker? picker = null)
     {
         _params = parameters;
         Texts = texts;
-        Questions = [.. parameters.Questions.Select(q => Make(q, texts))];
+        Questions = [.. parameters.Questions.Select(q => Make(q, texts, picker, _closed.Token))];
         foreach (var f in Questions)
         {
             f.Modified += OnFieldModified;
@@ -59,6 +62,10 @@ public sealed class AskUserCardViewModel : INotifyPropertyChanged
             foreach (var f in Questions)
             {
                 f.IsReadOnly = value != AskCardState.Open;
+            }
+            if (value != AskCardState.Open)
+            {
+                _closed.Cancel();
             }
             Raise(nameof(State));
             Raise(nameof(IsOpen));
@@ -101,8 +108,9 @@ public sealed class AskUserCardViewModel : INotifyPropertyChanged
         }
     }
 
-    private static AskFieldViewModel Make(Question q, Texts texts) => q.Type switch
+    private static AskFieldViewModel Make(Question q, Texts texts, IPointPicker? picker, CancellationToken closed) => q.Type switch
     {
+        QuestionType.PickInDrawing => new PointFieldViewModel(q, texts, picker, closed),
         QuestionType.Choice => new ChoiceFieldViewModel(q, texts),
         QuestionType.MultiChoice => new MultiChoiceFieldViewModel(q, texts),
         QuestionType.Number => new NumberFieldViewModel(q, texts),

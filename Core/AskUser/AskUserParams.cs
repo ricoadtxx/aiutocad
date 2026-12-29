@@ -11,12 +11,13 @@ public enum QuestionType
     Number,
     Text,
     Confirm,
+    PickInDrawing,
 }
 
 public sealed record Question(
     [property: Description("Short unique id, lowercase letters, digits and underscore, starting with a letter (e.g. wall_height).")] string Id,
     [property: Description("The question shown to the user, in the user's language.")] string Prompt,
-    [property: Description("Answer type: choice (pick one), multi_choice (pick several), number, text, confirm (yes/no).")] QuestionType Type,
+    [property: Description("Answer type: choice (pick one), multi_choice (pick several), number, text, confirm (yes/no), pick_in_drawing (one point [x, y] in drawing units, WCS, picked or typed).")] QuestionType Type,
     [property: Description("For choice and multi_choice only: 2 to 8 distinct suggestions. They are only suggestions; the user may type another answer.")] IReadOnlyList<string>? Options = null,
     [property: Description("For number only, required. Physical quantity (length, elevation, area, volume, angle) or dimensionless (counts, ratios, factors). The user must give an explicit metric unit for physical quantities.")] Quantity? Quantity = null,
     [property: Description("For number only: require a whole number. Only valid with quantity dimensionless.")] bool Integer = false,

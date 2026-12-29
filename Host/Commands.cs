@@ -78,7 +78,7 @@ public sealed class Commands
         }
         var executor = new HostToolExecutor();
         var busy = new BusyState();
-        var vm = new ChatViewModel(llm, tools, executor, new SettingsStore(SettingsStore.DefaultPath), TimeProvider.System, busy);
+        var vm = new ChatViewModel(llm, tools, executor, new SettingsStore(SettingsStore.DefaultPath), TimeProvider.System, busy, new PointPicker());
         executor.Confirmation = vm;
         // The form has its own executor so its confirmation card appears in the Form tab.
         var formExecutor = new HostToolExecutor();

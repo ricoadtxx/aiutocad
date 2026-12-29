@@ -24,6 +24,7 @@ public sealed class ChatViewModel : INotifyPropertyChanged, IUserConfirmation
     private readonly SettingsStore _store;
     private readonly TimeProvider _time;
     private readonly BusyState _busy;
+    private readonly IPointPicker? _picker;
     private readonly List<ChatMessage> _history = [new(ChatRole.System, SystemPrompt.Text)];
     private AppSettings _settings;
     private ChatStatus _status = ChatStatus.Checking;
@@ -37,7 +38,7 @@ public sealed class ChatViewModel : INotifyPropertyChanged, IUserConfirmation
     private ChatItem? _assistant;
     private long _lastFlush;
 
-    public ChatViewModel(ILlmProvider llm, ToolRegistry tools, IToolExecutor executor, SettingsStore store, TimeProvider time, BusyState? busy = null)
+    public ChatViewModel(ILlmProvider llm, ToolRegistry tools, IToolExecutor executor, SettingsStore store, TimeProvider time, BusyState? busy = null, IPointPicker? picker = null)
     {
         _llm = llm;
         _tools = tools;
@@ -45,6 +46,7 @@ public sealed class ChatViewModel : INotifyPropertyChanged, IUserConfirmation
         _store = store;
         _time = time;
         _busy = busy ?? new BusyState();
+        _picker = picker;
         _settings = store.Load();
         Texts = new Texts(CultureInfo.GetCultureInfo(_settings.Language));
         LanguageOptions = [new("id", Texts["LanguageId"]), new("en", Texts["LanguageEn"])];
@@ -305,7 +307,7 @@ public sealed class ChatViewModel : INotifyPropertyChanged, IUserConfirmation
     /// <summary>Shows the card and waits for it; no lock, no timeout (ADR-008). Stop closes the card and throws.</summary>
     private async Task<ToolOutcome> AskAsync(AskUserParams parameters, CancellationToken ct)
     {
-        var card = new AskUserCardViewModel(parameters, Texts);
+        var card = new AskUserCardViewModel(parameters, Texts, _picker);
         Flush();
         _assistant = null;
         Messages.Add(new ChatItem(MessageKind.Ask, "", card));

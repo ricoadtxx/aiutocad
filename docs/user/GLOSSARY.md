@@ -25,6 +25,7 @@ Padanan istilah untuk teks UI. Terjemahan en di `Ui/Resources/Strings.en.resx` m
 | Batal | Cancel | tombol kartu; membatalkan pertanyaan |
 | Jalankan | Run | tombol kartu konfirmasi; menjalankan aksi yang direncanakan |
 | kartu konfirmasi | confirmation card | kartu rencana aksi sebelum menulis ke drawing |
+| Pilih di drawing | Pick in drawing | tombol kartu; menunjuk titik di drawing |
 | Lainnya | Other | isian ketik sendiri pada pilihan |
 | Ya / Tidak | Yes / No | pertanyaan konfirmasi |
 | satuan | unit | satuan ukur angka (m, ha, deg, ...) |

@@ -50,6 +50,14 @@
   <data name="AskOutOfRangeMin" xml:space="preserve"><value>Must be at least {0}.</value></data>
   <data name="AskOutOfRangeMax" xml:space="preserve"><value>Must be at most {0}.</value></data>
   <data name="AskInvalid" xml:space="preserve"><value>The answers are not valid yet. Check the fields and try again.</value></data>
+  <data name="AskPointLabel" xml:space="preserve"><value>Coordinates x, y (dot as decimal separator)</value></data>
+  <data name="AskPick" xml:space="preserve"><value>Pick in drawing</value></data>
+  <data name="AskPointInvalid" xml:space="preserve"><value>Type two numbers, e.g. 100.5, 200 (dot as decimal; put a space after the comma).</value></data>
+  <data name="AskPointOutOfRange" xml:space="preserve"><value>Coordinates must be between -{0} and {0}.</value></data>
+  <data name="AskPickCancelled" xml:space="preserve"><value>Point picking cancelled.</value></data>
+  <data name="AskPickNoDocument" xml:space="preserve"><value>No drawing is open.</value></data>
+  <data name="AskPickBusy" xml:space="preserve"><value>Still waiting for a point. Finish it or press Esc in the drawing first.</value></data>
+  <data name="AskPickFailed" xml:space="preserve"><value>Could not pick a point. Type the coordinates.</value></data>
   <data name="AskStateAnswered" xml:space="preserve"><value>Answered.</value></data>
   <data name="AskStateCancelled" xml:space="preserve"><value>Cancelled.</value></data>
   <data name="AskStateStopped" xml:space="preserve"><value>Stopped.</value></data>

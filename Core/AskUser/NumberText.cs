@@ -35,6 +35,37 @@ public static partial class NumberText
     private static partial Regex Plain();
 }
 
+/// <summary>Typed point "x, y" or "x y". The decimal separator is '.' only, because ',' separates x from y.</summary>
+public static partial class PointText
+{
+    public static bool TryParse(string? text, out PointAnswer answer)
+    {
+        answer = new PointAnswer(0, 0);
+        // A comma needs a space after it: "1,5" could be the decimal 1.5, so it is rejected, not guessed.
+        var m = Pair().Match(text?.Trim() ?? "");
+        if (!m.Success)
+        {
+            return false;
+        }
+        var x = double.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture);
+        var y = double.Parse(m.Groups[2].Value, CultureInfo.InvariantCulture);
+        // Hundreds of digits overflow to infinity instead of throwing.
+        if (!double.IsFinite(x) || !double.IsFinite(y))
+        {
+            return false;
+        }
+        answer = new PointAnswer(x, y);
+        return true;
+    }
+
+    /// <summary>8 decimals (no exponent form): far below <see cref="Geometry.Tolerance.Length"/> in any drawing unit.</summary>
+    public static string Format(double x, double y) =>
+        string.Create(CultureInfo.InvariantCulture, $"{x:0.########}, {y:0.########}");
+
+    [GeneratedRegex(@"^([+-]?[0-9]+(?:\.[0-9]+)?)(?:\s*,\s+|\s+)([+-]?[0-9]+(?:\.[0-9]+)?)\z", RegexOptions.CultureInvariant)]
+    private static partial Regex Pair();
+}
+
 /// <summary>Typed answer such as "2,5 m" or "30°": splits number and unit, applies the unit rules.</summary>
 public static class QuantityText
 {

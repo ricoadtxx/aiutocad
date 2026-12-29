@@ -316,6 +316,100 @@ public class AskUserCardTests
         Assert.Equal(En["AskStateStopped"], card.StateText);
     }
 
+    // --- pick_in_drawing ---
+
+    private sealed class FakePicker : IPointPicker
+    {
+        public TaskCompletionSource<PickResult> Next { get; set; } = new();
+
+        public CancellationToken Token { get; private set; }
+
+        public Task<PickResult> PickPointAsync(string prompt, CancellationToken ct)
+        {
+            Token = ct;
+            return Next.Task;
+        }
+    }
+
+    private static (AskUserCardViewModel card, PointFieldViewModel field) PointCard(IPointPicker? picker)
+    {
+        var card = new AskUserCardViewModel(new AskUserParams([new Question("p", "Where?", QuestionType.PickInDrawing)]), En, picker);
+        return (card, (PointFieldViewModel)card.Questions[0]);
+    }
+
+    [Fact]
+    public void Pick_mengisi_isian_tanpa_mengirim()
+    {
+        var picker = new FakePicker();
+        var (card, f) = PointCard(picker);
+        f.Text = "1, 2";
+        f.PickCommand.Execute(null);
+        Assert.False(f.PickCommand.CanExecute(null)); // one pick at a time
+        Assert.False(card.SubmitCommand.CanExecute(null)); // no answer while the drawing still waits for a point
+        picker.Next.SetResult(new PickResult.Point(100.5, -2));
+        Assert.Equal("100.5, -2", f.Text);
+        Assert.True(f.PickCommand.CanExecute(null));
+        Assert.Equal(AskCardState.Open, card.State);
+        Assert.False(card.Completion.IsCompleted);
+        Assert.True(card.SubmitCommand.CanExecute(null));
+    }
+
+    [Theory]
+    [InlineData(null, "AskPickCancelled")]
+    [InlineData(PickFailure.NoDocument, "AskPickNoDocument")]
+    [InlineData(PickFailure.Busy, "AskPickBusy")]
+    [InlineData(PickFailure.Error, "AskPickFailed")]
+    public void Pick_batal_atau_gagal_kartu_tetap_terbuka(PickFailure? failure, string key)
+    {
+        var picker = new FakePicker();
+        var (card, f) = PointCard(picker);
+        f.Text = "1, 2";
+        f.PickCommand.Execute(null);
+        picker.Next.SetResult(failure is { } r ? new PickResult.Failed(r) : new PickResult.Cancelled());
+        Assert.Equal("1, 2", f.Text);
+        Assert.Equal(En[key], f.StatusText);
+        Assert.Equal(AskCardState.Open, card.State);
+        Assert.True(f.PickCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public void Pick_hasil_terlambat_setelah_Stop_diabaikan()
+    {
+        var picker = new FakePicker();
+        var (card, f) = PointCard(picker);
+        f.PickCommand.Execute(null);
+        card.Stop();
+        Assert.True(picker.Token.IsCancellationRequested);
+        picker.Next.SetResult(new PickResult.Point(1, 2));
+        Assert.Equal("", f.Text);
+        Assert.Equal("", f.StatusText);
+        Assert.Equal("", f.ErrorText);
+        Assert.False(f.PickCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public void Pick_tanpa_picker_tombol_tersembunyi()
+    {
+        var (_, f) = PointCard(null);
+        Assert.False(f.CanPick);
+        Assert.False(f.PickCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public async Task Koordinat_ketikan_divalidasi_dan_dikirim()
+    {
+        var (card, f) = PointCard(null);
+        f.Text = "1,5";
+        Assert.Equal(En["AskPointInvalid"], f.ErrorText);
+        f.Text = "20000000 0";
+        Assert.Equal(En.Format("AskPointOutOfRange", "10000000"), f.ErrorText);
+        Assert.False(card.SubmitCommand.CanExecute(null));
+        f.Text = "1.5 2";
+        card.SubmitCommand.Execute(null);
+        var done = (ToolOutcome.Completed)await card.Completion;
+        Assert.Equal("""{"answers":{"p":[1.5,2]}}""", done.Result.Data!.ToJsonString());
+    }
+
     // --- ChatViewModel integration ---
 
     private const string AskCall = """{"questions":[{"id":"h","prompt":"Height?","type":"number","quantity":"length"}]}""";
