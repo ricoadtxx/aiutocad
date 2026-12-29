@@ -3,6 +3,7 @@
 Perubahan yang terlihat pengguna dicatat di sini.
 
 ## [Unreleased]
+- Saat AIUTOCAD butuh lokasi, kartu pertanyaan kini punya tombol "Pilih di drawing": klik titik di drawing (koordinat WCS, mengikuti UCS yang sedang aktif) atau ketik sendiri `x, y`. Esc membatalkan pemilihan tanpa menutup kartu.
 - AIUTOCAD kini bisa menggambar 2D: polyline, lingkaran, teks satu baris, grid garis, dan dimensi aligned. Koordinat memakai satuan drawing (satuan yang berbeda ditolak, tanpa konversi); layer yang belum ada dibuat, layer terkunci atau beku ditolak. Setiap gambar didahului kartu konfirmasi dan bisa dibatalkan dengan satu `U`. Selama kartu terbuka, preview grafis objek yang akan dibuat tampil di drawing; preview hilang saat Anda menekan Jalankan, Batal, atau Hentikan, dan saat berpindah drawing.
 
 ## [0.2.2]

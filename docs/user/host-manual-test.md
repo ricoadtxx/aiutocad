@@ -97,6 +97,14 @@ Host belum punya test otomatis di AutoCAD. Panel ini diuji lewat daftar langkah 
 | 84 | Saat kartu gambar terbuka, pindah ke drawing kedua, kembali ke drawing pertama, lalu jalankan `REGEN`. Ulangi beberapa kali. | Preview hilang, tidak ada sisa di kedua drawing, `REGEN` selesai dan Civil 3D tidak macet. Tidak ada yang ditulis. | Belum diuji |
 | 85 | Saat kartu gambar terbuka, tutup drawing itu (juga sekali saat hanya satu drawing terbuka). Lalu jalankan `REGEN` di drawing lain. | Drawing tertutup tanpa crash atau macet. Tidak ada sisa preview. | Belum diuji |
 | 86 | Saat kartu gambar terbuka, tekan Hentikan. Ulangi dengan menutup palet. | Preview hilang, drawing tidak berubah, `REGEN` aman. | Belum diuji |
+| 87 | Minta, mis., "gambar lingkaran radius 2 m, titik pusatnya saya tunjuk". Di kartu, tekan Pilih di drawing lalu klik satu titik (coba juga dengan osnap). | Fokus pindah ke drawing, prompt muncul di command line; setelah klik, isian terisi `x, y` dan belum terkirim. Setelah Kirim jawaban dan Jalankan, pusat lingkaran tepat di titik itu. | Belum diuji |
+| 88 | Tekan Pilih di drawing lalu tekan Esc. | Kartu tetap terbuka, isian tidak berubah, muncul "Pemilihan titik dibatalkan."; tombol aktif lagi. | Belum diuji |
+| 89 | Tanpa memilih, ketik koordinat sendiri di kartu (`100.5, 200`; coba juga `1,5`). | Koordinat benar terkirim; `1,5` ditolak dengan pesan. | Belum diuji |
+| 90 | Putar dan geser UCS (`UCS`), lalu pilih titik dari kartu. Bandingkan dengan `ID` setelah `UCS` World. | Isian berisi koordinat WCS, bukan UCS; objek tergambar di titik yang diklik. | Belum diuji |
+| 91 | Saat menunggu titik, pindah ke drawing lain. | Giliran dihentikan, tidak ada crash; klik yang menyusul tidak mengisi kartu. Kartu baru bisa memilih titik setelah prompt lama selesai (Esc). | Belum diuji |
+| 92 | Saat menunggu titik, pan dan zoom (roda tengah, `'ZOOM`). | Pemilihan tetap berjalan dan titik yang benar diterima. | Belum diuji |
+| 93 | Saat menunggu titik, tekan Hentikan di panel, lalu klik atau Esc di drawing. | Kartu Dihentikan, isian tidak berubah, tidak ada crash. | Belum diuji |
+| 94 | Saat menunggu titik, ketik koordinat di kartu, Kirim jawaban, lalu Jalankan pada kartu konfirmasi. | Tidak crash atau macet: penulisan berhasil atau gagal dengan pesan jelas. Catat yang terjadi. | Belum diuji |
 
 ## Catatan
 Catat versi Civil 3D, model Ollama, dan tanggal uji di bagian bawah file ini atau di log sesi.

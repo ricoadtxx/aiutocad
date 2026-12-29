@@ -50,6 +50,14 @@
   <data name="AskOutOfRangeMin" xml:space="preserve"><value>Minimal {0}.</value></data>
   <data name="AskOutOfRangeMax" xml:space="preserve"><value>Maksimal {0}.</value></data>
   <data name="AskInvalid" xml:space="preserve"><value>Jawaban belum valid. Periksa isian, lalu coba lagi.</value></data>
+  <data name="AskPointLabel" xml:space="preserve"><value>Koordinat x, y (titik sebagai desimal)</value></data>
+  <data name="AskPick" xml:space="preserve"><value>Pilih di drawing</value></data>
+  <data name="AskPointInvalid" xml:space="preserve"><value>Ketik dua angka, mis. 100.5, 200 (titik desimal; beri spasi setelah koma).</value></data>
+  <data name="AskPointOutOfRange" xml:space="preserve"><value>Koordinat harus dalam rentang -{0} sampai {0}.</value></data>
+  <data name="AskPickCancelled" xml:space="preserve"><value>Pemilihan titik dibatalkan.</value></data>
+  <data name="AskPickNoDocument" xml:space="preserve"><value>Tidak ada drawing yang terbuka.</value></data>
+  <data name="AskPickBusy" xml:space="preserve"><value>Masih menunggu titik. Selesaikan atau tekan Esc di drawing dulu.</value></data>
+  <data name="AskPickFailed" xml:space="preserve"><value>Titik tidak dapat dipilih. Ketik koordinatnya.</value></data>
   <data name="AskStateAnswered" xml:space="preserve"><value>Sudah dijawab.</value></data>
   <data name="AskStateCancelled" xml:space="preserve"><value>Dibatalkan.</value></data>
   <data name="AskStateStopped" xml:space="preserve"><value>Dihentikan.</value></data>

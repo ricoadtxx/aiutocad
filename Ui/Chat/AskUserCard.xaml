@@ -74,6 +74,20 @@
         </StackPanel>
     </DataTemplate>
 
+    <DataTemplate DataType="{x:Type chat:PointFieldViewModel}">
+        <StackPanel Margin="0,6">
+            <TextBlock Style="{StaticResource AskPrompt}" Text="{Binding Prompt}"/>
+            <TextBlock Text="{Binding Texts[AskPointLabel]}" TextWrapping="Wrap"/>
+            <TextBox Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" IsReadOnly="{Binding IsReadOnly}"
+                     AutomationProperties.Name="{Binding Prompt}"/>
+            <Button HorizontalAlignment="Left" Margin="0,4,0,0" Padding="12,3" Command="{Binding PickCommand}"
+                    Visibility="{Binding CanPick, Converter={StaticResource BoolToVisibility}}"
+                    Content="{Binding Texts[AskPick]}" AutomationProperties.Name="{Binding Texts[AskPick]}"/>
+            <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" Foreground="{DynamicResource Aiu.MutedForeground}"/>
+            <TextBlock Style="{StaticResource AskError}" Text="{Binding ErrorText}"/>
+        </StackPanel>
+    </DataTemplate>
+
     <DataTemplate DataType="{x:Type chat:TextFieldViewModel}">
         <StackPanel Margin="0,6">
             <TextBlock Style="{StaticResource AskPrompt}" Text="{Binding Prompt}"/>

@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using Aiutocad.Core.Tools;
+using Aiutocad.Core.Tools.Draw;
 
 namespace Aiutocad.Core.AskUser;
 
@@ -20,6 +21,9 @@ public sealed record NumberAnswer(double Value, string? Unit) : Answer;
 public sealed record TextAnswer(string Value) : Answer;
 
 public sealed record ConfirmAnswer(bool Value) : Answer;
+
+/// <summary>2D point in drawing units (WCS).</summary>
+public sealed record PointAnswer(double X, double Y) : Answer;
 
 public static class AskUserAnswers
 {
@@ -82,12 +86,21 @@ public static class AskUserAnswers
                 return string.IsNullOrWhiteSpace(t.Value) ? "Answer must not be blank." : null;
             case (QuestionType.Confirm, ConfirmAnswer):
                 return null;
+            case (QuestionType.PickInDrawing, PointAnswer pt):
+                return PointError(pt);
             case (QuestionType.Number, NumberAnswer n):
                 return CheckNumber(q, n);
             default:
                 return $"Answer kind does not match question type '{q.Type}'.";
         }
     }
+
+    /// <summary>Null when both coordinates are usable.</summary>
+    public static string? PointError(PointAnswer p) =>
+        double.IsFinite(p.X) && double.IsFinite(p.Y)
+        && Math.Abs(p.X) <= DrawRules.MaxCoordinate && Math.Abs(p.Y) <= DrawRules.MaxCoordinate
+            ? null
+            : $"Point coordinates must be finite and within +/-{DrawRules.MaxCoordinate}.";
 
     private static string? CheckNumber(Question q, NumberAnswer n)
     {
@@ -136,6 +149,7 @@ public static class AskUserAnswers
                 ConfirmAnswer b => JsonValue.Create(b.Value),
                 MultiChoiceAnswer m => new JsonArray(m.Values.Select(x => (JsonNode?)JsonValue.Create(x)).ToArray()),
                 NumberAnswer n => Number(question, n),
+                PointAnswer pt => new JsonArray(pt.X, pt.Y),
                 _ => null,
             };
         }

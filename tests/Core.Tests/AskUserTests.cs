@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Aiutocad.Core.AskUser;
 using Aiutocad.Core.Tools;
+using Aiutocad.Core.Tools.Draw;
 using FsCheck;
 using FsCheck.Fluent;
 using FsCheck.Xunit;
@@ -242,7 +243,7 @@ public class AskUserTests
         Assert.Contains("multi_choice", json);
         Assert.Contains("dimensionless", json);
         Assert.DoesNotContain("MultiChoice", json);
-        Assert.DoesNotContain("pick_in_drawing", json);
+        Assert.Contains("pick_in_drawing", json);
         Assert.Contains("min", d.Description);
     }
 
@@ -264,13 +265,13 @@ public class AskUserTests
     }
 
     [Fact]
-    public void Parse_rejects_pick_in_drawing_and_registry_path()
+    public void Parse_accepts_pick_in_drawing_and_rejects_bad_calls()
     {
-        var bad = J("""{"questions":[{"id":"p","prompt":"Pick","type":"pick_in_drawing"}]}""");
-        Assert.False(ToolCall.Parse(AskUserTool.Definition, bad).Ok);
+        var pick = J("""{"questions":[{"id":"p","prompt":"Pick","type":"pick_in_drawing"}]}""");
+        Assert.True(ToolCall.Parse(AskUserTool.Definition, pick).Ok);
         var reg = new ToolRegistry();
         reg.Add(AskUserTool.Definition);
-        Assert.False(reg.Parse("ask_user", bad).Ok);
+        Assert.True(reg.Parse("ask_user", pick).Ok);
         var five = J("""{"questions":[{"id":"a","prompt":"p","type":"text"},{"id":"b","prompt":"p","type":"text"},{"id":"c","prompt":"p","type":"text"},{"id":"d","prompt":"p","type":"text"},{"id":"e","prompt":"p","type":"text"}]}""");
         Assert.False(reg.Parse("ask_user", five).Ok);
     }
@@ -444,13 +445,14 @@ public class AskUserTests
                 continue;
             }
             var wrongKind = rnd.Next(8) == 0;
-            var kind = wrongKind ? (QuestionType)rnd.Next(5) : question.Type;
+            var kind = wrongKind ? (QuestionType)rnd.Next(6) : question.Type;
             d[question.Id] = kind switch
             {
                 QuestionType.Choice => new ChoiceAnswer(Pick(Texts)!),
                 QuestionType.MultiChoice => new MultiChoiceAnswer(Enumerable.Range(0, rnd.Next(4)).Select(_ => Pick(Texts)!).ToArray()),
                 QuestionType.Number => new NumberAnswer(Pick(Nums), Pick(Units_)),
                 QuestionType.Text => new TextAnswer(Pick(Texts)!),
+                QuestionType.PickInDrawing => new PointAnswer(Pick(Nums), Pick(Nums)),
                 _ => new ConfirmAnswer(rnd.Next(2) == 0),
             };
         }
@@ -466,5 +468,62 @@ public class AskUserTests
             var answers = (JsonObject)r.Data!["answers"]!;
             Assert.Equal(q.Questions.Select(x => x.Id).Order(), answers.Select(x => x.Key).Order());
         }
+    }
+
+    // --- PointText / pick_in_drawing ---
+    private static readonly AskUserParams Pt = new([new Question("p", "Where?", QuestionType.PickInDrawing)]);
+
+    [Theory]
+    [InlineData("1, 2", 1, 2)]
+    [InlineData("1 2", 1, 2)]
+    [InlineData("  -1.5 ,  +2.25 ", -1.5, 2.25)]
+    [InlineData("500000.5\t9200000", 500000.5, 9200000)]
+    public void PointText_accepts(string s, double x, double y)
+    {
+        Assert.True(PointText.TryParse(s, out var p));
+        Assert.Equal(new PointAnswer(x, y), p);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("1")]
+    [InlineData("1,5")]
+    [InlineData("1,5 2,5")]
+    [InlineData("1, 2, 3")]
+    [InlineData("1;2")]
+    [InlineData("1e3 2")]
+    [InlineData("NaN 1")]
+    [InlineData("a b")]
+    public void PointText_rejects(string s) => Assert.False(PointText.TryParse(s, out _));
+
+    [Fact]
+    public void PointText_rejects_overflow_to_infinity() => Assert.False(PointText.TryParse(new string('9', 400) + ", 0", out _));
+
+    [Property]
+    public void PointText_round_trip_and_limit(int a, int b, int scale)
+    {
+        // Covers values inside and outside the limit, with decimals.
+        var k = Math.Pow(10, -Math.Abs(scale % 9));
+        var (x, y) = (a * k, b * k);
+        Assert.True(PointText.TryParse(PointText.Format(x, y), out var p));
+        Assert.InRange(p.X - x, -1e-8, 1e-8);
+        Assert.InRange(p.Y - y, -1e-8, 1e-8);
+        var inside = Math.Abs(p.X) <= DrawRules.MaxCoordinate && Math.Abs(p.Y) <= DrawRules.MaxCoordinate;
+        Assert.Equal(inside, AskUserAnswers.Validate(Pt, new Dictionary<string, Answer> { ["p"] = p }).Count == 0);
+    }
+
+    [Theory]
+    [InlineData(double.NaN, 0)]
+    [InlineData(0, double.PositiveInfinity)]
+    [InlineData(10000001, 0)]
+    [InlineData(0, -10000001)]
+    public void Point_answer_out_of_range_rejected(double x, double y) =>
+        Assert.False(AskUserAnswers.ToResult(Pt, new Dictionary<string, Answer> { ["p"] = new PointAnswer(x, y) }).Ok);
+
+    [Fact]
+    public void Point_answer_result_is_xy_array()
+    {
+        var r = AskUserAnswers.ToResult(Pt, new Dictionary<string, Answer> { ["p"] = new PointAnswer(1.5, -2) });
+        Assert.Equal("""{"answers":{"p":[1.5,-2]}}""", r.Data!.ToJsonString());
     }
 }

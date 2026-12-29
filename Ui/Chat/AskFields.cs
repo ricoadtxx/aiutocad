@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using Aiutocad.Core.AskUser;
+using Aiutocad.Core.Tools.Draw;
 using Aiutocad.Ui.Resources;
 
 namespace Aiutocad.Ui.Chat;
@@ -39,6 +40,7 @@ public abstract class AskFieldViewModel : INotifyPropertyChanged
             _readOnly = value;
             Raise(nameof(IsReadOnly));
             Raise(nameof(IsEditable));
+            RefreshState();
         }
     }
 
@@ -46,7 +48,8 @@ public abstract class AskFieldViewModel : INotifyPropertyChanged
 
     public bool IsValid => Error() is null;
 
-    public string ErrorText => _touched ? Error() ?? "" : "";
+    // A closed card cannot be corrected, so it shows no error.
+    public string ErrorText => _touched && !_readOnly ? Error() ?? "" : "";
 
     public abstract bool TryGetAnswer(out Answer answer);
 
@@ -65,7 +68,11 @@ public abstract class AskFieldViewModel : INotifyPropertyChanged
     {
         Raise(nameof(IsValid));
         Raise(nameof(ErrorText));
+        OnRefresh();
     }
+
+    /// <summary>For state that depends on read-only or the UI language.</summary>
+    private protected virtual void OnRefresh() { }
 
     private protected void Raise(string name) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
 }
@@ -316,6 +323,132 @@ public sealed class NumberFieldViewModel : AskFieldViewModel
     {
         var error = Check(out var n);
         answer = n;
+        return error is null;
+    }
+}
+
+public sealed class PointFieldViewModel : AskFieldViewModel
+{
+    private readonly IPointPicker? _picker;
+    private readonly CancellationToken _closed;
+    private string _text = "";
+    private string? _statusKey;
+    private bool _picking;
+
+    internal PointFieldViewModel(Question q, Texts texts, IPointPicker? picker, CancellationToken closed) : base(q, texts)
+    {
+        _picker = picker;
+        _closed = closed;
+        PickCommand = new RelayCommand(PickAsync, () => CanPick && !_picking && IsEditable);
+    }
+
+    public bool CanPick => _picker is not null;
+
+    public RelayCommand PickCommand { get; }
+
+    public string Text
+    {
+        get => _text;
+        set
+        {
+            if (IsReadOnly)
+            {
+                return;
+            }
+            _text = value ?? "";
+            _statusKey = null;
+            Raise(nameof(Text));
+            Raise(nameof(StatusText));
+            Changed();
+        }
+    }
+
+    /// <summary>Outcome of the last pick when it gave no point; empty otherwise.</summary>
+    public string StatusText => _statusKey is null ? "" : Texts.Format(_statusKey);
+
+    private async Task PickAsync()
+    {
+        if (_picker is null || _picking || IsReadOnly)
+        {
+            return;
+        }
+        SetPicking(true, null);
+        PickResult result;
+        try
+        {
+            result = await _picker.PickPointAsync(Prompt, _closed);
+        }
+        catch (OperationCanceledException)
+        {
+            result = new PickResult.Cancelled();
+        }
+        catch (Exception)
+        {
+            result = new PickResult.Failed(PickFailure.Error);
+        }
+        // The card may have been answered, cancelled or stopped while the user was picking.
+        if (IsReadOnly)
+        {
+            _picking = false;
+            return;
+        }
+        if (result is PickResult.Point p)
+        {
+            SetPicking(false, null);
+            Text = PointText.Format(p.X, p.Y);
+            return;
+        }
+        SetPicking(false, result switch
+        {
+            PickResult.Failed { Reason: PickFailure.NoDocument } => "AskPickNoDocument",
+            PickResult.Failed { Reason: PickFailure.Busy } => "AskPickBusy",
+            PickResult.Failed => "AskPickFailed",
+            _ => "AskPickCancelled",
+        });
+    }
+
+    private void SetPicking(bool picking, string? statusKey)
+    {
+        _picking = picking;
+        _statusKey = statusKey;
+        Raise(nameof(StatusText));
+        PickCommand.Raise();
+        Changed();
+    }
+
+    private protected override void OnRefresh()
+    {
+        Raise(nameof(StatusText));
+        PickCommand.Raise();
+    }
+
+    private protected override string? Error() => Check(out _);
+
+    private string? Check(out PointAnswer answer)
+    {
+        answer = new PointAnswer(0, 0);
+        // Submitting while GetPoint still waits would let a write start inside AutoCAD's point prompt.
+        if (_picking)
+        {
+            return Texts["AskPickBusy"];
+        }
+        if (string.IsNullOrWhiteSpace(_text))
+        {
+            return Texts["AskRequired"];
+        }
+        if (!PointText.TryParse(_text, out answer))
+        {
+            return Texts["AskPointInvalid"];
+        }
+        return AskUserAnswers.PointError(answer) is null
+            ? null
+            : Texts.Format("AskPointOutOfRange", DrawRules.MaxCoordinate.ToString(Texts.Culture));
+    }
+
+    public override bool TryGetAnswer(out Answer answer)
+    {
+        var error = Check(out var p);
+        answer = p;
         return error is null;
     }
 }
