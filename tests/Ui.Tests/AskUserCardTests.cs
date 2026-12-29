@@ -322,7 +322,7 @@ public class AskUserCardTests
 
     private sealed class Rig : IDisposable
     {
-        private readonly string _dir = Path.Combine(Path.GetTempPath(), "aiutocad-test-" + Guid.NewGuid().ToString("N"));
+        private readonly string _dir = TestTemp.NewDir();
         public FakeLlm Llm { get; } = new();
         public List<ChatRequest> Requests { get; } = [];
         public int ExecutorCalls { get; private set; }
@@ -458,7 +458,7 @@ public class AskUserCardTests
         {
             try
             {
-                var path = Path.Combine(Path.GetTempPath(), "aiutocad-test-" + Guid.NewGuid().ToString("N"), "s.json");
+                var path = Path.Combine(TestTemp.NewDir(), "s.json");
                 var vm = new ChatViewModel(new FakeLlm(), new ToolRegistry(), new FakeExecutor(FakeExecutor.Ok), new SettingsStore(path), TimeProvider.System);
                 var card = Card(
                     new Question("c", "Pick?", QuestionType.Choice, ["a", "b"]),

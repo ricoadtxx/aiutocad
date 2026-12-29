@@ -15,7 +15,7 @@ public class ChatViewTests
         {
             try
             {
-                var path = Path.Combine(Path.GetTempPath(), "aiutocad-test-" + Guid.NewGuid().ToString("N"), "s.json");
+                var path = Path.Combine(TestTemp.NewDir(), "s.json");
                 var vm = new ChatViewModel(new FakeLlm(), new ToolRegistry(), new FakeExecutor(FakeExecutor.Ok), new SettingsStore(path), TimeProvider.System);
                 var view = new ChatView { DataContext = vm };
                 view.Measure(new Size(400, 600));

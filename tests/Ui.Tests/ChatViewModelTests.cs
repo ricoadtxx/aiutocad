@@ -72,7 +72,7 @@ public sealed class ChatViewModelTests : IDisposable
     private const string ValidCall = """{"layer_name":"A","radius":5}""";
     private const string InvalidCall = """{"layer_name":"A","radius":"abc"}""";
 
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "aiutocad-test-" + Guid.NewGuid().ToString("N"));
+    private readonly string _dir = TestTemp.NewDir();
     private readonly FakeLlm _llm = new();
     private readonly FakeTime _time = new();
     private readonly SettingsStore _store;

@@ -344,7 +344,7 @@ public class FormsViewModelTests
     {
         var llm = new FakeLlm { Chat = (_, ct) => Forever(ct) };
         llm.Models["m"] = ["tools"];
-        var store = new SettingsStore(Path.Combine(Path.GetTempPath(), "aiutocad-test-" + Guid.NewGuid().ToString("N"), "s.json"));
+        var store = new SettingsStore(Path.Combine(TestTemp.NewDir(), "s.json"));
         var chat = new ChatViewModel(llm, new ToolRegistry(), _exec, store, TimeProvider.System, _busy);
         await chat.RefreshModelsAsync();
         var vm = await Loaded(FormTask.MeasureArea);
@@ -388,7 +388,7 @@ public class FormsViewModelTests
         {
             try
             {
-                var path = Path.Combine(Path.GetTempPath(), "aiutocad-test-" + Guid.NewGuid().ToString("N"), "s.json");
+                var path = Path.Combine(TestTemp.NewDir(), "s.json");
                 var chat = new ChatViewModel(new FakeLlm(), new ToolRegistry(), _exec, new SettingsStore(path), TimeProvider.System);
                 var view = new ChatView { DataContext = chat, Forms = vm, Theme = UiTheme.Dark };
                 view.Measure(new Size(360, 600));
