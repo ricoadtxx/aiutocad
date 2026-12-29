@@ -112,7 +112,7 @@ public class ConfirmCardTests
 
     private sealed class Rig : IDisposable
     {
-        private readonly string _dir = Path.Combine(Path.GetTempPath(), "aiutocad-test-" + Guid.NewGuid().ToString("N"));
+        private readonly string _dir = TestTemp.NewDir();
         public FakeLlm Llm { get; } = new();
         public ChatViewModel Vm { get; }
         public Func<Task<ToolOutcome>> Exec { get; set; } = FakeExecutor.Ok;
@@ -252,7 +252,7 @@ public class ConfirmCardTests
         {
             try
             {
-                var path = Path.Combine(Path.GetTempPath(), "aiutocad-test-" + Guid.NewGuid().ToString("N"), "s.json");
+                var path = Path.Combine(TestTemp.NewDir(), "s.json");
                 var vm = new ChatViewModel(new FakeLlm(), new ToolRegistry(), new FakeExecutor(FakeExecutor.Ok), new SettingsStore(path), TimeProvider.System);
                 var card = new ConfirmCardViewModel(Plan(2, new PlanItem(ActionPlanKeys.FileName, ["w.csv"])), vm.Texts);
                 vm.Messages.Add(new ChatItem(MessageKind.Confirm, "", confirm: card));

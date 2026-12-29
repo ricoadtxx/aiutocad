@@ -5,7 +5,7 @@ namespace Aiutocad.Ui.Tests;
 
 public sealed class SettingsStoreTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "aiutocad-test-" + Guid.NewGuid().ToString("N"));
+    private readonly string _dir = TestTemp.NewDir();
 
     private string FilePath => Path.Combine(_dir, "sub", "settings.json");
 

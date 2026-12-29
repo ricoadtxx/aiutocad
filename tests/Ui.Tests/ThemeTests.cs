@@ -78,7 +78,7 @@ public class ThemeTests
 
     private static ChatView NewView()
     {
-        var path = Path.Combine(Path.GetTempPath(), "aiutocad-test-" + Guid.NewGuid().ToString("N"), "s.json");
+        var path = Path.Combine(TestTemp.NewDir(), "s.json");
         var vm = new ChatViewModel(new FakeLlm(), new ToolRegistry(), new FakeExecutor(FakeExecutor.Ok), new SettingsStore(path), TimeProvider.System);
         return new ChatView { DataContext = vm };
     }
@@ -446,7 +446,7 @@ public class ThemeTests
 
     private static (ChatView View, ChatViewModel Vm) ViewWithModel()
     {
-        var path = Path.Combine(Path.GetTempPath(), "aiutocad-test-" + Guid.NewGuid().ToString("N"), "s.json");
+        var path = Path.Combine(TestTemp.NewDir(), "s.json");
         var llm = new FakeLlm { Models = { ["m1"] = ["tools"] }, Chat = (_, ct) => Hang(ct) };
         var vm = new ChatViewModel(llm, new ToolRegistry(), new FakeExecutor(FakeExecutor.Ok), new SettingsStore(path), TimeProvider.System);
         vm.RefreshModelsAsync().GetAwaiter().GetResult(); // STA thread has no sync context: continues inline here
